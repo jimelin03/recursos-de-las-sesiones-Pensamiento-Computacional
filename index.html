@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursos de las sesiones · Pensamiento Computacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: #11192c;
+      --bg-card: rgba(20, 30, 54, 0.92);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.4);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.15), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.13), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(34, 197, 94, 0.11), transparent 44%),
+        #070b15;
+    }
+
+    body.stage-open {
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 16, 30, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #10b981 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    body.stage-open .brand-text p {
+      display: none;
+    }
+
+    /* NAVIGATION SECTION BUTTONS */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      background: rgba(7, 11, 21, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 3px;
+    }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-btn.active[data-target="home"] {
+      background: linear-gradient(135deg, #334155, #475569);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.4);
+    }
+
+    .nav-btn.active[data-target="cajas"] {
+      background: linear-gradient(135deg, #ea580c, #f59e0b);
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .nav-btn.active[data-target="camino"] {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-btn.active[data-target="ordenacion"] {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .util-btn {
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.77rem;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .util-btn:hover {
+      border-color: var(--border-strong);
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    /* HOME PORTAL VIEW */
+    .portal-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 26px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(17, 25, 48, 0.96) 0%, rgba(15, 23, 42, 0.92) 55%, rgba(18, 42, 50, 0.94) 100%);
+      padding: 28px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-copy {
+      max-width: 720px;
+      space-y: 10px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7dd3fc;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hero h2 {
+      margin: 12px 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      min-width: 128px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(7, 11, 21, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: #fde047;
+      line-height: 1.1;
+    }
+
+    .hero-stat span {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 3 VISUAL SESSION CARDS */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1060px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .session-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .session-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+
+    .session-card[data-theme="cajas"]:hover { border-color: rgba(245, 158, 11, 0.55); }
+    .session-card[data-theme="camino"]:hover { border-color: rgba(16, 185, 129, 0.55); }
+    .session-card[data-theme="ordenacion"]:hover { border-color: rgba(56, 189, 248, 0.55); }
+
+    .card-visual {
+      height: 164px;
+      padding: 16px 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .visual-cajas {
+      background: linear-gradient(145deg, #1e293b 0%, #3b220c 52%, #78350f 100%);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .visual-camino {
+      background: linear-gradient(145deg, #0b241d 0%, #144d38 58%, #1e6b4f 100%);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .visual-ordenacion {
+      background: linear-gradient(145deg, #09132b 0%, #15214d 58%, #281b56 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .card-num-badge {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(7, 11, 21, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .card-title-row h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .card-title-row p {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .analysis-box {
+      background: rgba(7, 11, 21, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .analysis-box h4 {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+    }
+
+    .feature-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.79rem;
+      line-height: 1.42;
+      color: #cbd5e1;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .feature-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+    }
+
+    .card-footer {
+      padding: 0 20px 20px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .launch-btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .launch-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .launch-btn:active { transform: scale(0.98); }
+
+    .btn-cajas {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1e1205;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-camino {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      color: #052e1e;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-ordenacion {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #081229;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28);
+    }
+
+    .ext-link-btn {
+      width: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .ext-link-btn:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+      background: #1e293b;
+    }
+
+    /* FULL-STAGE EMBEDDED VIEW */
+    #stageView {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #050811;
+    }
+
+    .stage-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #0b1120;
+    }
+
+    .hidden { display: none !important; }
+
+    .portal-footer {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #64748b;
+      padding: 6px 16px 22px;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="navbar">
+    <a class="brand" href="#inicio" id="brandHomeLink">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <path d="M6.5 14v3.5A2.5 2.5 0 0 0 9 20h2" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Pensamiento Computacional</h1>
+        <p>Portal visual de sesiones interactivas</p>
+      </div>
+    </a>
+
+    <nav class="nav-tabs" aria-label="Programas de las sesiones">
+      <button type="button" class="nav-btn active" data-target="home">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/></svg>
+        <span>Inicio</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-target="cajas">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span>1. Binario / Ternario</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-target="camino">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        <span>2. Camino y CO₂</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-target="ordenacion">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
+        <span>3. Ordenación</span>
+      </button>
+    </nav>
+
+    <div class="nav-actions hidden" id="stageUtilities">
+      <a class="util-btn" id="openStandaloneLink" href="./apps/taller-cajas/index.html" target="_blank" rel="noopener noreferrer" title="Abrir este programa en una pestaña independiente">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span>Abrir aparte</span>
+      </a>
+      <button type="button" class="util-btn" id="fsStageBtn" title="Pantalla completa para proyector o pizarra digital">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span>Completa</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HOME VISUAL HUB VIEW -->
+  <main id="homeView">
+    <div class="portal-container">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="hero-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Sesiones Interactivas de Aula</span>
+          </span>
+          <h2>Recursos de las sesiones · Pensamiento Computacional</h2>
+          <p>
+            Todo en un único espacio visual listo para pizarra digital y ordenadores del aula: explora la representación numérica en <strong>Binario y Ternario</strong>, el proyecto de <strong>movilidad activa y ahorro de CO₂</strong> y el simulador con los <strong>5 algoritmos de ordenación</strong> vistos en clase.
+          </p>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>3</strong>
+            <span>Programas interactivos</span>
+          </div>
+          <div class="hero-stat">
+            <strong>5 + 3</strong>
+            <span>Algoritmos de ordenación</span>
+          </div>
+          <div class="hero-stat">
+            <strong>100 %</strong>
+            <span>Web libre sin registros</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cards-grid" aria-label="Programas disponibles">
+        <!-- CARD 1: TALLER DE CAJAS BINARIO Y TERNARIO -->
+        <article class="session-card" data-theme="cajas">
+          <div class="card-visual visual-cajas">
+            <span class="card-num-badge">Sesión 1 · Sistemas Numéricos</span>
+            <!-- Illustrated 3D Stacked Crates Graphic -->
+            <svg width="128" height="118" viewBox="0 0 130 120" fill="none" aria-hidden="true">
+              <rect x="8" y="96" width="114" height="12" rx="6" fill="#92400E" stroke="#FCD34D" stroke-width="2" />
+              <!-- Column 2^2 -->
+              <rect x="16" y="64" width="28" height="28" rx="6" fill="#059669" stroke="#A7F3D0" stroke-width="2" />
+              <text x="30" y="83" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">4</text>
+              <!-- Column 2^1 stacked -->
+              <rect x="51" y="64" width="28" height="28" rx="6" fill="#0D9488" stroke="#99F6E4" stroke-width="2" />
+              <rect x="51" y="34" width="28" height="28" rx="6" fill="#14B8A6" stroke="#99F6E4" stroke-width="2" />
+              <text x="65" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
+              <!-- Carry arrow -->
+              <path d="M62 28 C52 14, 38 14, 30 34" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 3" />
+              <polygon points="27,31 35,34 29,40" fill="#FDE047" />
+              <!-- Column 2^0 -->
+              <rect x="86" y="64" width="28" height="28" rx="6" fill="#F97316" stroke="#FED7AA" stroke-width="2" />
+              <text x="100" y="83" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
+            </svg>
+          </div>
+
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>1. Taller de Cajas: Binario y Ternario</h3>
+              <p>Representación manipulativa de bases numéricas mediante torres de cajas 3D sobre un banco de taller.</p>
+            </div>
+
+            <div class="analysis-box">
+              <h4>Análisis del recurso</h4>
+              <ul class="feature-list">
+                <li>
+                  <span class="feature-dot" style="background:#f59e0b;"></span>
+                  <span><strong>Bases 2 y 3 dinámicas:</strong> cambia al instante entre Binario y Ternario con entre <strong>4 y 12 columnas</strong> de orden posicional.</span>
+                </li>
+                <li>
+                  <span class="feature-dot" style="background:#fb923c;"></span>
+                  <span><strong>Acarreos animados:</strong> el dispensador añade cajas neutras que al completar grupo (2 o 3) se fusionan en modo <strong>Auto</strong> o <strong>Paso a paso</strong>.</span>
+                </li>
+                <li>
+                  <span class="feature-dot" style="background:#fde047;"></span>
+                  <span><strong>3 modos de aula:</strong> Taller Libre, <em>Construye</em> (decimal a cajas) y <em>Adivina</em> (cajas a decimal con teclado táctil y valores ocultables).</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="tag-row">
+              <span class="pill-tag">Binario (Base 2)</span>
+              <span class="pill-tag">Ternario (Base 3)</span>
+              <span class="pill-tag">4–12 Niveles</span>
+              <span class="pill-tag">Auto / Manual</span>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <button type="button" class="launch-btn btn-cajas" data-open="cajas">
+              <span>Abrir Taller de Cajas</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <a class="ext-link-btn" href="./apps/taller-cajas/index.html" target="_blank" rel="noopener noreferrer" title="Abrir en pestaña nueva">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- CARD 2: CAMINO DE SANTIAGO (CONTAMINACIÓN Y ACTIVIDAD FÍSICA) -->
+        <article class="session-card" data-theme="camino">
+          <div class="card-visual visual-camino">
+            <span class="card-num-badge">Sesión 2 · Ciencia y Datos</span>
+            <svg width="128" height="118" viewBox="0 0 130 120" fill="none" aria-hidden="true">
+              <path d="M18 102 Q58 76 112 96" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round" opacity="0.28" />
+              <path d="M18 102 Q58 76 112 96" stroke="#F4B915" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />
+              <!-- Leaf / CO2 saved -->
+              <path d="M74 62C74 36 96 24 114 26C114 52 96 68 74 62Z" fill="#34D399" stroke="#ECFDF5" stroke-width="2" />
+              <path d="M74 62C84 52 96 42 106 34" stroke="#065F46" stroke-width="2.2" stroke-linecap="round" />
+              <!-- CO2 badge -->
+              <rect x="16" y="24" width="52" height="28" rx="9" fill="#064E3B" stroke="#6EE7B7" stroke-width="2" />
+              <text x="42" y="42" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#A7F3D0">CO₂</text>
+              <!-- Steps badge -->
+              <circle cx="96" cy="92" r="14" fill="#F4B915" stroke="#FFFBEB" stroke-width="2" />
+              <path d="M96 84L90 97H102L96 84Z" fill="#78350F" />
+            </svg>
+          </div>
+
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>2. Contaminación y Actividad Física</h3>
+              <p>Proyecto «El Camino de Santiago Escolar» sobre movilidad activa, cálculos de CO₂, reciclaje y salud.</p>
+            </div>
+
+            <div class="analysis-box">
+              <h4>Qué incluye en la sesión</h4>
+              <ul class="feature-list">
+                <li>
+                  <span class="feature-dot" style="background:#34d399;"></span>
+                  <span><strong>Cálculo de CO₂ ahorrado:</strong> reto matemático con g/km configurables, proporcionalidad directa y factores de conversión en el Área Docente (<code>12345</code>).</span>
+                </li>
+                <li>
+                  <span class="feature-dot" style="background:#2dd4bf;"></span>
+                  <span><strong>Escena 3D y Mapa real:</strong> pareja de peregrinos en 3D desde Madrid Km 0 hasta Santiago (680 km) con hitos culturales y Modo Pizarra.</span>
+                </li>
+                <li>
+                  <span class="feature-dot" style="background:#a7f3d0;"></span>
+                  <span><strong>Monstruito 3D y Diario:</strong> cuidado cooperativo con almuerzos saludables, reciclaje en pradera 3D, diploma oficial PDF y QR Familias.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="tag-row">
+              <span class="pill-tag">Ahorro de CO₂</span>
+              <span class="pill-tag">Proporcionalidad</span>
+              <span class="pill-tag">Mapa + 3D</span>
+              <span class="pill-tag">Monstruito 3D</span>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <button type="button" class="launch-btn btn-camino" data-open="camino">
+              <span>Abrir Camino y CO₂</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <a class="ext-link-btn" href="./apps/camino-santiago/index.html" target="_blank" rel="noopener noreferrer" title="Abrir en pestaña nueva">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- CARD 3: SIMULADOR DE ORDENACIÓN DE BLOQUES -->
+        <article class="session-card" data-theme="ordenacion">
+          <div class="card-visual visual-ordenacion">
+            <span class="card-num-badge">Sesión 3 · Algoritmos</span>
+            <svg width="128" height="118" viewBox="0 0 130 120" fill="none" aria-hidden="true">
+              <rect x="14" y="70" width="14" height="34" rx="4" fill="#38BDF8" />
+              <rect x="33" y="48" width="14" height="56" rx="4" fill="#FBBF24" />
+              <rect x="52" y="28" width="14" height="76" rx="4" fill="#A855F7" />
+              <rect x="71" y="56" width="14" height="48" rx="4" fill="#F43F5E" />
+              <rect x="90" y="20" width="14" height="84" rx="4" fill="#22C55E" />
+              <path d="M40 42 C52 16, 66 16, 78 48" stroke="#F43F5E" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3" />
+            </svg>
+          </div>
+
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>3. Simulador de Ordenación de Bloques</h3>
+              <p>Comparador visual paso a paso y en paralelo con los algoritmos de ordenación trabajados en la pizarra.</p>
+            </div>
+
+            <div class="analysis-box">
+              <h4>Los 5 de la pizarra + comparativas</h4>
+              <ul class="feature-list">
+                <li>
+                  <span class="feature-dot" style="background:#38bdf8;"></span>
+                  <span><strong>Algoritmos de clase:</strong> <strong>Inserción</strong>, <strong>Selección</strong>, <strong>Burbuja</strong>, <strong>Quick Sort</strong> y <strong>Bucket Sort</strong> (con cubetas visuales de rango en directo).</span>
+                </li>
+                <li>
+                  <span class="feature-dot" style="background:#818cf8;"></span>
+                  <span><strong>Laboratorio paso a paso:</strong> 5 estilos visuales, pseudocódigo iluminado, métricas en vivo y explicación <em>¿En qué consiste?</em></span>
+                </li>
+                <li>
+                  <span class="feature-dot" style="background:#a855f7;"></span>
+                  <span><strong>Carrera en paralelo:</strong> incluye el atajo rápido <strong>«5 de Clase (Pizarra)»</strong> para enfrentarlos a la vez sobre los mismos bloques.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="tag-row">
+              <span class="pill-tag">Inserción</span>
+              <span class="pill-tag">Selección</span>
+              <span class="pill-tag">Burbuja</span>
+              <span class="pill-tag">Quick Sort</span>
+              <span class="pill-tag">Bucket Sort</span>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <button type="button" class="launch-btn btn-ordenacion" data-open="ordenacion">
+              <span>Abrir Simulador</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            </button>
+            <a class="ext-link-btn" href="./apps/simulador-ordenacion/index.html" target="_blank" rel="noopener noreferrer" title="Abrir en pestaña nueva">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            </a>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <footer class="portal-footer">
+      Recursos de las sesiones · Pensamiento Computacional · Todos los programas funcionan directamente en el navegador
+    </footer>
+  </main>
+
+  <!-- LIVE INTERACTIVE STAGE VIEW (FULL SCREEN CONTAINER FOR EACH APP) -->
+  <section id="stageView" class="hidden" aria-live="polite">
+    <iframe
+      id="stageFrame"
+      class="stage-frame"
+      title="Programa interactivo de la sesión"
+      allow="fullscreen"
+    ></iframe>
+  </section>
+
+  <script>
+    (function () {
+      const APPS = {
+        cajas: {
+          title: '1. Taller de Cajas: Binario y Ternario',
+          url: './apps/taller-cajas/index.html'
+        },
+        camino: {
+          title: '2. Contaminación y Actividad Física · Camino de Santiago',
+          url: './apps/camino-santiago/index.html'
+        },
+        ordenacion: {
+          title: '3. Ordenación de Bloques (Inserción, Selección, Burbuja, Quick Sort, Bucket Sort)',
+          url: './apps/simulador-ordenacion/index.html'
+        }
+      };
+
+      const homeView = document.getElementById('homeView');
+      const stageView = document.getElementById('stageView');
+      const stageFrame = document.getElementById('stageFrame');
+      const stageUtilities = document.getElementById('stageUtilities');
+      const openStandaloneLink = document.getElementById('openStandaloneLink');
+      const navBtns = document.querySelectorAll('.nav-btn');
+
+      let currentTarget = 'home';
+
+      function openSection(target, pushHash = true) {
+        if (target !== 'home' && !APPS[target]) target = 'home';
+        currentTarget = target;
+
+        navBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.target === target);
+        });
+
+        if (target === 'home') {
+          document.body.classList.remove('stage-open');
+          stageView.classList.add('hidden');
+          homeView.classList.remove('hidden');
+          stageUtilities.classList.add('hidden');
+          stageFrame.removeAttribute('src');
+          document.title = 'Recursos de las sesiones · Pensamiento Computacional';
+          if (pushHash) history.replaceState(null, '', '#inicio');
+        } else {
+          const app = APPS[target];
+          document.body.classList.add('stage-open');
+          homeView.classList.add('hidden');
+          stageView.classList.remove('hidden');
+          stageUtilities.classList.remove('hidden');
+          stageFrame.title = app.title;
+          openStandaloneLink.href = app.url;
+          if (stageFrame.getAttribute('src') !== app.url) {
+            stageFrame.src = app.url;
+          }
+          document.title = `${app.title} · Pensamiento Computacional`;
+          if (pushHash) history.replaceState(null, '', `#${target}`);
+        }
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => openSection(btn.dataset.target));
+      });
+
+      document.querySelectorAll('[data-open]').forEach((btn) => {
+        btn.addEventListener('click', () => openSection(btn.dataset.open));
+      });
+
+      document.getElementById('brandHomeLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        openSection('home');
+      });
+
+      document.getElementById('fsStageBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const key = (location.hash || '').replace('#', '').toLowerCase();
+        openSection(APPS[key] ? key : 'home', false);
+      });
+
+      const initialKey = (location.hash || '').replace('#', '').toLowerCase();
+      if (APPS[initialKey]) {
+        openSection(initialKey, false);
+      }
+    })();
+  </script>
+</body>
+</html>

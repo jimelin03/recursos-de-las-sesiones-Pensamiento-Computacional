@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Taller de Cajas: Binario y Ternario</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', 'Trebuchet MS', 'Comic Sans MS', sans-serif;
+      --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+
+      /* Número de columnas activas (actualizado dinámicamente desde JS entre 4 y 12) */
+      --cols: 10;
+      /* Escalado proporcional seguro para que 10-12 columnas quepan limpiamente en 16:9 */
+      --crate-w: clamp(58px, min(calc((92vw - (var(--cols) - 1) * 10px) / var(--cols) - 12px), 12.8dvh), 124px);
+      --crate-h: calc(var(--crate-w) * 0.712);
+      --crate-overlap: calc(var(--crate-h) * 0.255);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-body);
+      background: #38bdf8;
+      touch-action: none;
+    }
+
+    /* =========================================================================
+       CONTENEDOR PRINCIPAL FLEX (100dvh SIN SCROLL, DISPENSADOR SIEMPRE VISIBLE)
+       ========================================================================= */
+    #game-world {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: linear-gradient(180deg, #29b6f6 0%, #64d2ff 36%, #b3e5fc 64%, #e1f5fe 100%);
+    }
+
+    /* =========================================================================
+       PAISAJE VIVO: SOL, NUBES, COLINAS Y BANCO DE TALLER DE MADERA
+       ========================================================================= */
+    .sky-sun {
+      position: absolute;
+      top: 7dvh;
+      right: 4vw;
+      width: clamp(54px, 7vw, 96px);
+      height: clamp(54px, 7vw, 96px);
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef9c3 28%, #facc15 68%, rgba(250, 204, 21, 0) 100%);
+      box-shadow: 0 0 40px 14px rgba(254, 240, 138, 0.55);
+      pointer-events: none;
+      z-index: 1;
+      animation: sunPulse 7s ease-in-out infinite;
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.07); }
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 6px 8px rgba(14, 116, 144, 0.12));
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud-1 {
+      top: 10dvh; left: -170px; width: 145px; height: 40px;
+      animation: driftCloud 58s linear infinite;
+    }
+    .cloud-1::before { width: 62px; height: 62px; top: -26px; left: 22px; }
+    .cloud-1::after  { width: 46px; height: 46px; top: -18px; right: 20px; }
+
+    .cloud-2 {
+      top: 18dvh; left: -230px; width: 180px; height: 46px; opacity: 0.85;
+      animation: driftCloud 76s linear infinite;
+      animation-delay: -32s;
+    }
+    .cloud-2::before { width: 76px; height: 76px; top: -34px; left: 28px; }
+    .cloud-2::after  { width: 56px; height: 56px; top: -22px; right: 26px; }
+
+    .cloud-3 {
+      top: 8dvh; left: -130px; width: 112px; height: 32px; opacity: 0.78;
+      animation: driftCloud 46s linear infinite;
+      animation-delay: -15s;
+    }
+    .cloud-3::before { width: 46px; height: 46px; top: -20px; left: 18px; }
+    .cloud-3::after  { width: 36px; height: 36px; top: -13px; right: 16px; }
+
+    @keyframes driftCloud {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 340px)); }
+    }
+
+    .scenery-hills {
+      position: absolute;
+      bottom: 30dvh;
+      left: 0;
+      width: 100%;
+      height: 24dvh;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .wooden-workbench {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 35dvh;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(120, 53, 15, 0.08) 0px,
+          rgba(120, 53, 15, 0.08) 2px,
+          transparent 2px,
+          transparent 56px
+        ),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 243, 214, 0.14) 0px,
+          rgba(255, 243, 214, 0.14) 11px,
+          rgba(120, 53, 15, 0.09) 11px,
+          rgba(120, 53, 15, 0.09) 28px
+        ),
+        linear-gradient(180deg, #d8974b 0%, #c07b31 20%, #9f5d1e 68%, #733e10 100%);
+      border-top: 7px solid #f3c685;
+      box-shadow:
+        inset 0 8px 14px rgba(255, 247, 237, 0.36),
+        inset 0 -18px 30px rgba(69, 26, 3, 0.45),
+        0 -8px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Canvas FX encima de todo */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* =========================================================================
+       HUD SUPERIOR ESTILO ARCADE / TALLER
+       ========================================================================= */
+    .game-hud {
+      position: relative;
+      z-index: 35;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+      border-bottom: 4px solid #451a03;
+      box-shadow: inset 0 2px 0 rgba(254, 243, 199, 0.35), 0 5px 14px rgba(15, 23, 42, 0.28);
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-divider {
+      width: 2px;
+      height: 26px;
+      background: rgba(254, 243, 199, 0.22);
+      border-radius: 2px;
+      margin: 0 2px;
+    }
+
+    .toy-btn {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(11.5px, 1.05vw, 15px);
+      padding: 6px 11px;
+      border-radius: 13px;
+      border: 2.5px solid rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: #ffffff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      white-space: nowrap;
+    }
+    .toy-btn:hover:not(:disabled) { filter: brightness(1.07); }
+    .toy-btn:active:not(:disabled) { transform: translateY(3px); }
+    .toy-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.4); }
+
+    .btn-blue   { background: linear-gradient(180deg, #60a5fa, #2563eb); box-shadow: 0 4px 0 #1e3a8a, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-blue:active:not(:disabled)   { box-shadow: 0 1px 0 #1e3a8a; }
+    .btn-purple { background: linear-gradient(180deg, #c084fc, #9333ea); box-shadow: 0 4px 0 #581c87, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-purple:active:not(:disabled) { box-shadow: 0 1px 0 #581c87; }
+    .btn-green  { background: linear-gradient(180deg, #4ade80, #16a34a); box-shadow: 0 4px 0 #14532d, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-green:active:not(:disabled)  { box-shadow: 0 1px 0 #14532d; }
+    .btn-orange { background: linear-gradient(180deg, #fb923c, #ea580c); box-shadow: 0 4px 0 #7c2d12, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-orange:active:not(:disabled) { box-shadow: 0 1px 0 #7c2d12; }
+    .btn-amber  { background: linear-gradient(180deg, #fde047, #eab308); color: #422006; text-shadow: 0 1px 0 rgba(255,255,255,0.45); box-shadow: 0 4px 0 #854d0e, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-amber:active:not(:disabled)  { box-shadow: 0 1px 0 #854d0e; }
+    .btn-teal   { background: linear-gradient(180deg, #2dd4bf, #0d9488); box-shadow: 0 4px 0 #115e59, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-teal:active:not(:disabled)   { box-shadow: 0 1px 0 #115e59; }
+    .btn-red    { background: linear-gradient(180deg, #f87171, #dc2626); box-shadow: 0 4px 0 #7f1d1d, 0 5px 8px rgba(0,0,0,0.2); }
+    .btn-red:active:not(:disabled)    { box-shadow: 0 1px 0 #7f1d1d; }
+    .btn-slate  { background: linear-gradient(180deg, #f8fafc, #cbd5e1); color: #1e293b; text-shadow: none; box-shadow: 0 4px 0 #64748b, 0 5px 8px rgba(0,0,0,0.18); }
+    .btn-slate:active:not(:disabled)  { box-shadow: 0 1px 0 #64748b; }
+
+    .toy-btn.inactive { opacity: 0.72; filter: saturate(0.5); }
+    .toy-btn.active-ring { outline: 3px solid #fef08a; outline-offset: 1px; }
+
+    .icon-btn {
+      width: 36px;
+      height: 34px;
+      padding: 0;
+      font-size: 16px;
+    }
+
+    /* Control selector de número de niveles horizontales (4 a 12) */
+    .level-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(69, 26, 3, 0.55);
+      border: 2px solid rgba(254, 243, 199, 0.3);
+      border-radius: 13px;
+      padding: 3px 6px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+    .step-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(11px, 0.95vw, 13.5px);
+      color: #fef3c7;
+      margin-right: 2px;
+    }
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid rgba(0, 0, 0, 0.25);
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #422006;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #854d0e;
+      transition: transform 0.08s ease;
+    }
+    .step-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #854d0e;
+    }
+    .step-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .step-val {
+      min-width: 24px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(13px, 1.15vw, 16px);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    /* =========================================================================
+       CARTEL SUPERIOR DE MADERA (MARCADOR / RETO / ADIVINA)
+       ========================================================================= */
+    #top-banner-zone {
+      position: relative;
+      z-index: 25;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px 2px;
+      min-height: 58px;
+    }
+
+    .wood-sign {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 4px solid #92400e;
+      border-radius: 20px;
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -4px 0 rgba(180, 83, 9, 0.28),
+        0 6px 0 #78350f,
+        0 8px 16px rgba(15, 23, 42, 0.22);
+      padding: 5px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      max-width: 96vw;
+    }
+
+    .code-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #291507;
+      padding: 4px 8px;
+      border-radius: 12px;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .code-digit-pill {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(14px, 1.55vw, 22px);
+      width: clamp(20px, 1.9vw, 32px);
+      height: clamp(26px, 2.3vw, 34px);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .decimal-badge {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(22px, 2.5vw, 34px);
+      padding: 1px 14px;
+      border-radius: 14px;
+      border: 3px solid #14532d;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #14532d;
+      line-height: 1.15;
+    }
+
+    .sum-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(12.5px, 1.15vw, 16px);
+      color: #78350f;
+    }
+    .sum-chip {
+      padding: 2px 8px;
+      border-radius: 8px;
+      color: #fff;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .target-number-box {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(24px, 2.8vw, 38px);
+      padding: 1px 18px;
+      border-radius: 14px;
+      border: 3px solid #7f1d1d;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #7f1d1d;
+      line-height: 1.15;
+    }
+
+    .streak-pill {
+      background: linear-gradient(180deg, #ffedd5, #fed7aa);
+      border: 2.5px solid #ea580c;
+      color: #9a3412;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(12.5px, 1.15vw, 16px);
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .diff-group {
+      display: flex;
+      gap: 3px;
+      background: rgba(120, 53, 15, 0.14);
+      padding: 3px;
+      border-radius: 11px;
+    }
+    .diff-btn {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: #78350f;
+      transition: all 0.12s;
+    }
+    .diff-btn.active {
+      background: #f59e0b;
+      color: #fff;
+      box-shadow: 0 3px 0 #b45309;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .feedback-pill {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(12.5px, 1.15vw, 16.5px);
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 2.5px solid transparent;
+    }
+    .feedback-pill.ok  { background: #dcfce7; color: #166534; border-color: #22c55e; }
+    .feedback-pill.err { background: #ffedd5; color: #9a3412; border-color: #f97316; }
+
+    /* =========================================================================
+       ESCENARIO CENTRAL (flex: 1; min-height: 0): TORRES Y PEDESTALES
+       ========================================================================= */
+    #stage-area {
+      position: relative;
+      z-index: 20;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 6px 1.2vw 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(146, 64, 14, 0.5) transparent;
+    }
+
+    .towers-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(5px, 0.85vw, 18px);
+      width: fit-content;
+      min-width: min(100%, 100%);
+      max-width: 98vw;
+      margin: 0 auto;
+      height: 100%;
+    }
+
+    .tower-station {
+      position: relative;
+      flex: 0 0 auto;
+      width: calc(var(--crate-w) + 12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.18s ease;
+    }
+
+    /* Ajustes compactos automáticos cuando hay 8 o más columnas visibles */
+    .towers-row.compact-cols {
+      gap: clamp(4px, 0.65vw, 12px);
+    }
+    .towers-row.compact-cols .stack-zone {
+      padding: 7px 4px 4px;
+      border-radius: 14px 14px 6px 6px;
+    }
+    .towers-row.compact-cols .pedestal-base {
+      width: 102%;
+      padding: 4px 4px 5px;
+      gap: 4px;
+    }
+    .towers-row.compact-cols .value-plaque {
+      font-size: clamp(10.5px, 1.05vw, 15px);
+      padding: 2px 3px;
+      gap: 3px;
+    }
+    .towers-row.compact-cols .plaque-dot {
+      width: 8px;
+      height: 8px;
+    }
+    .towers-row.compact-cols .digit-counter {
+      width: clamp(20px, 1.8vw, 28px);
+      height: clamp(20px, 1.8vw, 26px);
+      font-size: clamp(12px, 1.15vw, 17px);
+      border-radius: 6px;
+    }
+    .towers-row.compact-cols .ped-btn {
+      height: clamp(24px, 3dvh, 32px);
+      font-size: clamp(12.5px, 1.15vw, 17px);
+      border-radius: 7px;
+    }
+    .towers-row.compact-cols .ped-hammer {
+      font-size: clamp(11px, 0.95vw, 14px);
+    }
+    .towers-row.compact-cols .pedestal-controls {
+      gap: 3px;
+    }
+    .towers-row.compact-cols .fusion-arrow {
+      top: -18px;
+      height: 24px;
+    }
+    .towers-row.compact-cols .manual-fuse-btn {
+      top: -38px;
+      font-size: clamp(10.5px, 0.95vw, 13.5px);
+      padding: 4px 8px;
+    }
+
+    /* Resplandor del color de la columna al pasar una caja neutra encima */
+    .tower-station.drop-hover .stack-zone {
+      background: rgba(255, 255, 255, 0.42);
+      border-color: var(--level-color, #facc15);
+      border-style: solid;
+      box-shadow: 0 0 26px 6px var(--level-glow, rgba(250, 204, 21, 0.78)), inset 0 0 18px var(--level-glow, rgba(255, 255, 255, 0.6));
+      transform: scale(1.03);
+    }
+
+    .crate-slot.drop-target-slot {
+      filter: drop-shadow(0 0 14px var(--level-glow, #facc15)) brightness(1.22);
+      transform: scale(1.05);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .tower-station.hint-lit .value-plaque {
+      animation: hintPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.9), 0 3px 0 #451a03; }
+      50%      { transform: scale(1.1); box-shadow: 0 0 20px 8px rgba(250, 204, 21, 0.85), 0 3px 0 #451a03; }
+    }
+
+    .stack-zone {
+      position: relative;
+      width: 100%;
+      padding: 10px 6px 5px;
+      border-radius: 20px 20px 8px 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 2.5px dashed rgba(255, 255, 255, 0.56);
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      transition: all 0.16s ease;
+    }
+
+    .crate-slot {
+      position: relative;
+      width: var(--crate-w);
+      height: var(--crate-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .crate-slot + .crate-slot {
+      margin-bottom: calc(-1 * var(--crate-overlap));
+    }
+
+    .crate-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .crate-interactive {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .crate-interactive:hover:not(.readonly) {
+      transform: translateY(-3px) scale(1.03);
+    }
+    .crate-interactive:active:not(.readonly) {
+      cursor: grabbing;
+    }
+    .crate-interactive.readonly {
+      cursor: default;
+    }
+
+    /* Flecha arqueada luminosa hacia la columna izquierda */
+    .fusion-arrow {
+      position: absolute;
+      top: -22px;
+      left: -34%;
+      width: 68%;
+      height: 32px;
+      pointer-events: none;
+      z-index: 25;
+      filter: drop-shadow(0 2px 5px rgba(234, 179, 8, 0.7));
+      animation: arrowBounce 2.2s ease-in-out infinite;
+    }
+    @keyframes arrowBounce {
+      0%, 100% { transform: translate(0, 0); opacity: 0.9; }
+      50%      { transform: translate(-4px, -3px); opacity: 1; }
+    }
+
+    /* Botón flotante ¡FUSIONAR! en modo Paso a paso */
+    .manual-fuse-btn {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(13px, 1.25vw, 17px);
+      padding: 6px 14px;
+      border-radius: 15px;
+      border: 3px solid #854d0e;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #422006;
+      box-shadow: 0 5px 0 #854d0e, 0 0 20px 6px rgba(250, 204, 21, 0.85);
+      cursor: pointer;
+      white-space: nowrap;
+      animation: fuseBtnPulse 0.95s ease-in-out infinite;
+    }
+    .manual-fuse-btn:active {
+      transform: translateX(-50%) translateY(3px);
+      box-shadow: 0 2px 0 #854d0e;
+    }
+    @keyframes fuseBtnPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50%      { transform: translateX(-50%) scale(1.08); }
+    }
+
+    /* Pedestal físico sobre el banco de madera */
+    .pedestal-base {
+      width: 105%;
+      background: linear-gradient(180deg, #92400e 0%, #78350f 55%, #451a03 100%);
+      border: 3px solid #b45309;
+      border-top: 4px solid #d97706;
+      border-radius: 11px 11px 14px 14px;
+      padding: 6px 7px 7px;
+      box-shadow:
+        inset 0 3px 0 rgba(254, 243, 199, 0.35),
+        0 7px 12px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      z-index: 8;
+    }
+
+    .pedestal-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .value-plaque {
+      flex: 1;
+      background: linear-gradient(180deg, #fef3c7, #fcd34d);
+      border: 2px solid #92400e;
+      border-radius: 9px;
+      padding: 2px 5px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(14px, 1.45vw, 20px);
+      color: #451a03;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 #451a03;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .plaque-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .digit-counter {
+      width: clamp(28px, 2.5vw, 38px);
+      height: clamp(26px, 2.4vw, 34px);
+      border-radius: 8px;
+      background: #0f172a;
+      border: 2px solid #475569;
+      color: #f8fafc;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(16px, 1.65vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.65);
+    }
+
+    .pedestal-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .ped-btn {
+      flex: 1;
+      height: clamp(28px, 3.6dvh, 38px);
+      border-radius: 10px;
+      border: 2px solid rgba(0, 0, 0, 0.24);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(16px, 1.6vw, 22px);
+      line-height: 1;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+    .ped-btn:active:not(:disabled) { transform: translateY(3px); }
+    .ped-btn:disabled { opacity: 0.34; cursor: not-allowed; }
+    .ped-minus  { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 3px 0 #9f1239; }
+    .ped-minus:active:not(:disabled)  { box-shadow: 0 1px 0 #9f1239; }
+    .ped-plus   { background: linear-gradient(180deg, #4ade80, #16a34a); box-shadow: 0 3px 0 #166534; }
+    .ped-plus:active:not(:disabled)   { box-shadow: 0 1px 0 #166534; }
+    .ped-hammer {
+      flex: 0.85;
+      font-size: clamp(14px, 1.3vw, 18px);
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #422006;
+      box-shadow: 0 3px 0 #a16207;
+    }
+    .ped-hammer:active:not(:disabled) { box-shadow: 0 1px 0 #a16207; }
+
+    /* =========================================================================
+       DOCK INFERIOR PROTAGONISTA (SIEMPRE 100% VISIBLE, min-height: 112px)
+       ========================================================================= */
+    #bottom-dock {
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+      min-height: 112px;
+      padding: 4px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .supply-crate {
+      background: linear-gradient(180deg, #b45309 0%, #92400e 45%, #78350f 100%);
+      border: 4px solid #451a03;
+      border-top: 5px solid #f59e0b;
+      border-radius: 22px;
+      padding: 8px 20px;
+      box-shadow:
+        inset 0 5px 12px rgba(0, 0, 0, 0.35),
+        0 8px 20px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 96vw;
+    }
+
+    /* Gran tarjeta interactiva del dispensador único de cajas neutras */
+    .neutral-dispenser {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(69, 26, 3, 0.52);
+      padding: 8px 24px 8px 18px;
+      border-radius: 16px;
+      border: 3px solid #facc15;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.32), inset 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .neutral-dispenser:hover {
+      border-color: #fef08a;
+      box-shadow: 0 0 26px rgba(254, 240, 138, 0.55);
+      transform: translateY(-2px);
+    }
+    .neutral-dispenser:active {
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
+
+    .neutral-pile {
+      position: relative;
+      width: clamp(112px, 11vw, 148px);
+      height: clamp(78px, 9.5dvh, 96px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .neutral-pile-bg {
+      position: absolute;
+      width: clamp(82px, 8vw, 108px);
+      height: calc(clamp(82px, 8vw, 108px) * 0.712);
+      opacity: 0.82;
+    }
+    .neutral-pile-bg.pile-left  { transform: translate(-16px, 8px) rotate(-6deg) scale(0.92); }
+    .neutral-pile-bg.pile-right { transform: translate(16px, 7px) rotate(6deg) scale(0.92); }
+
+    .tray-crate-wrap {
+      position: relative;
+      z-index: 3;
+      width: clamp(88px, 8.8vw, 118px);
+      height: calc(clamp(88px, 8.8vw, 118px) * 0.712);
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4));
+      animation: crateIdlePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes crateIdlePulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-4px) scale(1.04); }
+    }
+
+    .grab-hand-badge {
+      position: absolute;
+      right: -8px;
+      bottom: -4px;
+      z-index: 5;
+      font-size: clamp(22px, 2.2vw, 28px);
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+      animation: handHint 1.8s ease-in-out infinite;
+    }
+    @keyframes handHint {
+      0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+      50%      { transform: translate(-5px, -6px) rotate(4deg); }
+    }
+
+    .dispenser-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      pointer-events: none;
+    }
+
+    .dispenser-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(14px, 1.4vw, 20px);
+      color: #fef08a;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      letter-spacing: 0.3px;
+    }
+
+    .crate-caption {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(11.5px, 1.05vw, 14.5px);
+      color: #fef3c7;
+      opacity: 0.94;
+    }
+
+    /* Consola táctil grande para Modo Adivina */
+    .guess-console {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 4px solid #92400e;
+      border-radius: 22px;
+      padding: 8px 16px;
+      box-shadow: 0 6px 0 #78350f, 0 10px 20px rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      max-width: 96vw;
+    }
+
+    .guess-screen {
+      background: #0f172a;
+      border: 4px solid #334155;
+      border-radius: 14px;
+      min-width: clamp(96px, 10vw, 154px);
+      padding: 0 12px;
+      height: 50px;
+      color: #4ade80;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(22px, 2.3vw, 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.75);
+      letter-spacing: 1.5px;
+    }
+
+    .keypad-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .key-btn {
+      width: clamp(36px, 3.6vw, 48px);
+      height: clamp(40px, 5.2dvh, 50px);
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(18px, 1.8vw, 24px);
+      border: 2.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff, #e2e8f0);
+      color: #1e293b;
+      box-shadow: 0 4px 0 #94a3b8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+    .key-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #94a3b8;
+    }
+
+    /* =========================================================================
+       ANIMACIONES DE CAJAS, FANTASMA DE ARRASTRE Y AVISOS
+       ========================================================================= */
+    @keyframes dropBounce {
+      0%   { transform: translateY(-50px) scale(0.9, 1.14); opacity: 0.65; }
+      55%  { transform: translateY(3px) scale(1.09, 0.88); opacity: 1; }
+      78%  { transform: translateY(-5px) scale(0.97, 1.04); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .anim-drop {
+      animation: dropBounce 0.34s cubic-bezier(0.25, 0.9, 0.35, 1.2) forwards;
+    }
+
+    @keyframes paintTransformDrop {
+      0%   { transform: translateY(-46px) scale(0.9, 1.14); filter: brightness(2.1) drop-shadow(0 0 22px #ffffff); }
+      45%  { transform: translateY(3px) scale(1.1, 0.87); filter: brightness(1.6) drop-shadow(0 0 18px var(--level-glow, #fef08a)); }
+      75%  { transform: translateY(-5px) scale(0.97, 1.04); filter: brightness(1.18) drop-shadow(0 0 8px var(--level-glow, #fef08a)); }
+      100% { transform: translateY(0) scale(1, 1); filter: brightness(1) drop-shadow(0 0 0 transparent); }
+    }
+    .anim-paint-drop {
+      animation: paintTransformDrop 0.44s cubic-bezier(0.25, 0.9, 0.35, 1.2) forwards;
+    }
+
+    @keyframes skyDrop {
+      0%   { transform: translateY(-180px) scale(0.86, 1.15); opacity: 0; }
+      65%  { transform: translateY(4px) scale(1.09, 0.88); opacity: 1; }
+      85%  { transform: translateY(-6px) scale(0.97, 1.03); }
+      100% { transform: translateY(0) scale(1, 1); opacity: 1; }
+    }
+    .anim-sky-drop {
+      animation: skyDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes carryCharge {
+      0%, 100% { transform: translateX(0) scale(1.03); filter: brightness(1.18) drop-shadow(0 0 10px #facc15); }
+      25%      { transform: translateX(-3px) rotate(-2deg) scale(1.06); filter: brightness(1.32) drop-shadow(0 0 16px #fef08a); }
+      75%      { transform: translateX(3px) rotate(2deg) scale(1.06); filter: brightness(1.32) drop-shadow(0 0 16px #fef08a); }
+    }
+    .anim-charge {
+      animation: carryCharge 0.18s linear infinite;
+    }
+
+    @keyframes winJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45%      { transform: translateY(-14px) scale(1.07); }
+    }
+    .anim-win {
+      animation: winJump 0.52s ease-in-out 2;
+    }
+
+    .comic-pop {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(19px, 2vw, 28px);
+      color: #422006;
+      background: #fef08a;
+      border: 4px solid #ca8a04;
+      border-radius: 16px;
+      padding: 4px 15px;
+      box-shadow: 0 6px 0 #854d0e, 0 10px 20px rgba(0, 0, 0, 0.3);
+      transform: translate(-50%, -50%);
+      animation: comicFloat 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes comicFloat {
+      0%   { transform: translate(-50%, -20%) scale(0.4) rotate(-8deg); opacity: 0; }
+      25%  { transform: translate(-50%, -70%) scale(1.15) rotate(3deg); opacity: 1; }
+      80%  { transform: translate(-50%, -95%) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-50%, -130%) scale(0.85); opacity: 0; }
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 120;
+      pointer-events: none;
+      margin: 0;
+      will-change: left, top, transform;
+      filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.42));
+    }
+
+    #toast-msg {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      z-index: 98;
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(14px, 1.35vw, 19px);
+      padding: 8px 20px;
+      border-radius: 16px;
+      border: 3px solid #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    @media (max-width: 1024px) {
+      .game-hud { padding: 5px 8px; gap: 4px; }
+      .toy-btn { padding: 5px 8px; font-size: 11px; }
+      .icon-btn { width: 32px; height: 30px; font-size: 14px; }
+      .hud-divider { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+  <div id="toast-msg" role="status" aria-live="polite">Aviso</div>
+
+  <div id="game-world">
+    <!-- PAISAJE DEL TALLER -->
+    <div class="sky-sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <svg class="scenery-hills" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,155 Q270,45 580,130 T1180,115 T1440,145 L1440,260 L0,260 Z" fill="#86efac" />
+      <path d="M0,192 Q340,95 720,175 T1440,155 L1440,260 L0,260 Z" fill="#4ade80" />
+      <path d="M0,226 Q420,168 880,212 T1440,195 L1440,260 L0,260 Z" fill="#22c55e" />
+    </svg>
+
+    <div class="wooden-workbench"></div>
+
+    <!-- HUD SUPERIOR -->
+    <header class="game-hud">
+      <div class="hud-group" role="group" aria-label="Sistema numérico">
+        <button id="btn-base-2" class="toy-btn btn-blue active-ring" onclick="setBase(2)">
+          🔵 Binario (2)
+        </button>
+        <button id="btn-base-3" class="toy-btn btn-purple inactive" onclick="setBase(3)">
+          🟣 Ternario (3)
+        </button>
+        <div class="level-stepper" role="group" aria-label="Número de niveles horizontales">
+          <span class="step-label">Niveles:</span>
+          <button id="btn-lvl-dec" class="step-btn" onclick="changeNumLevels(-1)" title="Quitar una columna" aria-label="Quitar una columna">−</button>
+          <span id="lvl-count-display" class="step-val">10</span>
+          <button id="btn-lvl-inc" class="step-btn" onclick="changeNumLevels(1)" title="Añadir una columna" aria-label="Añadir una columna">+</button>
+        </div>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-group" role="group" aria-label="Modos de juego">
+        <button id="btn-mode-free" class="toy-btn btn-amber active-ring" onclick="setMode('free')">
+          🛠️ Taller Libre
+        </button>
+        <button id="btn-mode-build" class="toy-btn btn-green inactive" onclick="setMode('build')">
+          🎯 Construye
+        </button>
+        <button id="btn-mode-guess" class="toy-btn btn-orange inactive" onclick="setMode('guess')">
+          🔍 Adivina
+        </button>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-group">
+        <button id="btn-values" class="toy-btn btn-slate" onclick="toggleShowValues()" title="Mostrar u ocultar los valores posicionales">
+          🙈 Valores: OFF
+        </button>
+        <button id="btn-fusion-mode" class="toy-btn btn-teal" onclick="toggleFusionMode()" title="Fusión automática o paso a paso">
+          ⚡ Auto
+        </button>
+      </div>
+
+      <div class="hud-divider"></div>
+
+      <div class="hud-group">
+        <button id="btn-undo" class="toy-btn btn-slate icon-btn" onclick="undoLast()" title="Deshacer" aria-label="Deshacer">
+          ↩️
+        </button>
+        <button id="btn-clear" class="toy-btn btn-red icon-btn" onclick="clearBoard(true)" title="Limpiar mesa" aria-label="Limpiar mesa">
+          🗑️
+        </button>
+        <button id="btn-sound" class="toy-btn btn-amber icon-btn" onclick="toggleSound()" title="Sonido" aria-label="Sonido">
+          🔊
+        </button>
+        <button id="btn-fs" class="toy-btn btn-slate icon-btn" onclick="toggleFullscreen()" title="Pantalla completa" aria-label="Pantalla completa">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- CARTEL SUPERIOR DE MADERA -->
+    <section id="top-banner-zone"></section>
+
+    <!-- ESCENARIO CENTRAL: TORRES DE CAJAS 3D -->
+    <main id="stage-area">
+      <div id="towers-row" class="towers-row"></div>
+    </main>
+
+    <!-- DOCK INFERIOR: DISPENSADOR DE CAJAS NEUTRAS O CONSOLA TÁCTIL ADIVINA -->
+    <footer id="bottom-dock"></footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓN DE BASES, NIVELES DINÁMICOS Y PALETA DE 12 COLORES 3D
+       ========================================================================= */
+    const MIN_LEVELS = 4;
+    const MAX_LEVELS = 12;
+
+    const BASES = {
+      2: { name: 'Binario', base: 2 },
+      3: { name: 'Ternario', base: 3 }
+    };
+
+    // Paleta de madera natural / cartón crudo para el dispensador único de cajas neutras
+    const NEUTRAL_PALETTE = {
+      front: '#d6a874',
+      frontInner: '#e4be90',
+      top: '#f3d8b6',
+      topInner: '#e8c69b',
+      side: '#b5844e',
+      sideDark: '#8f6233',
+      stroke: '#5c3a18'
+    };
+
+    // Paleta de 12 colores vibrantes y bien diferenciados (de derecha a izquierda, empezando por unidades)
+    const CRATE_PALETTES = [
+      { // 0: Naranja coral
+        name: 'Coral', symbol: '●',
+        front: '#f97316', frontInner: '#fb923c', top: '#fed7aa', topInner: '#fdba74',
+        side: '#ea580c', sideDark: '#9a3412', stroke: '#431407', text: '#ffffff', glow: '#fb923c'
+      },
+      { // 1: Turquesa
+        name: 'Turquesa', symbol: '▲',
+        front: '#0d9488', frontInner: '#14b8a6', top: '#99f6e4', topInner: '#5eead4',
+        side: '#0f766e', sideDark: '#115e59', stroke: '#042f2e', text: '#ffffff', glow: '#2dd4bf'
+      },
+      { // 2: Verde esmeralda
+        name: 'Esmeralda', symbol: '★',
+        front: '#059669', frontInner: '#10b981', top: '#a7f3d0', topInner: '#6ee7b7',
+        side: '#047857', sideDark: '#065f46', stroke: '#022c22', text: '#ffffff', glow: '#34d399'
+      },
+      { // 3: Morado violeta
+        name: 'Morado', symbol: '■',
+        front: '#7c3aed', frontInner: '#8b5cf6', top: '#ddd6fe', topInner: '#c4b5fd',
+        side: '#6d28d9', sideDark: '#4c1d95', stroke: '#2e1065', text: '#ffffff', glow: '#a78bfa'
+      },
+      { // 4: Magenta
+        name: 'Magenta', symbol: '◆',
+        front: '#c026d3', frontInner: '#d946ef', top: '#f5d0fe', topInner: '#f0abfc',
+        side: '#a21caf', sideDark: '#701a75', stroke: '#4a044e', text: '#ffffff', glow: '#e879f9'
+      },
+      { // 5: Azul cielo
+        name: 'Azul cielo', symbol: '☁',
+        front: '#0284c7', frontInner: '#38bdf8', top: '#bae6fd', topInner: '#7dd3fc',
+        side: '#0369a1', sideDark: '#075985', stroke: '#0c4a6e', text: '#ffffff', glow: '#38bdf8'
+      },
+      { // 6: Amarillo dorado
+        name: 'Dorado', symbol: '☀',
+        front: '#eab308', frontInner: '#facc15', top: '#fef08a', topInner: '#fde047',
+        side: '#ca8a04', sideDark: '#854d0e', stroke: '#422006', text: '#422006', glow: '#facc15'
+      },
+      { // 7: Rojo frambuesa
+        name: 'Frambuesa', symbol: '♥',
+        front: '#e11d48', frontInner: '#f43f5e', top: '#fecdd3', topInner: '#fda4af',
+        side: '#be123c', sideDark: '#881337', stroke: '#4c0519', text: '#ffffff', glow: '#fb7185'
+      },
+      { // 8: Verde lima
+        name: 'Lima', symbol: '♣',
+        front: '#65a30d', frontInner: '#84cc16', top: '#d9f99d', topInner: '#bef264',
+        side: '#4d7c0f', sideDark: '#365314', stroke: '#1a2e05', text: '#ffffff', glow: '#a3e635'
+      },
+      { // 9: Índigo
+        name: 'Índigo', symbol: '⬟',
+        front: '#4338ca', frontInner: '#6366f1', top: '#c7d2fe', topInner: '#a5b4fc',
+        side: '#3730a3', sideDark: '#312e81', stroke: '#1e1b4b', text: '#ffffff', glow: '#818cf8'
+      },
+      { // 10: Rosa chicle
+        name: 'Rosa chicle', symbol: '✿',
+        front: '#ec4899', frontInner: '#f472b6', top: '#fbcfe8', topInner: '#f9a8d4',
+        side: '#db2777', sideDark: '#9d174d', stroke: '#500724', text: '#ffffff', glow: '#f472b6'
+      },
+      { // 11: Cian eléctrico
+        name: 'Cian eléctrico', symbol: '⚡',
+        front: '#06b6d4', frontInner: '#22d3ee', top: '#a5f3fc', topInner: '#67e8f9',
+        side: '#0891b2', sideDark: '#155e75', stroke: '#083344', text: '#083344', glow: '#22d3ee'
+      }
+    ];
+
+    // Escala pentatónica ascendente para fusiones en cadena
+    const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+    /* =========================================================================
+       ESTADO GLOBAL DE LA APLICACIÓN
+       ========================================================================= */
+    const state = {
+      base: 2,
+      numLevels: 10,          // 10 columnas horizontales por defecto (ajustable 4..12)
+      mode: 'free',           // 'free' | 'build' | 'guess'
+      counts: new Array(10).fill(0),
+      history: [],
+      showValues: false,      // OCULTO POR DEFECTO
+      fusionMode: 'auto',     // 'auto' | 'step'
+      soundOn: true,
+      isAnimating: false,
+
+      // Modo Construye
+      buildDiff: 'easy',
+      buildTarget: 6,
+      buildStreak: 0,
+      buildSolved: false,
+      buildFeedback: null,
+
+      // Modo Adivina
+      guessDiff: 'easy',
+      guessTarget: 5,
+      guessInput: '',
+      guessStreak: 0,
+      guessSolved: false,
+      guessHint: false,
+      guessFeedback: null
+    };
+
+    /* =========================================================================
+       MOTOR DE AUDIO (WEB AUDIO API AUTOCONTENIDO)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function getAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur, type = 'triangle', vol = 0.14, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playWoodThud() {
+      playTone(195, 0.055, 'triangle', 0.16, 0);
+      playTone(390, 0.045, 'sine', 0.11, 0.01);
+    }
+
+    function playPaintTransform(levelIdx = 0) {
+      playWoodThud();
+      const baseFreq = PENTATONIC[Math.min(levelIdx, PENTATONIC.length - 1)];
+      playTone(baseFreq, 0.11, 'sine', 0.12, 0.03);
+      playTone(baseFreq * 1.25, 0.15, 'triangle', 0.09, 0.08);
+    }
+
+    function playPop() {
+      playTone(460, 0.055, 'sine', 0.11, 0);
+      playTone(290, 0.075, 'sine', 0.1, 0.03);
+    }
+
+    function playBreakSound() {
+      playTone(340, 0.05, 'sawtooth', 0.07, 0);
+      playTone(220, 0.09, 'triangle', 0.14, 0.04);
+      playTone(520, 0.11, 'sine', 0.1, 0.09);
+    }
+
+    function playFusionSound(chainStep = 0) {
+      const idx = Math.min(chainStep, PENTATONIC.length - 2);
+      const f1 = PENTATONIC[idx];
+      const f2 = PENTATONIC[idx + 1];
+      playTone(f1, 0.14, 'triangle', 0.14, 0);
+      playTone(f2, 0.22, 'sine', 0.16, 0.1);
+      playTone(f2 * 1.5, 0.18, 'sine', 0.09, 0.18);
+    }
+
+    function playWinFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.24, 'triangle', 0.16, i * 0.095));
+      playTone(1318.5, 0.35, 'sine', 0.12, 0.38);
+    }
+
+    function playOops() {
+      playTone(295, 0.13, 'sine', 0.12, 0);
+      playTone(230, 0.2, 'sine', 0.12, 0.11);
+    }
+
+    /* =========================================================================
+       MOTOR DE PARTÍCULAS Y ESFERAS PARABÓLICAS (CANVAS 2D)
+       ========================================================================= */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let flyingOrbs = [];
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnDust(x, y, color = '#ffffff') {
+      for (let i = 0; i < 12; i++) {
+        const angle = Math.PI + (Math.random() - 0.5) * Math.PI;
+        const speed = 1.5 + Math.random() * 3.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1,
+          size: 4 + Math.random() * 5,
+          color: i % 2 === 0 ? '#fef3c7' : color,
+          alpha: 0.9,
+          gravity: 0.08,
+          shape: 'circle',
+          decay: 0.032
+        });
+      }
+    }
+
+    function spawnSparks(x, y, color) {
+      const palette = ['#fef08a', '#ffffff', color, '#fb923c'];
+      for (let i = 0; i < 24; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.4 + Math.random() * 6.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 5,
+          color: palette[i % palette.length],
+          alpha: 1,
+          gravity: 0.14,
+          shape: 'circle',
+          decay: 0.025
+        });
+      }
+    }
+
+    function spawnPaintBurst(x, y, color, lightColor) {
+      const palette = ['#ffffff', lightColor, color, '#fef08a'];
+      for (let i = 0; i < 20; i++) {
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
+        const speed = 2.2 + Math.random() * 4.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: 4.5 + Math.random() * 4.5,
+          color: palette[i % palette.length],
+          alpha: 0.98,
+          gravity: 0.1,
+          shape: 'circle',
+          decay: 0.03
+        });
+      }
+    }
+
+    function spawnConfetti() {
+      const colors = ['#f97316', '#0ea5e9', '#10b981', '#8b5cf6', '#f43f5e', '#facc15'];
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: Math.random() * fxCanvas.width,
+          y: -20 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 3.2 + Math.random() * 5,
+          size: 7 + Math.random() * 7,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          color: colors[i % colors.length],
+          alpha: 1,
+          gravity: 0.05,
+          shape: 'rect',
+          decay: 0.008
+        });
+      }
+    }
+
+    function launchParabolicOrb(x1, y1, x2, y2, color, duration = 500) {
+      return new Promise(resolve => {
+        const startTime = performance.now();
+        const peakHeight = Math.min(y1, y2) - Math.max(80, Math.abs(x2 - x1) * 0.42);
+        flyingOrbs.push({ x1, y1, x2, y2, peakHeight, color, startTime, duration, resolve });
+      });
+    }
+
+    function fxLoop(now) {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0 || p.y > fxCanvas.height + 40) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha);
+        fxCtx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          p.rot += p.vRot;
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate((p.rot * Math.PI) / 180);
+          fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        } else {
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+
+      for (let i = flyingOrbs.length - 1; i >= 0; i--) {
+        const orb = flyingOrbs[i];
+        const t = Math.min(1, (now - orb.startTime) / orb.duration);
+        const cx = (orb.x1 + orb.x2) / 2;
+        const cy = orb.peakHeight;
+        const inv = 1 - t;
+        const x = inv * inv * orb.x1 + 2 * inv * t * cx + t * t * orb.x2;
+        const y = inv * inv * orb.y1 + 2 * inv * t * cy + t * t * orb.y2;
+
+        particles.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4,
+          size: 4 + Math.random() * 4.5,
+          color: Math.random() > 0.4 ? '#fef08a' : orb.color,
+          alpha: 0.95,
+          gravity: 0.03,
+          shape: 'circle',
+          decay: 0.045
+        });
+
+        fxCtx.save();
+        const grad = fxCtx.createRadialGradient(x, y, 4, x, y, 26);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.45, '#fef08a');
+        grad.addColorStop(0.8, orb.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        fxCtx.fillStyle = grad;
+        fxCtx.beginPath();
+        fxCtx.arc(x, y, 26, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+
+        if (t >= 1) {
+          flyingOrbs.splice(i, 1);
+          spawnSparks(orb.x2, orb.y2, orb.color);
+          orb.resolve();
+        }
+      }
+
+      requestAnimationFrame(fxLoop);
+    }
+    requestAnimationFrame(fxLoop);
+
+    /* =========================================================================
+       GENERADORES SVG DE CAJAS 3D (NEUTRA, COLOREADA Y SILUETA)
+       ========================================================================= */
+    function getNeutralCrateSVG() {
+      const p = NEUTRAL_PALETTE;
+      return `
+        <svg class="crate-svg" viewBox="0 0 132 94" aria-hidden="true">
+          <polygon points="9,88 106,88 128,70 119,66 103,82 7,82" fill="rgba(15, 23, 42, 0.28)" />
+          <polygon points="6,24 26,6 124,6 104,24" fill="${p.top}" stroke="${p.stroke}" stroke-width="2.6" stroke-linejoin="round" />
+          <polygon points="15,21 29,9 115,9 101,21" fill="${p.topInner}" opacity="0.72" />
+          <line x1="20" y1="15" x2="108" y2="15" stroke="${p.stroke}" stroke-width="1.3" opacity="0.24" />
+          <polygon points="104,24 124,6 124,66 104,84" fill="${p.side}" stroke="${p.stroke}" stroke-width="2.6" stroke-linejoin="round" />
+          <polygon points="108,28 120,17 120,61 108,73" fill="${p.sideDark}" opacity="0.42" />
+          <line x1="108" y1="73" x2="120" y2="17" stroke="${p.stroke}" stroke-width="1.6" opacity="0.26" />
+          <rect x="6" y="24" width="98" height="60" rx="3" fill="${p.front}" stroke="${p.stroke}" stroke-width="2.6" stroke-linejoin="round" />
+          <line x1="9" y1="27" x2="101" y2="27" stroke="#ffffff" stroke-width="2" opacity="0.38" stroke-linecap="round" />
+          <rect x="16" y="34" width="78" height="40" rx="2" fill="${p.frontInner}" stroke="${p.sideDark}" stroke-width="2" />
+          <line x1="17" y1="47" x2="93" y2="47" stroke="${p.stroke}" stroke-width="1.3" opacity="0.2" />
+          <line x1="17" y1="61" x2="93" y2="61" stroke="${p.stroke}" stroke-width="1.3" opacity="0.2" />
+          <line x1="19" y1="72" x2="91" y2="36" stroke="${p.sideDark}" stroke-width="6" opacity="0.22" stroke-linecap="round" />
+          <circle cx="11.5" cy="29.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          <circle cx="98.5" cy="29.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          <circle cx="11.5" cy="78.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          <circle cx="98.5" cy="78.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+        </svg>
+      `;
+    }
+
+    function getCrateSVG(levelIdx) {
+      const p = CRATE_PALETTES[levelIdx % CRATE_PALETTES.length];
+      const val = cfg().values[levelIdx];
+      const valStr = formatNum(val);
+
+      // Tamaño tipográfico adaptable para que valores de hasta 6 cifras (ej. 177.147) quepan perfectos
+      let fontSize = 30;
+      let textY = 65;
+      if (valStr.length === 3)      { fontSize = 25; textY = 63; }
+      else if (valStr.length === 4) { fontSize = 21; textY = 62; }
+      else if (valStr.length === 5) { fontSize = 18.5; textY = 61; }
+      else if (valStr.length >= 6)  { fontSize = 15.5; textY = 60; }
+
+      const strokeW = p.text === '#ffffff' ? 1 : 0.4;
+      const centerContent = state.showValues
+        ? `
+          <text x="22" y="45" font-family="Fredoka, sans-serif" font-size="10.5" font-weight="700" fill="${p.text}" opacity="0.65">${p.symbol}</text>
+          <text x="55" y="${textY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fontSize}" font-weight="700" fill="${p.text}" stroke="${p.stroke}" stroke-width="${strokeW}" paint-order="stroke">${valStr}</text>
+        `
+        : `
+          <text x="55" y="62" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="24" font-weight="700" fill="${p.text}" opacity="0.55">${p.symbol}</text>
+        `;
+
+      return `
+        <svg class="crate-svg" viewBox="0 0 132 94" aria-hidden="true">
+          <polygon points="9,88 106,88 128,70 119,66 103,82 7,82" fill="rgba(15, 23, 42, 0.28)" />
+          <polygon points="6,24 26,6 124,6 104,24" fill="${p.top}" stroke="${p.stroke}" stroke-width="2.6" stroke-linejoin="round" />
+          <polygon points="15,21 29,9 115,9 101,21" fill="${p.topInner}" opacity="0.65" />
+          <line x1="20" y1="15" x2="108" y2="15" stroke="${p.stroke}" stroke-width="1.2" opacity="0.22" />
+          <polygon points="104,24 124,6 124,66 104,84" fill="${p.side}" stroke="${p.stroke}" stroke-width="2.6" stroke-linejoin="round" />
+          <polygon points="108,28 120,17 120,61 108,73" fill="${p.sideDark}" opacity="0.45" />
+          <line x1="108" y1="73" x2="120" y2="17" stroke="${p.stroke}" stroke-width="1.6" opacity="0.25" />
+          <rect x="6" y="24" width="98" height="60" rx="3" fill="${p.front}" stroke="${p.stroke}" stroke-width="2.6" stroke-linejoin="round" />
+          <line x1="9" y1="27" x2="101" y2="27" stroke="#ffffff" stroke-width="2" opacity="0.35" stroke-linecap="round" />
+          <rect x="16" y="34" width="78" height="40" rx="2" fill="${p.frontInner}" stroke="${p.sideDark}" stroke-width="2" />
+          <line x1="17" y1="47" x2="93" y2="47" stroke="${p.stroke}" stroke-width="1.2" opacity="0.16" />
+          <line x1="17" y1="61" x2="93" y2="61" stroke="${p.stroke}" stroke-width="1.2" opacity="0.16" />
+          <line x1="19" y1="72" x2="91" y2="36" stroke="${p.sideDark}" stroke-width="5" opacity="0.15" stroke-linecap="round" />
+          <circle cx="11.5" cy="29.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          <circle cx="98.5" cy="29.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          <circle cx="11.5" cy="78.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          <circle cx="98.5" cy="78.5" r="2.1" fill="${p.top}" stroke="${p.stroke}" stroke-width="1" />
+          ${centerContent}
+        </svg>
+      `;
+    }
+
+    function getSilhouetteSVG(isFusion) {
+      const stroke = isFusion ? '#eab308' : 'rgba(30, 41, 59, 0.34)';
+      const fillFront = isFusion ? 'rgba(254, 240, 138, 0.34)' : 'rgba(255, 255, 255, 0.16)';
+      const fillTop = isFusion ? 'rgba(254, 249, 195, 0.48)' : 'rgba(255, 255, 255, 0.28)';
+      const fillSide = isFusion ? 'rgba(234, 179, 8, 0.24)' : 'rgba(15, 23, 42, 0.1)';
+
+      const badge = isFusion
+        ? `
+          <rect x="19" y="42" width="72" height="24" rx="10" fill="rgba(254, 249, 195, 0.95)" stroke="#ca8a04" stroke-width="2" />
+          <text x="55" y="58.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13.5" font-weight="700" fill="#854d0e">⚡ ${state.base} → 1</text>
+        `
+        : '';
+
+      return `
+        <svg class="crate-svg" viewBox="0 0 132 94" aria-hidden="true">
+          <polygon points="6,24 26,6 124,6 104,24" fill="${fillTop}" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round" />
+          <polygon points="104,24 124,6 124,66 104,84" fill="${fillSide}" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round" />
+          <rect x="6" y="24" width="98" height="60" rx="3" fill="${fillFront}" stroke="${stroke}" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round" />
+          ${badge}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       UTILIDADES DE ESTADO, FORMATO ESPAÑOL Y CONTROLES DEL HUD
+       ========================================================================= */
+    function formatNum(n) {
+      return String(Math.floor(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function cfg() {
+      const base = state.base;
+      const n = state.numLevels;
+      const values = [];
+      for (let i = 0; i < n; i++) values.push(Math.pow(base, i));
+      const maxVal = Math.pow(base, n) - 1;
+
+      // Dificultades adaptadas dinámicamente al número de columnas activas:
+      // Fácil: 3-4 niveles | Medio: 5-6 niveles | Experto: hasta los niveles activos (hasta 10-12)
+      const easyLvls = Math.min(n, base === 2 ? 4 : 3);
+      const medLvls = Math.min(n, base === 2 ? 6 : 5);
+      const expLvls = n;
+
+      const easyMax = Math.pow(base, easyLvls) - 1;
+      const medMax = Math.pow(base, medLvls) - 1;
+      const medMin = medMax > easyMax ? easyMax + 1 : 1;
+      const expMax = Math.pow(base, expLvls) - 1;
+      const expMin = expMax > medMax ? medMax + 1 : medMin;
+
+      return {
+        name: BASES[base].name,
+        base,
+        values,
+        maxVal,
+        diffs: {
+          easy:   { label: '★ Fácil',    min: 1,      max: easyMax },
+          medium: { label: '★★ Medio',   min: medMin, max: medMax },
+          hard:   { label: '★★★ Experto', min: expMin, max: expMax }
+        }
+      };
+    }
+
+    function getDecimalTotal() {
+      return state.counts.reduce((sum, c, idx) => sum + c * (cfg().values[idx] || 0), 0);
+    }
+
+    function hasPendingFusion() {
+      const maxLevel = cfg().values.length - 1;
+      for (let i = 0; i < maxLevel; i++) {
+        if (state.counts[i] >= state.base) return true;
+      }
+      return false;
+    }
+
+    function pushHistory() {
+      state.history.push([...state.counts]);
+      if (state.history.length > 35) state.history.shift();
+    }
+
+    function toBaseCounts(num, base, len) {
+      const arr = new Array(len).fill(0);
+      let rem = num;
+      for (let i = 0; i < len; i++) {
+        arr[i] = rem % base;
+        rem = Math.floor(rem / base);
+      }
+      return arr;
+    }
+
+    function randomInt(min, max, exclude = null) {
+      let n = Math.floor(Math.random() * (max - min + 1)) + min;
+      let tries = 0;
+      while (n === exclude && max > min && tries < 10) {
+        n = Math.floor(Math.random() * (max - min + 1)) + min;
+        tries++;
+      }
+      return n;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast-msg');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function showComicPop(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'comic-pop';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function updateHudButtons() {
+      document.documentElement.style.setProperty('--cols', state.numLevels);
+
+      document.getElementById('btn-base-2').className =
+        `toy-btn btn-blue ${state.base === 2 ? 'active-ring' : 'inactive'}`;
+      document.getElementById('btn-base-3').className =
+        `toy-btn btn-purple ${state.base === 3 ? 'active-ring' : 'inactive'}`;
+
+      document.getElementById('lvl-count-display').textContent = state.numLevels;
+      document.getElementById('btn-lvl-dec').disabled = state.isAnimating || state.numLevels <= MIN_LEVELS;
+      document.getElementById('btn-lvl-inc').disabled = state.isAnimating || state.numLevels >= MAX_LEVELS;
+
+      document.getElementById('btn-mode-free').className =
+        `toy-btn btn-amber ${state.mode === 'free' ? 'active-ring' : 'inactive'}`;
+      document.getElementById('btn-mode-build').className =
+        `toy-btn btn-green ${state.mode === 'build' ? 'active-ring' : 'inactive'}`;
+      document.getElementById('btn-mode-guess').className =
+        `toy-btn btn-orange ${state.mode === 'guess' ? 'active-ring' : 'inactive'}`;
+
+      const btnVal = document.getElementById('btn-values');
+      btnVal.textContent = state.showValues ? '👁️ Valores: ON' : '🙈 Valores: OFF';
+      btnVal.className = `toy-btn ${state.showValues ? 'btn-amber active-ring' : 'btn-slate'}`;
+
+      const btnFuse = document.getElementById('btn-fusion-mode');
+      btnFuse.textContent = state.fusionMode === 'auto' ? '⚡ Auto' : '✋ Paso a paso';
+      btnFuse.className = `toy-btn ${state.fusionMode === 'auto' ? 'btn-teal' : 'btn-orange'}`;
+
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('btn-undo').disabled = state.mode === 'guess' || state.history.length === 0 || state.isAnimating;
+      document.getElementById('btn-clear').disabled = state.mode === 'guess' || state.isAnimating;
+    }
+
+    function changeNumLevels(delta) {
+      if (state.isAnimating) return;
+      const next = Math.max(MIN_LEVELS, Math.min(MAX_LEVELS, state.numLevels + delta));
+      if (next === state.numLevels) return;
+
+      const prevCounts = [...state.counts];
+      state.numLevels = next;
+      state.counts = new Array(next).fill(0);
+      for (let i = 0; i < Math.min(prevCounts.length, next); i++) {
+        state.counts[i] = prevCounts[i];
+      }
+      state.history = [];
+      playWoodThud();
+
+      if (state.mode === 'build') {
+        if (state.buildTarget > cfg().maxVal) {
+          startBuildRound(false);
+          return;
+        }
+      } else if (state.mode === 'guess') {
+        if (state.guessTarget > cfg().maxVal) {
+          startGuessRound(false);
+          return;
+        }
+      }
+      renderAll();
+    }
+
+    function setBase(newBase) {
+      if (state.isAnimating || state.base === newBase) return;
+      state.base = newBase;
+      state.counts = new Array(cfg().values.length).fill(0);
+      state.history = [];
+      playWoodThud();
+
+      if (state.mode === 'build') {
+        startBuildRound(false);
+      } else if (state.mode === 'guess') {
+        startGuessRound(false);
+      } else {
+        renderAll();
+      }
+    }
+
+    function setMode(newMode) {
+      if (state.isAnimating || state.mode === newMode) return;
+      state.mode = newMode;
+      state.history = [];
+      playWoodThud();
+
+      if (newMode === 'free') {
+        state.counts = new Array(cfg().values.length).fill(0);
+        renderAll();
+      } else if (newMode === 'build') {
+        startBuildRound(false);
+      } else if (newMode === 'guess') {
+        startGuessRound(false);
+      }
+    }
+
+    function toggleShowValues() {
+      state.showValues = !state.showValues;
+      playWoodThud();
+      renderAll();
+    }
+
+    function toggleFusionMode() {
+      state.fusionMode = state.fusionMode === 'auto' ? 'step' : 'auto';
+      playWoodThud();
+      updateHudButtons();
+      renderTowers();
+      showToast(state.fusionMode === 'auto'
+        ? '⚡ Fusión automática activada'
+        : '✋ Modo Paso a paso: pulsa ¡FUSIONAR! cuando quieras');
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      updateHudButtons();
+      if (state.soundOn) playWoodThud();
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          const p = document.documentElement.requestFullscreen();
+          if (p && p.catch) p.catch(() => showToast('Usa F11 para pantalla completa en este navegador.'));
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (e) {
+        showToast('Usa F11 para pantalla completa en este navegador.');
+      }
+    }
+
+    function undoLast() {
+      if (state.isAnimating || state.mode === 'guess' || state.history.length === 0) return;
+      state.counts = state.history.pop();
+      if (state.mode === 'build') {
+        state.buildFeedback = null;
+        state.buildSolved = false;
+      }
+      playPop();
+      renderAll();
+    }
+
+    function clearBoard(withSound = false) {
+      if (state.isAnimating || state.mode === 'guess') return;
+      if (state.counts.some(c => c > 0)) pushHistory();
+      state.counts = new Array(cfg().values.length).fill(0);
+      if (state.mode === 'build') {
+        state.buildFeedback = null;
+        state.buildSolved = false;
+      }
+      if (withSound) playPop();
+      renderAll();
+    }
+
+    /* =========================================================================
+       MECÁNICAS DE BLOQUES: AÑADIR, MOVER, QUITAR, ROMPER Y FUSIONAR EN CADENA
+       ========================================================================= */
+    async function addBlock(levelIdx, fromNeutral = false) {
+      if (state.isAnimating || state.mode === 'guess') return;
+      if (state.mode === 'build' && state.buildSolved) return;
+
+      const maxLevel = cfg().values.length - 1;
+      if (levelIdx < maxLevel && state.counts[levelIdx] >= state.base) {
+        playOops();
+        showToast('¡Columna llena! Pulsa ⚡ ¡FUSIONAR! para pasar al siguiente nivel.');
+        return;
+      }
+
+      const addedVal = cfg().values[levelIdx];
+      if (getDecimalTotal() + addedVal > cfg().maxVal) {
+        playOops();
+        showToast(state.numLevels < MAX_LEVELS
+          ? `¡Torre al límite! Pulsa + en Niveles para añadir más columnas (hasta ${MAX_LEVELS}).`
+          : `¡Límite máximo alcanzado (${MAX_LEVELS} niveles)! No caben más columnas.`);
+        const topStation = document.getElementById(`station-${maxLevel}`);
+        if (topStation) {
+          topStation.style.transform = 'translateY(-10px)';
+          setTimeout(() => { topStation.style.transform = ''; }, 180);
+        }
+        return;
+      }
+
+      pushHistory();
+      if (state.mode === 'build') state.buildFeedback = null;
+
+      state.counts[levelIdx]++;
+      if (fromNeutral) playPaintTransform(levelIdx);
+      else playWoodThud();
+
+      renderTowers(levelIdx, false, fromNeutral);
+      renderTopBanner();
+      updateHudButtons();
+
+      const slotEl = document.getElementById(`slot-${levelIdx}-${state.counts[levelIdx] - 1}`);
+      if (slotEl) {
+        const r = slotEl.getBoundingClientRect();
+        const pal = CRATE_PALETTES[levelIdx];
+        if (fromNeutral) {
+          spawnPaintBurst(r.left + r.width / 2, r.top + r.height / 2, pal.front, pal.top);
+        } else {
+          spawnDust(r.left + r.width / 2, r.bottom - 10, pal.top);
+        }
+      }
+
+      if (state.counts[levelIdx] >= state.base && levelIdx < maxLevel) {
+        if (state.fusionMode === 'auto') {
+          await runCarryChain(levelIdx, true);
+        } else {
+          playTone(659.25, 0.14, 'sine', 0.12, 0.04);
+          renderTowers();
+        }
+      }
+    }
+
+    async function moveBlock(fromLvl, toLvl) {
+      if (state.isAnimating || state.mode === 'guess' || fromLvl === toLvl) return;
+      if (state.mode === 'build' && state.buildSolved) return;
+      if (state.counts[fromLvl] <= 0) return;
+
+      const maxLevel = cfg().values.length - 1;
+      if (toLvl < maxLevel && state.counts[toLvl] >= state.base) {
+        playOops();
+        showToast('¡Columna llena! Pulsa ⚡ ¡FUSIONAR! para pasar al siguiente nivel.');
+        return;
+      }
+
+      const delta = cfg().values[toLvl] - cfg().values[fromLvl];
+      if (getDecimalTotal() + delta > cfg().maxVal) {
+        playOops();
+        showToast(state.numLevels < MAX_LEVELS
+          ? `¡Torre al límite! Pulsa + en Niveles para añadir más columnas (hasta ${MAX_LEVELS}).`
+          : `¡Límite máximo alcanzado (${MAX_LEVELS} niveles)! No caben más columnas.`);
+        return;
+      }
+
+      pushHistory();
+      if (state.mode === 'build') state.buildFeedback = null;
+
+      state.counts[fromLvl]--;
+      state.counts[toLvl]++;
+      playPaintTransform(toLvl);
+      renderTowers(toLvl, false, true);
+      renderTopBanner();
+      updateHudButtons();
+
+      const slotEl = document.getElementById(`slot-${toLvl}-${state.counts[toLvl] - 1}`);
+      if (slotEl) {
+        const r = slotEl.getBoundingClientRect();
+        const pal = CRATE_PALETTES[toLvl];
+        spawnPaintBurst(r.left + r.width / 2, r.top + r.height / 2, pal.front, pal.top);
+      }
+
+      if (state.counts[toLvl] >= state.base && toLvl < maxLevel) {
+        if (state.fusionMode === 'auto') {
+          await runCarryChain(toLvl, true);
+        } else {
+          playTone(659.25, 0.14, 'sine', 0.12, 0.04);
+          renderTowers();
+        }
+      }
+    }
+
+    function removeBlock(levelIdx) {
+      if (state.isAnimating || state.mode === 'guess') return;
+      if (state.mode === 'build' && state.buildSolved) return;
+      if (state.counts[levelIdx] <= 0) return;
+
+      pushHistory();
+      const topSlot = document.getElementById(`slot-${levelIdx}-${state.counts[levelIdx] - 1}`);
+      if (topSlot) {
+        const r = topSlot.getBoundingClientRect();
+        spawnDust(r.left + r.width / 2, r.top + r.height / 2, CRATE_PALETTES[levelIdx].top);
+      }
+
+      state.counts[levelIdx]--;
+      if (state.mode === 'build') state.buildFeedback = null;
+      playPop();
+      renderTowers();
+      renderTopBanner();
+      updateHudButtons();
+    }
+
+    async function breakBlock(levelIdx) {
+      if (state.isAnimating || state.mode === 'guess') return;
+      if (state.mode === 'build' && state.buildSolved) return;
+      if (levelIdx <= 0 || state.counts[levelIdx] <= 0) return;
+
+      const rightLvl = levelIdx - 1;
+      if (state.counts[rightLvl] > 0) {
+        playOops();
+        showToast('Vacía primero la columna de la derecha para romper esta caja.');
+        return;
+      }
+
+      state.isAnimating = true;
+      pushHistory();
+      if (state.mode === 'build') state.buildFeedback = null;
+      updateHudButtons();
+
+      try {
+        const topSlot = document.getElementById(`slot-${levelIdx}-${state.counts[levelIdx] - 1}`);
+        const targetZone = document.getElementById(`stack-${rightLvl}`);
+        const startR = topSlot ? topSlot.getBoundingClientRect() : null;
+        const endR = targetZone ? targetZone.getBoundingClientRect() : null;
+
+        if (startR) {
+          showComicPop(startR.left + startR.width / 2, startR.top + 10, `🔨 1 → ${state.base}`);
+          spawnSparks(startR.left + startR.width / 2, startR.top + startR.height / 2, CRATE_PALETTES[levelIdx].front);
+        }
+
+        state.counts[levelIdx] -= 1;
+        playBreakSound();
+        renderTowers();
+        renderTopBanner();
+
+        if (startR && endR) {
+          await launchParabolicOrb(
+            startR.left + startR.width / 2,
+            startR.top + startR.height / 2,
+            endR.left + endR.width / 2,
+            endR.bottom - 45,
+            CRATE_PALETTES[rightLvl].front,
+            450
+          );
+        }
+
+        state.counts[rightLvl] += state.base;
+        playWoodThud();
+      } finally {
+        state.isAnimating = false;
+        renderTowers(rightLvl);
+        renderTopBanner();
+        updateHudButtons();
+      }
+    }
+
+    async function runCarryChain(startLevel, chain = true) {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+      updateHudButtons();
+
+      const base = state.base;
+      const maxLevel = cfg().values.length - 1;
+      let lvl = startLevel;
+      let chainStep = 0;
+
+      try {
+        while (lvl < maxLevel && state.counts[lvl] >= base) {
+          const nextLvl = lvl + 1;
+          const stackEl = document.getElementById(`stack-${lvl}`);
+          const nextStackEl = document.getElementById(`stack-${nextLvl}`);
+
+          if (stackEl) {
+            stackEl.querySelectorAll('.crate-interactive').forEach(b => b.classList.add('anim-charge'));
+            const r = stackEl.getBoundingClientRect();
+            showComicPop(r.left + r.width / 2, r.top + 12, `¡${base} → 1!`);
+          }
+          await sleep(480);
+
+          const startR = stackEl.getBoundingClientRect();
+          const endSlotIndex = Math.min(state.counts[nextLvl], base - 1);
+          const endSlotEl = document.getElementById(`slot-${nextLvl}-${endSlotIndex}`) || nextStackEl;
+          const endR = endSlotEl.getBoundingClientRect();
+
+          state.counts[lvl] -= base;
+          renderTowers();
+          renderTopBanner();
+
+          playFusionSound(chainStep);
+          await launchParabolicOrb(
+            startR.left + startR.width / 2,
+            startR.top + startR.height * 0.45,
+            endR.left + endR.width / 2,
+            endR.top + endR.height / 2,
+            CRATE_PALETTES[nextLvl].front,
+            480
+          );
+
+          state.counts[nextLvl] += 1;
+          playWoodThud();
+          renderTowers(nextLvl);
+          renderTopBanner();
+
+          chainStep++;
+          if (chain && nextLvl < maxLevel && state.counts[nextLvl] >= base) {
+            await sleep(220);
+            lvl = nextLvl;
+          } else {
+            break;
+          }
+        }
+      } finally {
+        state.isAnimating = false;
+        renderTowers();
+        renderTopBanner();
+        updateHudButtons();
+      }
+    }
+
+    function triggerManualFusion(lvl) {
+      if (state.isAnimating) return;
+      pushHistory();
+      runCarryChain(lvl, state.fusionMode === 'auto');
+    }
+
+    /* =========================================================================
+       MOTOR DE ARRASTRE CON POINTER EVENTS (RATÓN + TÁCTIL + PIZARRA DIGITAL)
+       ========================================================================= */
+    let activeDrag = null;
+
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+
+    function clearDropHighlights() {
+      document.querySelectorAll('.tower-station.drop-hover').forEach(st => st.classList.remove('drop-hover'));
+      document.querySelectorAll('.crate-slot.drop-target-slot').forEach(sl => sl.classList.remove('drop-target-slot'));
+    }
+
+    function startPointerDrag(e, sourceLevel = null) {
+      if (activeDrag) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (state.isAnimating || state.mode === 'guess') return;
+      if (state.mode === 'build' && state.buildSolved) return;
+
+      e.preventDefault();
+
+      // El tamaño de la caja arrastrada coincide con las cajas activas en pantalla
+      const sampleSlot = document.querySelector('.crate-slot');
+      const w = sampleSlot ? Math.max(sampleSlot.getBoundingClientRect().width, 72) : Math.max(Math.min(window.innerWidth * 0.09, 118), 76);
+      const h = w * 0.712;
+
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.style.width = `${w}px`;
+      ghost.style.height = `${h}px`;
+      ghost.style.left = `${e.clientX - w / 2}px`;
+      ghost.style.top = `${e.clientY - h / 2}px`;
+      // Si viene del dispensador inferior, SIEMPRE mantiene aspecto de caja neutra sin pintar
+      ghost.innerHTML = sourceLevel === null ? getNeutralCrateSVG() : getCrateSVG(sourceLevel);
+      document.body.appendChild(ghost);
+
+      activeDrag = {
+        pointerId: e.pointerId,
+        ghost,
+        w,
+        h,
+        sourceLevel,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        moved: false,
+        hoveredLevel: null
+      };
+
+      window.addEventListener('pointermove', onPointerDragMove);
+      window.addEventListener('pointerup', onPointerDragEnd);
+      window.addEventListener('pointercancel', onPointerDragEnd);
+    }
+
+    function onPointerDragMove(e) {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      e.preventDefault();
+
+      const dx = e.clientX - activeDrag.lastX;
+      activeDrag.lastX = e.clientX;
+      if (Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY) > 7) {
+        activeDrag.moved = true;
+      }
+
+      const tilt = Math.max(-16, Math.min(16, dx * 0.9));
+      activeDrag.ghost.style.left = `${e.clientX - activeDrag.w / 2}px`;
+      activeDrag.ghost.style.top = `${e.clientY - activeDrag.h / 2}px`;
+      activeDrag.ghost.style.transform = `scale(1.06) rotate(${tilt}deg)`;
+
+      let found = null;
+      clearDropHighlights();
+
+      document.querySelectorAll('.tower-station').forEach(st => {
+        const r = st.getBoundingClientRect();
+        // Zona de colisión generosa para comodidad en pizarra digital
+        const inside =
+          e.clientX >= r.left - 18 &&
+          e.clientX <= r.right + 18 &&
+          e.clientY >= r.top - 55 &&
+          e.clientY <= r.bottom + 24;
+
+        if (inside) {
+          found = parseInt(st.dataset.level, 10);
+          st.classList.add('drop-hover');
+          const nextSlotIdx = Math.min(state.counts[found], state.base - 1);
+          const targetSlot = document.getElementById(`slot-${found}-${nextSlotIdx}`);
+          if (targetSlot) targetSlot.classList.add('drop-target-slot');
+        }
+      });
+
+      activeDrag.hoveredLevel = found;
+    }
+
+    function onPointerDragEnd(e) {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      const { ghost, hoveredLevel, moved, sourceLevel } = activeDrag;
+
+      ghost.remove();
+      clearDropHighlights();
+      window.removeEventListener('pointermove', onPointerDragMove);
+      window.removeEventListener('pointerup', onPointerDragEnd);
+      window.removeEventListener('pointercancel', onPointerDragEnd);
+      activeDrag = null;
+
+      if (sourceLevel === null) {
+        if (hoveredLevel !== null) {
+          addBlock(hoveredLevel, true);
+        } else if (!moved) {
+          // Toque rápido en el dispensador añade una caja en las unidades
+          addBlock(0, true);
+        }
+      } else {
+        if (!moved || hoveredLevel === null) {
+          // Toque rápido o soltar fuera retira la caja
+          removeBlock(sourceLevel);
+        } else if (hoveredLevel !== sourceLevel) {
+          // Mover a otra columna cambiando de color
+          moveBlock(sourceLevel, hoveredLevel);
+        }
+      }
+    }
+
+    /* =========================================================================
+       MODOS DE JUEGO: CONSTRUYE Y ADIVINA
+       ========================================================================= */
+    function setBuildDiff(diff) {
+      state.buildDiff = diff;
+      startBuildRound(true);
+    }
+
+    function startBuildRound(withSound = true) {
+      const range = cfg().diffs[state.buildDiff];
+      state.buildTarget = randomInt(range.min, range.max, state.buildTarget);
+      state.counts = new Array(cfg().values.length).fill(0);
+      state.history = [];
+      state.buildSolved = false;
+      state.buildFeedback = null;
+      if (withSound) playWoodThud();
+      renderAll();
+    }
+
+    function checkBuild() {
+      if (state.isAnimating || state.buildSolved) return;
+      const current = getDecimalTotal();
+      if (current === state.buildTarget) {
+        if (hasPendingFusion()) {
+          state.buildFeedback = { type: 'err', text: '¡Suma exacta! Ahora pulsa ⚡ ¡FUSIONAR! para completar el código.' };
+          playTone(659.25, 0.16, 'triangle', 0.14);
+          renderTopBanner();
+          return;
+        }
+        state.buildSolved = true;
+        state.buildStreak++;
+        state.buildFeedback = { type: 'ok', text: `¡GENIAL! Has construido el ${formatNum(state.buildTarget)} 🎉` };
+        playWinFanfare();
+        spawnConfetti();
+        renderAll();
+        document.querySelectorAll('.crate-interactive').forEach(b => b.classList.add('anim-win'));
+      } else {
+        state.buildStreak = 0;
+        const msg = current < state.buildTarget
+          ? '¡Te falta un poco! Añade alguna caja más 💪'
+          : '¡Te has pasado un poco! Quita o rompe alguna caja 😉';
+        state.buildFeedback = { type: 'err', text: msg };
+        playOops();
+        renderTopBanner();
+      }
+    }
+
+    function setGuessDiff(diff) {
+      state.guessDiff = diff;
+      startGuessRound(true);
+    }
+
+    function startGuessRound(withSound = true) {
+      const range = cfg().diffs[state.guessDiff];
+      state.guessTarget = randomInt(range.min, range.max, state.guessTarget);
+      state.counts = toBaseCounts(state.guessTarget, state.base, cfg().values.length);
+      state.guessInput = '';
+      state.guessSolved = false;
+      state.guessHint = false;
+      state.guessFeedback = null;
+      if (withSound) playWoodThud();
+      renderAll(true);
+    }
+
+    function toggleGuessHint() {
+      state.guessHint = !state.guessHint;
+      playWoodThud();
+      renderTopBanner();
+      renderTowers();
+    }
+
+    function keypadTap(d) {
+      if (state.guessSolved || state.guessInput.length >= 6) return;
+      state.guessInput += d;
+      state.guessFeedback = null;
+      playWoodThud();
+      renderBottomDock();
+      renderTopBanner();
+    }
+
+    function keypadDel() {
+      if (state.guessSolved || !state.guessInput.length) return;
+      state.guessInput = state.guessInput.slice(0, -1);
+      playPop();
+      renderBottomDock();
+    }
+
+    function checkGuess() {
+      if (state.guessSolved) return;
+      const val = parseInt(state.guessInput, 10);
+      if (isNaN(val)) {
+        state.guessFeedback = { type: 'err', text: '¡Introduce un número en el teclado!' };
+        playOops();
+        renderTopBanner();
+        return;
+      }
+      if (val === state.guessTarget) {
+        state.guessSolved = true;
+        state.guessStreak++;
+        state.guessFeedback = { type: 'ok', text: `¡EXACTO! El número secreto es ${formatNum(state.guessTarget)} 🏆` };
+        playWinFanfare();
+        spawnConfetti();
+        renderAll();
+        document.querySelectorAll('.crate-interactive').forEach(b => b.classList.add('anim-win'));
+      } else {
+        state.guessStreak = 0;
+        const hint = val < state.guessTarget ? 'Es un poco más grande ⬆️' : 'Es un poco más pequeño ⬇️';
+        state.guessFeedback = { type: 'err', text: `¡Casi! ${hint}` };
+        playOops();
+        renderTopBanner();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (state.mode !== 'guess' || state.guessSolved) return;
+      if (e.key >= '0' && e.key <= '9') keypadTap(e.key);
+      else if (e.key === 'Backspace') keypadDel();
+      else if (e.key === 'Enter') checkGuess();
+    });
+
+    /* =========================================================================
+       RENDERIZADO DE LA INTERFAZ
+       ========================================================================= */
+    function renderTopBanner() {
+      const zone = document.getElementById('top-banner-zone');
+      const values = cfg().values;
+      const total = getDecimalTotal();
+
+      if (state.mode === 'free') {
+        let pillsHTML = '';
+        for (let i = values.length - 1; i >= 0; i--) {
+          const c = state.counts[i];
+          const bg = c > 0 ? CRATE_PALETTES[i].front : '#334155';
+          const txt = c > 0 ? CRATE_PALETTES[i].text : '#94a3b8';
+          pillsHTML += `<span class="code-digit-pill" style="background:${bg};color:${txt}">${c}</span>`;
+        }
+
+        let sumHTML = '';
+        if (state.showValues) {
+          const activeTerms = [];
+          for (let i = values.length - 1; i >= 0; i--) {
+            const c = state.counts[i];
+            if (c > 0) {
+              const vStr = formatNum(values[i]);
+              const term = c === 1 ? `${vStr}` : `${c}×${vStr}`;
+              activeTerms.push(`<span class="sum-chip" style="background:${CRATE_PALETTES[i].front};color:${CRATE_PALETTES[i].text}">${term}</span>`);
+            }
+          }
+          sumHTML = activeTerms.length
+            ? `<div class="sum-chips">${activeTerms.join('<span>+</span>')} <span>=</span> <strong>${formatNum(total)}</strong></div>`
+            : `<div class="sum-chips" style="opacity:0.78">Arrastra cajas neutras a las torres</div>`;
+        } else {
+          sumHTML = `<div class="sum-chips" style="opacity:0.84">Base ${state.base} (${state.numLevels} niveles) · Pulsa <strong>Valores</strong> para ver la suma</div>`;
+        }
+
+        zone.innerHTML = `
+          <div class="wood-sign">
+            <div class="code-pills" title="Código en base ${state.base}">${pillsHTML}</div>
+            <span style="font-family:var(--font-display);font-size:24px;color:#78350f;font-weight:700;">=</span>
+            <div class="decimal-badge" title="Total decimal">${formatNum(total)}</div>
+            ${sumHTML}
+          </div>
+        `;
+      } else if (state.mode === 'build') {
+        const diffs = cfg().diffs;
+        const fb = state.buildFeedback;
+        zone.innerHTML = `
+          <div class="wood-sign">
+            <span style="font-family:var(--font-display);font-size:clamp(16px,1.5vw,22px);color:#78350f;font-weight:700;">
+              🎯 Construye el
+            </span>
+            <div class="target-number-box">${formatNum(state.buildTarget)}</div>
+
+            <div class="diff-group">
+              ${['easy', 'medium', 'hard'].map(d => `
+                <button class="diff-btn ${state.buildDiff === d ? 'active' : ''}" onclick="setBuildDiff('${d}')">${diffs[d].label}</button>
+              `).join('')}
+            </div>
+
+            <div class="streak-pill">🔥 Racha: ${state.buildStreak}</div>
+
+            ${!state.buildSolved ? `
+              <button class="toy-btn btn-green" style="font-size:clamp(14px,1.3vw,18px);padding:6px 16px;" onclick="checkBuild()">
+                ✅ ¡COMPROBAR!
+              </button>
+            ` : `
+              <button class="toy-btn btn-blue" style="font-size:clamp(14px,1.3vw,18px);padding:6px 16px;" onclick="startBuildRound(true)">
+                🚀 Siguiente reto
+              </button>
+            `}
+
+            ${fb ? `<div class="feedback-pill ${fb.type}">${fb.text}</div>` : ''}
+          </div>
+        `;
+      } else if (state.mode === 'guess') {
+        const diffs = cfg().diffs;
+        const fb = state.guessFeedback;
+
+        let hintHTML = '';
+        if (state.guessHint) {
+          const terms = [];
+          for (let i = values.length - 1; i >= 0; i--) {
+            const c = state.counts[i];
+            if (c > 0) {
+              const p = CRATE_PALETTES[i];
+              const vStr = formatNum(values[i]);
+              const term = c === 1 ? `${vStr}` : `${c}×${vStr}`;
+              terms.push(`<span class="sum-chip" style="background:${p.front};color:${p.text}">${term}</span>`);
+            }
+          }
+          hintHTML = `<div class="sum-chips">💡 ${terms.join('<span>+</span>')} <span>= ?</span></div>`;
+        }
+
+        zone.innerHTML = `
+          <div class="wood-sign">
+            <span style="font-family:var(--font-display);font-size:clamp(16px,1.5vw,22px);color:#78350f;font-weight:700;">
+              🔍 ¿Qué número es?
+            </span>
+
+            <div class="diff-group">
+              ${['easy', 'medium', 'hard'].map(d => `
+                <button class="diff-btn ${state.guessDiff === d ? 'active' : ''}" onclick="setGuessDiff('${d}')">${diffs[d].label}</button>
+              `).join('')}
+            </div>
+
+            <div class="streak-pill">🔥 Racha: ${state.guessStreak}</div>
+
+            <button class="toy-btn btn-amber" onclick="toggleGuessHint()">
+              💡 ${state.guessHint ? 'Ocultar pista' : 'Pista'}
+            </button>
+
+            ${hintHTML}
+            ${fb ? `<div class="feedback-pill ${fb.type}">${fb.text}</div>` : ''}
+          </div>
+        `;
+      }
+    }
+
+    function renderTowers(popLevel = -1, skyCascade = false, paintFlash = false) {
+      const row = document.getElementById('towers-row');
+      row.innerHTML = '';
+      row.classList.toggle('compact-cols', state.numLevels >= 8);
+      const values = cfg().values;
+      const numLevels = values.length;
+      const slotsPerTower = state.base;
+
+      for (let lvl = numLevels - 1; lvl >= 0; lvl--) {
+        const val = values[lvl];
+        const count = state.counts[lvl];
+        const isHighest = lvl === numLevels - 1;
+        const palette = CRATE_PALETTES[lvl];
+        const waitingFusion = !isHighest && count >= state.base;
+
+        const station = document.createElement('div');
+        station.id = `station-${lvl}`;
+        station.dataset.level = lvl;
+        station.className = 'tower-station';
+        station.style.setProperty('--level-color', palette.front);
+        station.style.setProperty('--level-glow', palette.glow);
+        if (state.mode === 'guess' && state.guessHint && count > 0) {
+          station.classList.add('hint-lit');
+        }
+
+        const stackZone = document.createElement('div');
+        stackZone.id = `stack-${lvl}`;
+        stackZone.className = 'stack-zone';
+
+        if (!isHighest) {
+          const arrowSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          arrowSVG.setAttribute('class', 'fusion-arrow');
+          arrowSVG.setAttribute('viewBox', '0 0 120 44');
+          arrowSVG.innerHTML = `
+            <path d="M108,38 Q60,-6 14,22" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" />
+            <polygon points="4,24 22,12 20,32" fill="#facc15" />
+          `;
+          stackZone.appendChild(arrowSVG);
+        }
+
+        if (waitingFusion && !state.isAnimating && state.mode !== 'guess') {
+          const fuseBtn = document.createElement('button');
+          fuseBtn.className = 'manual-fuse-btn';
+          fuseBtn.textContent = '⚡ ¡FUSIONAR!';
+          fuseBtn.onclick = () => triggerManualFusion(lvl);
+          stackZone.appendChild(fuseBtn);
+        }
+
+        for (let s = 0; s < slotsPerTower; s++) {
+          const isFusionSlot = !isHighest && s === slotsPerTower - 1;
+          const slot = document.createElement('div');
+          slot.id = `slot-${lvl}-${s}`;
+          slot.className = 'crate-slot';
+          slot.style.zIndex = 10 + s;
+
+          if (s < count) {
+            const wrap = document.createElement('div');
+            wrap.className = 'crate-interactive';
+            if (state.mode === 'guess') wrap.classList.add('readonly');
+            if (waitingFusion) wrap.classList.add('anim-charge');
+
+            if (skyCascade) {
+              wrap.classList.add('anim-sky-drop');
+              wrap.style.animationDelay = `${((numLevels - 1 - lvl) * 85) + (s * 65)}ms`;
+            } else if (lvl === popLevel && s === count - 1) {
+              wrap.classList.add(paintFlash ? 'anim-paint-drop' : 'anim-drop');
+            }
+
+            wrap.innerHTML = getCrateSVG(lvl);
+            if (state.mode !== 'guess') {
+              wrap.title = 'Arrastra a otra torre o toca para quitar';
+              wrap.addEventListener('pointerdown', (e) => startPointerDrag(e, lvl));
+            }
+            slot.appendChild(wrap);
+          } else {
+            slot.innerHTML = getSilhouetteSVG(isFusionSlot);
+          }
+
+          stackZone.appendChild(slot);
+        }
+        station.appendChild(stackZone);
+
+        // Pedestal físico
+        const pedestal = document.createElement('div');
+        pedestal.className = 'pedestal-base';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'pedestal-top-row';
+
+        const showPlaqueVal = state.showValues || (state.mode === 'guess' && state.guessHint && count > 0);
+        const plaque = document.createElement('div');
+        plaque.className = 'value-plaque';
+        const valFormatted = formatNum(val);
+        if (showPlaqueVal && valFormatted.length >= 6) {
+          plaque.style.fontSize = 'clamp(9px, 0.8vw, 12px)';
+        } else if (showPlaqueVal && valFormatted.length >= 5) {
+          plaque.style.fontSize = 'clamp(9.5px, 0.9vw, 13px)';
+        }
+        plaque.innerHTML = showPlaqueVal
+          ? `<span class="plaque-dot" style="background:${palette.front}"></span><span>${valFormatted}</span>`
+          : `<span class="plaque-dot" style="background:${palette.front}"></span><span style="opacity:0.75">${palette.symbol}</span>`;
+
+        const counter = document.createElement('div');
+        counter.className = 'digit-counter';
+        counter.style.color = count > 0 ? palette.glow : '#64748b';
+        counter.textContent = count;
+
+        topRow.appendChild(plaque);
+        topRow.appendChild(counter);
+        pedestal.appendChild(topRow);
+
+        if (state.mode !== 'guess') {
+          const ctrls = document.createElement('div');
+          ctrls.className = 'pedestal-controls';
+
+          const btnMinus = document.createElement('button');
+          btnMinus.className = 'ped-btn ped-minus';
+          btnMinus.textContent = '−';
+          btnMinus.disabled = count === 0 || (state.mode === 'build' && state.buildSolved);
+          btnMinus.title = 'Quitar caja';
+          btnMinus.onclick = () => removeBlock(lvl);
+          ctrls.appendChild(btnMinus);
+
+          if (lvl > 0) {
+            const btnHammer = document.createElement('button');
+            btnHammer.className = 'ped-btn ped-hammer';
+            btnHammer.textContent = '🔨';
+            btnHammer.disabled = count === 0 || (state.mode === 'build' && state.buildSolved);
+            btnHammer.title = `Romper 1 caja en ${state.base} cajas del nivel derecho`;
+            btnHammer.onclick = () => breakBlock(lvl);
+            ctrls.appendChild(btnHammer);
+          }
+
+          const btnPlus = document.createElement('button');
+          btnPlus.className = 'ped-btn ped-plus';
+          btnPlus.textContent = '+';
+          btnPlus.disabled = state.mode === 'build' && state.buildSolved;
+          btnPlus.title = 'Añadir caja';
+          btnPlus.onclick = () => addBlock(lvl, true);
+          ctrls.appendChild(btnPlus);
+
+          pedestal.appendChild(ctrls);
+        }
+
+        station.appendChild(pedestal);
+        row.appendChild(station);
+      }
+    }
+
+    function renderBottomDock() {
+      const dock = document.getElementById('bottom-dock');
+      dock.innerHTML = '';
+
+      if (state.mode === 'guess') {
+        const consoleEl = document.createElement('div');
+        consoleEl.className = 'guess-console';
+        consoleEl.innerHTML = `
+          <div class="guess-screen" aria-label="Tu respuesta">${state.guessInput ? formatNum(state.guessInput) : '?'}</div>
+          <div class="keypad-row">
+            ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `
+              <button class="key-btn" ${state.guessSolved ? 'disabled' : ''} onclick="keypadTap('${n}')">${n}</button>
+            `).join('')}
+            <button class="toy-btn btn-red" style="height:clamp(40px,5.2dvh,50px);padding:0 12px;" ${state.guessSolved ? 'disabled' : ''} onclick="keypadDel()" aria-label="Borrar">⌫</button>
+          </div>
+          ${!state.guessSolved ? `
+            <button class="toy-btn btn-green" style="height:clamp(42px,5.5dvh,52px);font-size:clamp(14px,1.35vw,19px);padding:0 18px;" onclick="checkGuess()">
+              ✅ ¡COMPROBAR!
+            </button>
+          ` : `
+            <button class="toy-btn btn-blue" style="height:clamp(42px,5.5dvh,52px);font-size:clamp(14px,1.35vw,19px);padding:0 18px;" onclick="startGuessRound(true)">
+              🚀 Siguiente
+            </button>
+          `}
+        `;
+        dock.appendChild(consoleEl);
+      } else {
+        const crate = document.createElement('div');
+        crate.className = 'supply-crate';
+
+        const dispenser = document.createElement('div');
+        dispenser.className = 'neutral-dispenser';
+        dispenser.title = 'Arrastra una caja neutra a cualquier torre';
+
+        const pile = document.createElement('div');
+        pile.className = 'neutral-pile';
+        pile.innerHTML = `
+          <div class="neutral-pile-bg pile-left">${getNeutralCrateSVG()}</div>
+          <div class="neutral-pile-bg pile-right">${getNeutralCrateSVG()}</div>
+          <div class="tray-crate-wrap">${getNeutralCrateSVG()}</div>
+          <span class="grab-hand-badge" aria-hidden="true">👆</span>
+        `;
+
+        const info = document.createElement('div');
+        info.className = 'dispenser-info';
+        info.innerHTML = `
+          <span class="dispenser-title">📦 ARRASTRA UNA CAJA A UNA TORRE</span>
+          <span class="crate-caption">Al soltarla cambiará al color de esa columna (toca para añadir en unidades)</span>
+        `;
+
+        // Toda la tarjeta del dispensador inicia el arrastre con Pointer Events
+        dispenser.addEventListener('pointerdown', (e) => startPointerDrag(e, null));
+
+        dispenser.appendChild(pile);
+        dispenser.appendChild(info);
+        crate.appendChild(dispenser);
+        dock.appendChild(crate);
+      }
+    }
+
+    function renderAll(skyCascade = false) {
+      updateHudButtons();
+      renderTopBanner();
+      renderTowers(-1, skyCascade);
+      renderBottomDock();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>

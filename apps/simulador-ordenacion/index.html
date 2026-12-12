@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ordenación de Bloques — Simulador Visual (PC)</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: rgba(13, 20, 36, 0.90);
+      --bg-card: rgba(20, 30, 52, 0.92);
+      --border: #263552;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #fbbf24;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+      --emerald: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(34, 197, 94, 0.08), transparent 45%),
+        #050811;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, sans-serif;
+    }
+
+    .app {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #ec4899);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+      animation: floatIcon 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 850;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .course-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .seg-tabs {
+      display: flex;
+      background: #070b15;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 750;
+      font-size: 0.82rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.32);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* CONTROLS */
+    .controls-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 132px;
+    }
+
+    .field label {
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="text"] {
+      background: #070b15;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.83rem;
+      font-weight: 650;
+      outline: none;
+      height: 36px;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #070b15;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      height: 36px;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 105px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--cyan);
+      min-width: 30px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-weight: 750;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.09s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      height: 36px;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: #1d2b47;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.16);
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #16a34a, #059669);
+      border-color: #4ade80;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-primary.paused {
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      border-color: #fbbf24;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .btn.active {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+    }
+
+    .seq-info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(40, 53, 79, 0.75);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .seq-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #070b15;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    /* LAB LAYOUT */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.34);
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stage-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #070b15;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    /* SORTEDNESS PROGRESS METER */
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #070b15;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .meter-bar {
+      width: 82px;
+      height: 8px;
+      border-radius: 999px;
+      background: #172033;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f43f5e, #fbbf24, #22c55e);
+      border-radius: 999px;
+      transition: width 0.14s ease;
+    }
+
+    .canvas-box {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(30, 58, 138, 0.14), rgba(5, 8, 17, 0.95) 75%);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      height: 430px;
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.6);
+    }
+
+    canvas.vis {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hover-tip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 11, 21, 0.95);
+      border: 1.5px solid var(--cyan);
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 750;
+      padding: 5px 9px;
+      border-radius: 9px;
+      display: none;
+      z-index: 6;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    .gap-strip {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      padding: 7px 10px;
+      background: #070b15;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.76rem;
+    }
+
+    .gap-chip {
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .gap-chip.active {
+      border-color: var(--violet);
+      background: rgba(168, 85, 247, 0.28);
+      color: #f3e8ff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+      transform: scale(1.06);
+    }
+
+    .gap-chip.done {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+
+    .bucket-box {
+      background: #0b1324;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .bucket-box.active {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.12);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
+    }
+
+    .bucket-box.done {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.09);
+    }
+
+    .bucket-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-height: 22px;
+      align-items: center;
+    }
+
+    .bucket-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 650;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* RIGHT SIDEBAR + "EN QUÉ CONSISTE" CARD */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .explain-card {
+      background: linear-gradient(155deg, rgba(20, 30, 56, 0.96), rgba(13, 20, 36, 0.96));
+      border: 1.5px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .explain-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .explain-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
+
+    .explain-summary {
+      margin: 0;
+      font-size: 0.83rem;
+      line-height: 1.46;
+      color: #e2e8f0;
+    }
+
+    .explain-steps {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      background: #070b15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.76rem;
+      line-height: 1.42;
+      color: #cbd5e1;
+    }
+
+    .narration-box {
+      background: #070b15;
+      border: 1.5px solid #22405d;
+      border-left: 4px solid var(--cyan);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+      min-height: 52px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .metric-card span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 850;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-box {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      line-height: 1.52;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      padding: 1.5px 12px;
+      color: #94a3b8;
+      white-space: pre;
+      border-left: 3px solid transparent;
+      transition: background 0.1s;
+    }
+
+    .code-line.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #ffffff;
+      border-left-color: var(--amber);
+      font-weight: 700;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .spec-pill {
+      background: #070b15;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .spec-pill small {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+
+    .spec-pill strong {
+      font-size: 0.78rem;
+      color: #fde68a;
+    }
+
+    /* RACE MODE */
+    .race-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .race-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .race-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .algo-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #070b15;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .algo-chk.checked {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.15);
+      color: #ffffff;
+    }
+
+    .race-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px;
+    }
+
+    .lane-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.22s, box-shadow 0.22s;
+    }
+
+    .lane-card.finished {
+      border-color: rgba(34, 197, 94, 0.75);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.15);
+    }
+
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lane-title {
+      font-size: 0.87rem;
+      font-weight: 800;
+    }
+
+    .lane-cv-box {
+      height: 170px;
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .lane-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lane-stats strong { color: var(--ink); }
+
+    table.rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    table.rank-table th, table.rank-table td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(40, 53, 79, 0.75);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.rank-table th {
+      color: var(--muted);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.80);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #0d1424;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">📊</div>
+        <div>
+          <h1>
+            Ordenación de Bloques
+            <span class="course-tag">🎓 Asignatura PC · Algoritmos</span>
+          </h1>
+          <p>Simulador visual interactivo de algoritmos y secuencias (5 a 20 bloques)</p>
+        </div>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="tab-btn active" id="tabLabBtn">🔬 Laboratorio Paso a Paso</button>
+        <button class="tab-btn" id="tabRaceBtn">🏁 Carrera en Paralelo</button>
+      </div>
+
+      <div class="top-actions">
+        <select id="viewModeSelect" title="Estilo visual del simulador">
+          <option value="prism">🌈 Estilo: Neón Prisma</option>
+          <option value="blocks">🧱 Estilo: Fichas Clase</option>
+          <option value="cyber">⚡ Estilo: Azul Ciber</option>
+          <option value="polar">🎡 Estilo: Rueda Polar</option>
+          <option value="wave">✨ Estilo: Onda Orbital</option>
+        </select>
+        <button class="btn" id="audioBtn" title="Activar/Silenciar sonido tipo Sound of Sorting">🔇 Audio: OFF</button>
+        <button class="btn" id="fsBtn" title="Pantalla completa para proyector o presentación">⛶ Presentar</button>
+        <button class="btn btn-accent" id="guideBtn">📖 Big-O y Resumen</button>
+      </div>
+    </header>
+
+    <section class="controls-panel">
+      <div class="controls-row">
+        <div class="field" id="algoField">
+          <label for="algoSelect">Algoritmo</label>
+          <select id="algoSelect"></select>
+        </div>
+
+        <div class="field hidden" id="gapSeqField">
+          <label for="gapSeqSelect">Secuencia de Saltos (h)</label>
+          <select id="gapSeqSelect">
+            <option value="ciura">Ciura (1, 4, 10...)</option>
+            <option value="knuth">Knuth ((3^k - 1)/2)</option>
+            <option value="hibbard">Hibbard (2^k - 1)</option>
+            <option value="shell">Shell Clásico (N/2, N/4...)</option>
+          </select>
+        </div>
+
+        <div class="field hidden" id="pivotField">
+          <label for="pivotSelect">Estrategia de Pivote</label>
+          <select id="pivotSelect">
+            <option value="median3">Mediana de 3 (Recomendado)</option>
+            <option value="last">Último elemento (Clásico)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="seqSelect">Secuencia de Entrada</label>
+          <select id="seqSelect">
+            <option value="random">🎲 Aleatoria</option>
+            <option value="nearly">🪜 Casi ordenada</option>
+            <option value="sorted">📈 Ya ordenada</option>
+            <option value="reversed">📉 Orden inverso</option>
+            <option value="duplicates">🔁 Con repetidos</option>
+            <option value="mountain">⛰️ Montaña (Bitónica)</option>
+            <option value="valley">🏜️ Valle</option>
+            <option value="custom">✏️ Personalizada (5–20)</option>
+          </select>
+        </div>
+
+        <div class="field" id="sizeField">
+          <label>Bloques (5 – 20)</label>
+          <div class="slider-wrap">
+            <input type="range" id="sizeSlider" min="5" max="20" value="12" />
+            <span class="slider-val" id="sizeVal">12</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Velocidad</label>
+          <div class="slider-wrap">
+            <input type="range" id="speedSlider" min="1" max="100" value="32" />
+            <span class="slider-val" id="speedVal">32</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-left:auto;">
+          <button class="btn" id="newSeqBtn">🎲 Nueva</button>
+          <button class="btn btn-primary" id="playBtn">▶️ Ordenar</button>
+          <button class="btn" id="stepBtn">⏭️ Paso</button>
+          <button class="btn" id="resetBtn">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="controls-row hidden" id="customSeqRow">
+        <div class="field" style="flex:1; min-width:260px;">
+          <label for="customSeqInput">Secuencia personalizada (entre 5 y 20 enteros separados por comas)</label>
+          <input type="text" id="customSeqInput" value="42, 17, 89, 5, 23, 64, 11, 50, 31, 76, 8, 95" />
+        </div>
+        <button class="btn btn-accent" id="applyCustomBtn">✔️ Aplicar Lista</button>
+      </div>
+
+      <div class="seq-info-bar">
+        <span id="seqDescription">Permutación aleatoria uniforme: prueba representativa del caso promedio.</span>
+        <span class="seq-pill" id="seqPreviewPill">N = 12 bloques · Rango [1..12]</span>
+      </div>
+    </section>
+
+    <!-- MODO 1: LABORATORIO -->
+    <main class="lab-grid" id="labView">
+      <section class="card">
+        <div class="stage-header">
+          <div class="stage-title">
+            <span id="labAlgoTitle">Quick Sort</span>
+            <span class="badge" id="labComplexityBadge">O(n log n)</span>
+            <span class="badge" id="labStatusBadge" style="color:#fde68a;">Listo</span>
+          </div>
+
+          <div class="meter-wrap" title="Porcentaje actual de pares adyacentes correctamente ordenados">
+            <span>Orden: <strong id="sortedPctVal" style="color:#4ade80;">0%</strong></span>
+            <div class="meter-bar"><div class="meter-fill" id="sortedMeterFill"></div></div>
+          </div>
+        </div>
+
+        <div class="canvas-box">
+          <canvas class="vis" id="labCanvas"></canvas>
+          <div class="hover-tip" id="hoverTip"></div>
+        </div>
+
+        <div class="gap-strip" id="gapStrip"></div>
+        <div class="gap-strip" id="bucketStrip" style="display:none; flex-direction:column; align-items:stretch;"></div>
+
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>Sin ordenar / Espectro</span>
+          <span class="legend-item"><span class="dot" style="background:#fbbf24;"></span>Comparando</span>
+          <span class="legend-item"><span class="dot" style="background:#f43f5e;"></span>Intercambio / Escritura (arco)</span>
+          <span class="legend-item"><span class="dot" style="background:#a855f7;"></span>Pivote / Salto h</span>
+          <span class="legend-item"><span class="dot" style="background:#22c55e;"></span>Verificado</span>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <!-- APARTADO DEDICADO: EN QUÉ CONSISTE -->
+        <div class="explain-card">
+          <div class="explain-head">
+            <span class="stage-title" style="font-size:0.9rem;">💡 ¿En qué consiste?</span>
+            <span class="explain-tag" id="explainStrategyTag">Divide y Vencerás</span>
+          </div>
+          <p class="explain-summary" id="algoExplainText"></p>
+          <div class="explain-steps" id="algoWhenText"></div>
+        </div>
+
+        <div class="card">
+          <div class="stage-title" style="font-size:0.86rem; margin-bottom:7px;">🧭 Operación en curso</div>
+          <div class="narration-box" id="narrationBox">Pulsa <strong>Ordenar</strong> para iniciar la animación fluida o <strong>Paso</strong> para avanzar una operación con su arco de movimiento.</div>
+
+          <div class="metrics-grid" style="margin-top:9px;">
+            <div class="metric-card"><span>Comparaciones</span><strong id="mComp" style="color:#fbbf24;">0</strong></div>
+            <div class="metric-card"><span>Escrituras / Swaps</span><strong id="mWrite" style="color:#f43f5e;">0</strong></div>
+            <div class="metric-card"><span>Accesos al Array</span><strong id="mAcc" style="color:#38bdf8;">0</strong></div>
+            <div class="metric-card"><span>Pasos / Pasadas</span><strong id="mSteps" style="color:#4ade80;">0</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stage-title" style="font-size:0.86rem; margin-bottom:7px;">💻 Pseudocódigo en vivo</div>
+          <div class="code-box" id="pseudoBox"></div>
+          <div class="spec-grid" id="specGrid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MODO 2: CARRERA EN PARALELO -->
+    <main class="hidden" id="raceView" style="display:flex; flex-direction:column; gap:12px;">
+      <section class="card race-toolbar">
+        <div class="race-presets">
+          <strong style="font-size:0.8rem; color:#fde68a;">Atajos rápidos:</strong>
+          <button class="btn btn-accent" data-preset="whiteboard5">📋 5 de Clase (Pizarra)</button>
+          <button class="btn" data-preset="classicVsFast">⚡ O(n²) vs O(n log n)</button>
+          <button class="btn" data-preset="shellDuel">🧩 Duelo Shell (4 Secuencias h)</button>
+          <button class="btn" data-preset="all">🚀 Todos los Principales</button>
+        </div>
+        <div class="race-checks" id="raceSelectorList"></div>
+      </section>
+
+      <section class="race-grid" id="raceGrid"></section>
+
+      <section class="card">
+        <div class="stage-title" style="font-size:0.9rem; margin-bottom:8px;">🏆 Clasificación comparativa sobre los mismos bloques</div>
+        <div style="overflow-x:auto;">
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>Puesto</th>
+                <th>Algoritmo</th>
+                <th>Estado</th>
+                <th>Comparaciones</th>
+                <th>Escrituras</th>
+                <th>Accesos Totales</th>
+                <th>Pasos</th>
+              </tr>
+            </thead>
+            <tbody id="raceRankBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DE TEORÍA Y TABLA BIG-O -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 style="margin:0; font-size:1.1rem;">📖 Comparativa de los Algoritmos Fundamentales (PC)</h2>
+        <button class="btn" id="closeGuideBtn">✕ Cerrar</button>
+      </div>
+      <p style="font-size:0.83rem; color:#cbd5e1; margin-top:0; line-height:1.45;">
+        Resumen comparativo de los <strong>8 algoritmos del simulador</strong> (incluidos los <strong>5 trabajados en clase: Inserción, Selección, Burbuja, Quick Sort y Bucket Sort</strong>): en qué consiste cada uno, su coste temporal/espacial y qué secuencia le favorece o perjudica.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>Mejor</th>
+              <th>Promedio</th>
+              <th>Peor</th>
+              <th>Memoria</th>
+              <th>Estable</th>
+              <th>¿En qué consiste?</th>
+            </tr>
+          </thead>
+          <tbody id="guideTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== LOS 7 ALGORITMOS FUNDAMENTALES ====================
+    const ALGO_CATALOG = [
+      {
+        id: 'quick', name: 'Quick Sort (Rápido)', short: 'Quick Sort',
+        strategy: 'Divide y Vencerás · Pivote',
+        best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n)', stable: 'No',
+        whatIs: 'Elige un bloque como pivote y divide el resto en dos grupos: los menores o iguales van a la izquierda y los mayores a la derecha. Luego repite lo mismo en cada mitad.',
+        whenUse: 'Es el más rápido en la práctica por su buen uso de caché. Ojo en examen: si el pivote es siempre el último elemento y la lista ya está ordenada, degenera a O(n²); por eso suele usarse Mediana de 3.',
+        code: [
+          'QuickSort(A, lo, hi):',
+          '  elegir pivote (último o mediana de 3)',
+          '  para j = lo hasta hi - 1:',
+          '    si A[j] <= pivote: i++; intercambiar(A[i], A[j])',
+          '  colocar pivote en p = i + 1',
+          '  QuickSort(lo, p - 1); QuickSort(p + 1, hi)'
+        ]
+      },
+      {
+        id: 'bubble', name: 'Bubble Sort (Burbuja)', short: 'Burbuja',
+        strategy: 'Intercambio Adyacente',
+        best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: 'Sí',
+        whatIs: 'Recorre la secuencia comparando parejas vecinas (A[j] con A[j+1]) e intercambiándolas si están al revés. En cada pasada, el número más grande "flota" hasta colocarse al final.',
+        whenUse: 'Muy intuitivo y fácil de programar. Si añadimos una bandera para detectar que no hubo cambios en una pasada, termina en O(n) sobre secuencias ya ordenadas.',
+        code: [
+          'para i = 0 hasta n - 2:',
+          '  intercambiado = falso',
+          '  para j = 0 hasta n - i - 2:',
+          '    si A[j] > A[j + 1]:',
+          '      intercambiar(A[j], A[j + 1]); intercambiado = cierto',
+          '  si no hubo intercambios: parar'
+        ]
+      },
+      {
+        id: 'insertion', name: 'Insertion Sort (Inserción)', short: 'Inserción',
+        strategy: 'Construcción Incremental',
+        best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: 'Sí',
+        whatIs: 'Funciona como ordenar cartas en la mano: toma cada elemento y lo desliza hacia la izquierda desplazando los mayores, hasta insertarlo justo en su hueco dentro de la parte ya ordenada.',
+        whenUse: 'Es el método más eficiente para pocos bloques (como secuencias de 5 a 20) y para listas casi ordenadas, además de usarse como paso base en algoritmos híbridos modernos.',
+        code: [
+          'para i = 1 hasta n - 1:',
+          '  clave = A[i]; j = i - 1',
+          '  mientras j >= 0 y A[j] > clave:',
+          '    A[j + 1] = A[j]   // desplazar derecha',
+          '    j = j - 1',
+          '  A[j + 1] = clave    // insertar en hueco'
+        ]
+      },
+      {
+        id: 'selection', name: 'Selection Sort (Selección)', short: 'Selección',
+        strategy: 'Búsqueda de Mínimo',
+        best: 'O(n²)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: 'No',
+        whatIs: 'Busca el bloque más pequeño de toda la parte sin ordenar y lo intercambia con la primera posición libre. Repite el proceso avanzando una casilla cada vez.',
+        whenUse: 'Aunque siempre hace muchas comparaciones, realiza el mínimo número posible de escrituras en memoria (máximo n-1 swaps), útil cuando escribir cuesta caro.',
+        code: [
+          'para i = 0 hasta n - 2:',
+          '  minIdx = i',
+          '  para j = i + 1 hasta n - 1:',
+          '    si A[j] < A[minIdx]: minIdx = j',
+          '  si minIdx != i: intercambiar(A[i], A[minIdx])'
+        ]
+      },
+      {
+        id: 'shell', name: 'Shell Sort (Por Secuencias h)', short: 'Shell Sort',
+        strategy: 'Inserción por Saltos h',
+        best: 'O(n log n)', avg: '~O(n^1.3)', worst: 'O(n^1.5–2)', space: 'O(1)', stable: 'No',
+        whatIs: 'Mejora a Inserción permitiendo saltos largos: compara y ordena elementos separados por una distancia h que va disminuyendo según una secuencia (N/2, Hibbard, Knuth o Ciura) hasta llegar a h = 1.',
+        whenUse: 'Mueve rápidamente elementos lejanos a su zona correcta antes del repaso final con salto 1. La elección de la secuencia de incrementos h cambia muchísimo el número total de operaciones.',
+        code: [
+          'para cada salto h en secuencia_gaps:',
+          '  para i = h hasta n - 1:',
+          '    temp = A[i]; j = i',
+          '    mientras j >= h y A[j - h] > temp:',
+          '      A[j] = A[j - h]; j -= h',
+          '    A[j] = temp'
+        ]
+      },
+      {
+        id: 'merge', name: 'Merge Sort (Mezcla)', short: 'Merge Sort',
+        strategy: 'Divide y Vencerás · Estable',
+        best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', stable: 'Sí',
+        whatIs: 'Divide la secuencia en mitades una y otra vez hasta quedarse con bloques sueltos de tamaño 1, y después los va mezclando de dos en dos eligiendo siempre el menor de cada mitad.',
+        whenUse: 'Garantiza coste O(n log n) incluso en la peor secuencia posible (como orden inverso) y conserva el orden relativo entre valores iguales (estable). A cambio necesita memoria auxiliar.',
+        code: [
+          'MergeSort(A, izq, der):',
+          '  si izq >= der: devolver',
+          '  mid = (izq + der) / 2',
+          '  MergeSort(A, izq, mid); MergeSort(A, mid + 1, der)',
+          '  mientras queden en I y D:',
+          '    escribir en A[k] el menor entre I[i] y D[j]'
+        ]
+      },
+      {
+        id: 'bucket', name: 'Bucket Sort (Por Cubetas)', short: 'Bucket Sort',
+        strategy: 'Distribución por Rangos + Inserción',
+        best: 'O(n + k)', avg: 'O(n + k)', worst: 'O(n²)', space: 'O(n + k)', stable: 'Sí',
+        whatIs: 'Reparte los bloques en varias "cubetas" según intervalos de valor (por ejemplo: pequeños, medianos y grandes), ordena cada cubeta por separado con Inserción y después junta todas las cubetas en orden.',
+        whenUse: 'Muy rápido en la práctica cuando los valores están repartidos uniformemente en un rango conocido. Si todos caen en la misma cubeta, su coste pasa a depender de la ordenación interna (O(n²)).',
+        code: [
+          'crear K cubetas vacías según rango [min..max]',
+          'para cada elemento x en A:',
+          '  cubeta = índice proporcional de x',
+          '  añadir x a Cubetas[cubeta]',
+          'para cada cubeta b de 0 hasta K - 1:',
+          '  ordenar Cubetas[b] (Inserción) y volcar a A'
+        ]
+      },
+      {
+        id: 'heap', name: 'Heap Sort (Montículos)', short: 'Heap Sort',
+        strategy: 'Árbol Binario Max-Heap',
+        best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(1)', stable: 'No',
+        whatIs: 'Organiza el array en forma de montículo máximo (Max-Heap) donde el mayor siempre está en la cima (índice 0). Luego saca ese máximo al final y reajusta el resto del árbol.',
+        whenUse: 'Combina lo mejor de dos mundos en teoría: rendimiento garantizado O(n log n) en el peor caso y sin usar memoria extra O(1) in-place.',
+        code: [
+          'para i = n/2 - 1 hasta 0: hundir(A, i, n) // Max-Heap',
+          'para fin = n - 1 hasta 1:',
+          '  intercambiar(A[0], A[fin])',
+          '  hundir(A, 0, fin)  // restaurar propiedad heap'
+        ]
+      }
+    ];
+
+    const ALGO_MAP = Object.fromEntries(ALGO_CATALOG.map(a => [a.id, a]));
+
+    const SEQUENCE_DESCS = {
+      random: 'Permutación aleatoria uniforme: prueba representativa del caso promedio.',
+      nearly: 'Secuencia casi ordenada (~12% desajustes): destaca la rapidez de Inserción y Burbuja con parada temprana.',
+      sorted: 'Secuencia ya ascendente: O(n) en Inserción/Burbuja, pero O(n²) en Quick Sort si el pivote es el extremo.',
+      reversed: 'Secuencia totalmente invertida: el peor escenario clásico para los métodos cuadráticos.',
+      duplicates: 'Varios valores repetidos: ideal para comprobar estabilidad entre Merge Sort, Quick Sort y Selección.',
+      mountain: 'Forma bitónica creciente y luego decreciente: sube hasta el centro y desciende al final.',
+      valley: 'Desciende al centro y vuelve a subir en forma de V.',
+      custom: 'Lista manual de 5 a 20 números enteros para probar ejemplos de clase.'
+    };
+
+    const MIN_BLOCKS = 5;
+    const MAX_BLOCKS = 20;
+
+    // ==================== GENERADORES DE SECUENCIAS DE ENTRADA Y GAPS ====================
+    function generateInputSequence(kind, rawN, customText) {
+      const n = Math.max(MIN_BLOCKS, Math.min(MAX_BLOCKS, Number(rawN) || 12));
+      if (kind === 'custom') {
+        const parsed = String(customText || '')
+          .split(/[\s,;]+/)
+          .map(v => parseInt(v, 10))
+          .filter(v => Number.isFinite(v))
+          .slice(0, MAX_BLOCKS);
+        if (parsed.length > 0) {
+          while (parsed.length < MIN_BLOCKS) {
+            parsed.push(Math.max(1, (parsed[parsed.length - 1] || 10) + 7));
+          }
+          return parsed;
+        }
+      }
+
+      const arr = [];
+      if (kind === 'sorted') {
+        for (let i = 1; i <= n; i++) arr.push(i);
+      } else if (kind === 'reversed') {
+        for (let i = n; i >= 1; i--) arr.push(i);
+      } else if (kind === 'nearly') {
+        for (let i = 1; i <= n; i++) arr.push(i);
+        const swaps = Math.max(1, Math.round(n * 0.16));
+        for (let s = 0; s < swaps; s++) {
+          const i = Math.floor(Math.random() * n);
+          const offset = Math.floor(Math.random() * 5) - 2;
+          const j = Math.max(0, Math.min(n - 1, i + offset));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      } else if (kind === 'duplicates') {
+        const tiers = [1, 2, 3, 4, 5].map(t => Math.max(1, Math.round((t * n) / 5)));
+        for (let i = 0; i < n; i++) arr.push(tiers[i % tiers.length]);
+        shuffleArray(arr);
+      } else if (kind === 'mountain') {
+        const half = Math.ceil(n / 2);
+        for (let i = 0; i < half; i++) arr.push(Math.max(1, Math.round(((i + 1) / half) * n)));
+        for (let i = half; i < n; i++) {
+          const rem = n - i;
+          arr.push(Math.max(1, Math.round((rem / Math.max(1, n - half + 1)) * n)));
+        }
+      } else if (kind === 'valley') {
+        const half = Math.floor(n / 2);
+        for (let i = 0; i < half; i++) arr.push(Math.max(1, Math.round(((half - i) / Math.max(1, half)) * n)));
+        for (let i = half; i < n; i++) arr.push(Math.max(1, Math.round(((i - half + 1) / Math.max(1, n - half)) * n)));
+      } else {
+        for (let i = 1; i <= n; i++) arr.push(i);
+        shuffleArray(arr);
+      }
+      return arr;
+    }
+
+    function shuffleArray(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getGapSequence(n, kind) {
+      const gaps = [];
+      if (kind === 'hibbard') {
+        let k = 1;
+        while ((1 << k) - 1 < n) { gaps.push((1 << k) - 1); k++; }
+        gaps.reverse();
+      } else if (kind === 'knuth') {
+        let h = 1;
+        while (h < n) { gaps.push(h); h = 3 * h + 1; }
+        gaps.reverse();
+      } else if (kind === 'ciura') {
+        const base = [1, 4, 10, 23, 57];
+        for (const g of base) if (g < n) gaps.push(g);
+        gaps.reverse();
+      } else {
+        let h = Math.floor(n / 2);
+        while (h >= 1) { gaps.push(h); h = Math.floor(h / 2); }
+      }
+      return gaps.length ? gaps : [1];
+    }
+
+    function getSortednessPct(arr) {
+      if (!arr || arr.length <= 1) return 100;
+      let ok = 0;
+      for (let i = 0; i < arr.length - 1; i++) {
+        if (arr[i] <= arr[i + 1]) ok++;
+      }
+      return Math.round((ok / (arr.length - 1)) * 100);
+    }
+
+    // ==================== MOTOR DE GENERADORES + ANIMACIÓN FÍSICA 60FPS ====================
+    function createSortRunner(algoId, baseArr, opts = {}) {
+      const runner = {
+        id: opts.laneKey || algoId,
+        algoId,
+        label: opts.label || ALGO_MAP[algoId].name,
+        short: opts.short || ALGO_MAP[algoId].short,
+        arr: [...baseArr],
+        n: baseArr.length,
+        gapSeq: opts.gapSeq || 'ciura',
+        pivotMode: opts.pivotMode || 'median3',
+        comparisons: 0,
+        writes: 0,
+        accesses: 0,
+        steps: 0,
+        passes: 0,
+        activeCompare: [],
+        activeWrite: [],
+        activePivot: [],
+        activeRun: [],
+        pivotValue: null,
+        partitionRange: null,
+        sortedIndices: new Set(),
+        currentGap: null,
+        gapList: algoId === 'shell' ? getGapSequence(baseArr.length, opts.gapSeq || 'ciura') : [],
+        buckets: [],
+        activeBucketIdx: -1,
+        doneBuckets: new Set(),
+        activeLine: -1,
+        statusText: 'Listo para comenzar.',
+        done: false,
+        finishRank: null,
+        lastSoundVal: null,
+        vis: baseArr.map(v => ({ dispVal: v, offsetX: 0, lift: 0, glow: 0 })),
+        flyArcs: [],
+        particles: [],
+        sweepPos: -1
+      };
+
+      const a = runner.arr;
+      const n = runner.n;
+
+      function ensureVisItem(i) {
+        if (!runner.vis[i]) runner.vis[i] = { dispVal: a[i] || 0, offsetX: 0, lift: 0, glow: 0 };
+        return runner.vis[i];
+      }
+
+      function markCmp(i, j, line, msg) {
+        runner.comparisons++;
+        runner.accesses += 2;
+        runner.activeCompare = [i, j].filter(idx => idx >= 0 && idx < n);
+        runner.activeWrite = [];
+        runner.activeLine = line;
+        runner.statusText = msg;
+        runner.lastSoundVal = a[j] ?? a[i];
+
+        runner.activeCompare.forEach(idx => {
+          const v = ensureVisItem(idx);
+          v.lift = Math.max(v.lift, 7);
+          v.glow = Math.max(v.glow, 0.75);
+        });
+        if (i >= 0 && j >= 0 && i !== j && i < n && j < n) {
+          runner.flyArcs.push({ from: i, to: j, life: 0.30, maxLife: 0.30, kind: 'cmp' });
+          if (runner.flyArcs.length > 6) runner.flyArcs.shift();
+        }
+      }
+
+      function markSwap(i, j, line, msg) {
+        [a[i], a[j]] = [a[j], a[i]];
+        runner.writes += 2;
+        runner.accesses += 4;
+        runner.activeWrite = [i, j];
+        runner.activeCompare = [];
+        runner.activeLine = line;
+        runner.statusText = msg;
+        runner.lastSoundVal = a[i];
+
+        const vi = ensureVisItem(i);
+        const vj = ensureVisItem(j);
+        vi.dispVal = a[i];
+        vj.dispVal = a[j];
+        vi.offsetX = j - i;
+        vj.offsetX = i - j;
+        vi.lift = 14;
+        vj.lift = 10;
+        vi.glow = 1.0;
+        vj.glow = 1.0;
+        runner.flyArcs.push({ from: j, to: i, life: 0.38, maxLife: 0.38, kind: 'swap' });
+        if (runner.flyArcs.length > 6) runner.flyArcs.shift();
+        spawnBarSparks(runner, i, '#f43f5e', 4);
+        spawnBarSparks(runner, j, '#fb7185', 4);
+      }
+
+      function markWrite(idx, val, line, msg) {
+        a[idx] = val;
+        runner.writes++;
+        runner.accesses++;
+        runner.activeWrite = [idx];
+        runner.activeCompare = [];
+        runner.activeLine = line;
+        runner.statusText = msg;
+        runner.lastSoundVal = val;
+
+        const v = ensureVisItem(idx);
+        v.lift = Math.max(v.lift, 9);
+        v.glow = 1.0;
+        spawnBarSparks(runner, idx, '#38bdf8', 3);
+      }
+
+      function* genBubble() {
+        for (let i = 0; i < n - 1; i++) {
+          let swapped = false;
+          runner.passes++;
+          for (let j = 0; j < n - i - 1; j++) {
+            markCmp(j, j + 1, 3, `Comparando A[${j}]=${a[j]} con A[${j + 1}]=${a[j + 1]}`);
+            yield;
+            if (a[j] > a[j + 1]) {
+              swapped = true;
+              markSwap(j, j + 1, 4, `Flotando mayor: intercambiando ${a[j + 1]} ↔ ${a[j]}`);
+              yield;
+            }
+          }
+          runner.sortedIndices.add(n - 1 - i);
+          if (!swapped) {
+            for (let k = 0; k < n - 1 - i; k++) runner.sortedIndices.add(k);
+            runner.activeLine = 5;
+            runner.statusText = 'Sin intercambios en esta pasada: secuencia ordenada anticipadamente.';
+            yield;
+            return;
+          }
+        }
+      }
+
+      function* genSelection() {
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          runner.passes++;
+          for (let j = i + 1; j < n; j++) {
+            runner.activePivot = [minIdx];
+            markCmp(minIdx, j, 3, `Buscando mínimo desde [${i}]: ${a[minIdx]} vs A[${j}]=${a[j]}`);
+            yield;
+            if (a[j] < a[minIdx]) minIdx = j;
+          }
+          if (minIdx !== i) {
+            markSwap(i, minIdx, 4, `Colocando mínimo ${a[minIdx]} en índice ${i}`);
+            yield;
+          }
+          runner.sortedIndices.add(i);
+          runner.activePivot = [];
+        }
+      }
+
+      function* genInsertion() {
+        runner.activeRun = [0];
+        for (let i = 1; i < n; i++) {
+          runner.passes++;
+          const key = a[i];
+          runner.accesses++;
+          runner.activePivot = [i];
+          let j = i - 1;
+          runner.activeRun = Array.from({ length: i }, (_, k) => k);
+          while (j >= 0) {
+            markCmp(j, j + 1, 2, `Insertando clave=${key}: comparando con A[${j}]=${a[j]}`);
+            yield;
+            if (a[j] > key) {
+              markWrite(j + 1, a[j], 3, `Desplazando ${a[j]} a la derecha (índice ${j + 1})`);
+              yield;
+              j--;
+            } else break;
+          }
+          markWrite(j + 1, key, 5, `Insertando clave=${key} en su hueco [${j + 1}]`);
+          yield;
+        }
+        runner.activeRun = [];
+        runner.activePivot = [];
+      }
+
+      function* genShell() {
+        const gaps = runner.gapList;
+        for (const gap of gaps) {
+          runner.currentGap = gap;
+          runner.passes++;
+          for (let i = gap; i < n; i++) {
+            const temp = a[i];
+            runner.accesses++;
+            let j = i;
+            runner.activePivot = [i];
+            while (j >= gap) {
+              markCmp(j - gap, j, 3, `Shell (${runner.gapSeq} · h=${gap}): A[${j - gap}]=${a[j - gap]} vs temp=${temp}`);
+              yield;
+              if (a[j - gap] > temp) {
+                markWrite(j, a[j - gap], 4, `Salto h=${gap}: moviendo ${a[j - gap]} → [${j}]`);
+                yield;
+                j -= gap;
+              } else break;
+            }
+            if (j !== i) {
+              markWrite(j, temp, 5, `Salto h=${gap}: encajando ${temp} en [${j}]`);
+              yield;
+            }
+          }
+        }
+        runner.currentGap = null;
+        runner.activePivot = [];
+      }
+
+      function* mergeRange(lo, mid, hi) {
+        runner.passes++;
+        const left = a.slice(lo, mid + 1);
+        const right = a.slice(mid + 1, hi + 1);
+        runner.accesses += left.length + right.length;
+        runner.partitionRange = [lo, hi];
+        runner.activeRun = Array.from({ length: hi - lo + 1 }, (_, idx) => lo + idx);
+        let i = 0, j = 0, k = lo;
+        while (i < left.length && j < right.length) {
+          markCmp(lo + i, mid + 1 + j, 5, `Mezclando [${lo}..${mid}] y [${mid + 1}..${hi}]: ${left[i]} vs ${right[j]}`);
+          yield;
+          if (left[i] <= right[j]) {
+            markWrite(k, left[i], 5, `Mezcla → A[${k}] = ${left[i]}`);
+            i++;
+          } else {
+            markWrite(k, right[j], 5, `Mezcla → A[${k}] = ${right[j]}`);
+            j++;
+          }
+          k++;
+          yield;
+        }
+        while (i < left.length) { markWrite(k++, left[i++], 5, `Completando sublista izquierda → A[${k - 1}]`); yield; }
+        while (j < right.length) { markWrite(k++, right[j++], 5, `Completando sublista derecha → A[${k - 1}]`); yield; }
+        runner.activeRun = [];
+        runner.partitionRange = null;
+      }
+
+      function* mergeSortRec(lo, hi) {
+        if (lo >= hi) return;
+        const mid = (lo + hi) >> 1;
+        runner.activeLine = 2;
+        yield* mergeSortRec(lo, mid);
+        yield* mergeSortRec(mid + 1, hi);
+        yield* mergeRange(lo, mid, hi);
+      }
+
+      function* genQuick() {
+        function* quickRec(lo, hi) {
+          if (lo > hi) return;
+          if (lo === hi) { runner.sortedIndices.add(lo); return; }
+          runner.passes++;
+          runner.partitionRange = [lo, hi];
+          runner.activeRun = Array.from({ length: hi - lo + 1 }, (_, x) => lo + x);
+
+          if (runner.pivotMode === 'median3' && hi - lo >= 2) {
+            const mid = (lo + hi) >> 1;
+            markCmp(lo, mid, 1, `Mediana de 3: evaluando [${lo}, ${mid}, ${hi}]`);
+            yield;
+            if (a[lo] > a[mid]) { markSwap(lo, mid, 1, 'Ajustando mediana izquierda-centro'); yield; }
+            if (a[lo] > a[hi]) { markSwap(lo, hi, 1, 'Ajustando mediana izquierda-derecha'); yield; }
+            if (a[mid] > a[hi]) { markSwap(mid, hi, 1, 'Ajustando mediana centro-derecha'); yield; }
+            markSwap(mid, hi, 1, `Pivote Mediana de 3 seleccionado: ${a[mid]}`);
+            yield;
+          }
+
+          const pivot = a[hi];
+          runner.pivotValue = pivot;
+          runner.accesses++;
+          let i = lo - 1;
+          for (let j = lo; j < hi; j++) {
+            runner.activePivot = [hi];
+            markCmp(j, hi, 3, `Partición [${lo}..${hi}] pivote=${pivot}: comparando A[${j}]=${a[j]}`);
+            yield;
+            if (a[j] <= pivot) {
+              i++;
+              if (i !== j) {
+                markSwap(i, j, 3, `Moviendo ${a[j]} a zona ≤ pivote (índice ${i})`);
+                yield;
+              }
+            }
+          }
+          if (i + 1 !== hi) {
+            markSwap(i + 1, hi, 4, `Fijando pivote ${pivot} en posición exacta [${i + 1}]`);
+            yield;
+          }
+          const p = i + 1;
+          runner.sortedIndices.add(p);
+          runner.activePivot = [];
+          runner.activeRun = [];
+          runner.pivotValue = null;
+          runner.partitionRange = null;
+          yield* quickRec(lo, p - 1);
+          yield* quickRec(p + 1, hi);
+        }
+        yield* quickRec(0, n - 1);
+      }
+
+      function* siftDown(root, size) {
+        let cur = root;
+        while (2 * cur + 1 < size) {
+          const left = 2 * cur + 1;
+          const right = left + 1;
+          let largest = cur;
+          markCmp(largest, left, 3, `Heap (tam=${size}): padre A[${cur}]=${a[cur]} vs hijo izq A[${left}]=${a[left]}`);
+          yield;
+          if (a[left] > a[largest]) largest = left;
+          if (right < size) {
+            markCmp(largest, right, 3, `Heap: mayor A[${largest}]=${a[largest]} vs hijo der A[${right}]=${a[right]}`);
+            yield;
+            if (a[right] > a[largest]) largest = right;
+          }
+          if (largest === cur) break;
+          markSwap(cur, largest, 3, `Hundiendo nodo en el Max-Heap: ${a[largest]} ↔ ${a[cur]}`);
+          yield;
+          cur = largest;
+        }
+      }
+
+      function* genHeap() {
+        runner.passes++;
+        for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+          runner.activeLine = 0;
+          yield* siftDown(i, n);
+        }
+        for (let end = n - 1; end > 0; end--) {
+          runner.passes++;
+          markSwap(0, end, 2, `Extrayendo raíz máxima ${a[end]} → [${end}]`);
+          yield;
+          runner.sortedIndices.add(end);
+          yield* siftDown(0, end);
+        }
+      }
+
+      function* genBucket() {
+        const minVal = Math.min(...a);
+        const maxVal = Math.max(...a);
+        const span = Math.max(1, maxVal - minVal + 1);
+        const numBuckets = Math.min(5, Math.max(3, Math.ceil(n / 3)));
+
+        runner.buckets = Array.from({ length: numBuckets }, (_, b) => {
+          const lo = minVal + Math.floor((b * span) / numBuckets);
+          const hi = b === numBuckets - 1 ? maxVal : minVal + Math.floor(((b + 1) * span) / numBuckets) - 1;
+          return {
+            label: `C${b + 1} (${lo}–${Math.max(lo, hi)})`,
+            items: [],
+          };
+        });
+        runner.activeBucketIdx = -1;
+        runner.doneBuckets = new Set();
+        runner.passes++;
+        runner.activeLine = 0;
+        runner.statusText = `Creando ${numBuckets} cubetas proporcionales para rango [${minVal}..${maxVal}]`;
+        yield;
+
+        // Fase 1: Distribuir cada bloque del array en su cubeta correspondiente
+        for (let i = 0; i < n; i++) {
+          const val = a[i];
+          runner.accesses++;
+          const bIdx = Math.min(
+            numBuckets - 1,
+            Math.floor(((val - minVal) / span) * numBuckets)
+          );
+          runner.activePivot = [i];
+          runner.activeBucketIdx = bIdx;
+          runner.buckets[bIdx].items.push(val);
+          runner.activeLine = 3;
+          runner.statusText = `A[${i}]=${val} va a Cubeta ${bIdx + 1} ${runner.buckets[bIdx].label}`;
+          const v = ensureVisItem(i);
+          v.lift = 10;
+          v.glow = 0.85;
+          runner.lastSoundVal = val;
+          yield;
+        }
+        runner.activePivot = [];
+
+        // Fase 2: Volcar bloques agrupados por cubeta al array y ordenar cada cubeta con Inserción
+        let writePos = 0;
+        for (let b = 0; b < numBuckets; b++) {
+          runner.passes++;
+          const items = runner.buckets[b].items;
+          const startIdx = writePos;
+          runner.activeBucketIdx = b;
+          runner.activeLine = 4;
+
+          for (let k = 0; k < items.length; k++) {
+            const val = items[k];
+            if (a[writePos] !== val) {
+              markWrite(writePos, val, 5, `Volcando Cubeta ${b + 1}: colocando ${val} en índice [${writePos}]`);
+            } else {
+              runner.accesses++;
+              runner.activeWrite = [writePos];
+              runner.statusText = `Volcando Cubeta ${b + 1}: ${val} ya está en índice [${writePos}]`;
+              ensureVisItem(writePos).lift = 7;
+            }
+            yield;
+            writePos++;
+          }
+
+          const endIdx = writePos - 1;
+          if (endIdx > startIdx) {
+            runner.partitionRange = [startIdx, endIdx];
+            runner.activeRun = Array.from({ length: endIdx - startIdx + 1 }, (_, x) => startIdx + x);
+            for (let i = startIdx + 1; i <= endIdx; i++) {
+              const key = a[i];
+              runner.accesses++;
+              let j = i - 1;
+              while (j >= startIdx) {
+                markCmp(j, j + 1, 5, `Ordenando Cubeta ${b + 1} (Inserción): ${a[j]} vs clave=${key}`);
+                yield;
+                if (a[j] > key) {
+                  markWrite(j + 1, a[j], 5, `Cubeta ${b + 1}: desplazando ${a[j]} → [${j + 1}]`);
+                  yield;
+                  j--;
+                } else break;
+              }
+              markWrite(j + 1, key, 5, `Cubeta ${b + 1}: fijando ${key} en [${j + 1}]`);
+              yield;
+            }
+            runner.buckets[b].items = a.slice(startIdx, endIdx + 1);
+            runner.partitionRange = null;
+            runner.activeRun = [];
+          }
+
+          for (let s = startIdx; s <= endIdx; s++) runner.sortedIndices.add(s);
+          runner.doneBuckets.add(b);
+        }
+        runner.activeBucketIdx = -1;
+      }
+
+      const GEN_MAP = {
+        quick: genQuick,
+        bubble: genBubble,
+        insertion: genInsertion,
+        selection: genSelection,
+        bucket: genBucket,
+        shell: genShell,
+        merge: () => mergeSortRec(0, n - 1),
+        heap: genHeap
+      };
+
+      const rawGen = (GEN_MAP[algoId] || genQuick)();
+
+      runner.stepOnce = function () {
+        if (runner.done) return false;
+        const res = rawGen.next();
+        runner.steps++;
+        if (res.done) {
+          runner.done = true;
+          runner.activeCompare = [];
+          runner.activeWrite = [];
+          runner.activePivot = [];
+          runner.activeRun = [];
+          runner.pivotValue = null;
+          runner.partitionRange = null;
+          runner.sweepPos = 0;
+          for (let i = 0; i < n; i++) runner.sortedIndices.add(i);
+          runner.activeLine = -1;
+          runner.statusText = `✅ ¡Completado en ${runner.comparisons} comparaciones y ${runner.writes} escrituras!`;
+          return false;
+        }
+        return true;
+      };
+
+      runner.updateVisuals = function (dt) {
+        const decayX = Math.pow(0.0008, dt);
+        const decayLift = Math.pow(0.002, dt);
+        for (let i = 0; i < n; i++) {
+          const v = ensureVisItem(i);
+          v.dispVal += (a[i] - v.dispVal) * Math.min(1, dt * 22);
+          v.offsetX *= decayX;
+          if (Math.abs(v.offsetX) < 0.005) v.offsetX = 0;
+          v.lift *= decayLift;
+          if (v.lift < 0.1) v.lift = 0;
+          v.glow *= decayLift;
+        }
+        for (let i = runner.flyArcs.length - 1; i >= 0; i--) {
+          runner.flyArcs[i].life -= dt;
+          if (runner.flyArcs[i].life <= 0) runner.flyArcs.splice(i, 1);
+        }
+        for (let i = runner.particles.length - 1; i >= 0; i--) {
+          const p = runner.particles[i];
+          p.nx += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 120 * dt;
+          p.life -= dt;
+          if (p.life <= 0) runner.particles.splice(i, 1);
+        }
+        if (runner.done && runner.sweepPos >= 0 && runner.sweepPos < n + 2) {
+          const prev = Math.floor(runner.sweepPos);
+          runner.sweepPos += Math.max(10, n * 1.4) * dt;
+          const cur = Math.floor(runner.sweepPos);
+          if (cur > prev && cur < n) {
+            ensureVisItem(cur).lift = 9;
+            ensureVisItem(cur).glow = 1.0;
+            spawnBarSparks(runner, cur, '#4ade80', 2);
+          }
+        }
+      };
+
+      return runner;
+    }
+
+    function spawnBarSparks(runner, idx, color, count = 3) {
+      if (!runner || !runner.n || runner.particles.length > 60) return;
+      const nx = (idx + 0.5) / runner.n;
+      for (let k = 0; k < count; k++) {
+        runner.particles.push({
+          nx,
+          y: 0,
+          vx: (Math.random() - 0.5) * 0.08,
+          vy: -38 - Math.random() * 55,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7,
+          color
+        });
+      }
+    }
+
+    // ==================== ESTADO GLOBAL ====================
+    const app = {
+      mode: 'lab',
+      algoId: 'quick',
+      gapSeq: 'ciura',
+      pivotMode: 'median3',
+      seqKind: 'random',
+      size: 12,
+      speed: 32,
+      viewStyle: 'prism',
+      audioOn: false,
+      running: false,
+      baseArr: [],
+      labRunner: null,
+      hoverIdx: -1,
+      raceSelections: new Set(['insertion', 'selection', 'bubble', 'quick', 'bucket']),
+      raceRunners: [],
+      raceFinishCount: 0,
+      lastTickAt: 0,
+      accumMs: 0
+    };
+
+    // ==================== AUDIO WEB-AUDIO ====================
+    let audioCtx = null;
+    function playToneForValue(val, minV, maxV) {
+      if (!app.audioOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const norm = Math.max(0, Math.min(1, (val - minV) / Math.max(1, maxV - minV)));
+        const freq = 200 + norm * 740;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.036, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.062);
+      } catch (_) {}
+    }
+
+    // ==================== MOTOR DE RENDERIZADO VISUAL 2D/3D/POLAR ====================
+    function resizeCanvasForBox(cv) {
+      const rect = cv.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(160, Math.round(rect.width));
+      const h = Math.max(110, Math.round(rect.height));
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      const c = cv.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: c, w, h };
+    }
+
+    function getElementColor(val, minV, maxV, idx, runner, hoverIdx) {
+      const norm = (val - minV) / Math.max(1, maxV - minV);
+      if (runner.activeWrite.includes(idx)) return { main: '#f43f5e', glow: 'rgba(244,63,94,0.65)', top: '#fda4af' };
+      if (runner.activeCompare.includes(idx)) return { main: '#fbbf24', glow: 'rgba(250,204,21,0.6)', top: '#fef08a' };
+      if (runner.activePivot.includes(idx)) return { main: '#a855f7', glow: 'rgba(168,85,247,0.65)', top: '#e9d5ff' };
+      if (runner.done || runner.sortedIndices.has(idx)) {
+        const swept = !runner.done || runner.sweepPos >= idx;
+        if (swept) return { main: '#22c55e', glow: 'rgba(34,197,94,0.48)', top: '#86efac' };
+      }
+      if (runner.activeRun.includes(idx)) return { main: '#6366f1', glow: 'rgba(99,102,241,0.4)', top: '#a5b4fc' };
+
+      if (app.viewStyle === 'cyber') {
+        const c = hoverIdx === idx ? '#7dd3fc' : '#0ea5e9';
+        return { main: c, glow: hoverIdx === idx ? 'rgba(56,189,248,0.5)' : 'rgba(14,165,233,0.2)', top: '#bae6fd' };
+      }
+      const hue = Math.round(190 + norm * 165);
+      return {
+        main: `hsl(${hue}, 86%, 56%)`,
+        glow: `hsla(${hue}, 90%, 60%, 0.42)`,
+        top: `hsl(${hue}, 95%, 78%)`
+      };
+    }
+
+    function drawRunnerCanvas(cv, runner, opts = {}) {
+      if (!runner) return;
+      const { ctx, w, h } = resizeCanvasForBox(cv);
+      ctx.clearRect(0, 0, w, h);
+
+      const a = runner.arr;
+      const n = a.length;
+      if (n === 0) return;
+
+      const minV = Math.min(...a);
+      const maxV = Math.max(...a);
+      const baseFloor = minV < 0 ? minV - 1 : 0;
+
+      if (app.viewStyle === 'polar') {
+        drawPolarWheel(ctx, w, h, runner, minV, maxV, opts);
+        return;
+      }
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.065)';
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g++) {
+        const gy = Math.round((h * g) / 5) + 0.5;
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const padX = opts.mini ? 8 : 18;
+      const padTop = opts.mini ? 16 : 42;
+      const padBot = opts.mini ? 12 : 30;
+      const usableW = w - padX * 2;
+      const usableH = h - padTop - padBot;
+      const step = usableW / n;
+      const gap = step > 7 ? Math.min(8, step * 0.20) : 1;
+      const barW = Math.max(4, step - gap);
+
+      // QuickSort Pivot Threshold Laser Line across active partition
+      if (!opts.mini && runner.pivotValue !== null && runner.partitionRange) {
+        const [lo, hi] = runner.partitionRange;
+        const pRatio = Math.max(0.08, (runner.pivotValue - baseFloor) / Math.max(1, maxV - baseFloor));
+        const py = h - padBot - pRatio * usableH;
+        const x1 = padX + lo * step;
+        const x2 = padX + (hi + 1) * step;
+        ctx.save();
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.08)';
+        ctx.fillRect(x1, padTop, x2 - x1, usableH);
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(x1, py); ctx.lineTo(x2, py); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = '800 10.5px sans-serif';
+        ctx.fillText(`Pivote = ${runner.pivotValue}`, Math.min(w - 82, x1 + 6), Math.max(16, py - 7));
+        ctx.restore();
+      }
+
+      const barPoints = [];
+      for (let i = 0; i < n; i++) {
+        const v = runner.vis[i] || { dispVal: a[i], offsetX: 0, lift: 0, glow: 0 };
+        const ratio = Math.max(0.08, (v.dispVal - baseFloor) / Math.max(1, maxV - baseFloor));
+        const bh = Math.max(10, ratio * usableH);
+        const drawIdx = i + v.offsetX;
+        const x = padX + drawIdx * step + gap * 0.5;
+        const hopLift = Math.sin(Math.min(1, Math.abs(v.offsetX)) * Math.PI) * (v.offsetX > 0 ? 18 : 8);
+        const y = h - padBot - bh - v.lift - hopLift;
+        barPoints.push({ i, val: a[i], x, y, bh, barW, col: getElementColor(a[i], minV, maxV, i, runner, opts.hoverIdx), v });
+      }
+
+      if (app.viewStyle === 'wave') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = opts.mini ? 1.8 : 2.6;
+        ctx.beginPath();
+        barPoints.forEach((p, idx) => {
+          const cx = p.x + p.barW / 2, cy = p.y;
+          if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      barPoints.forEach(p => {
+        const { i, val, x, y, bh, col, v } = p;
+        const isActive = runner.activeWrite.includes(i) || runner.activeCompare.includes(i) || runner.activePivot.includes(i);
+
+        if (app.viewStyle === 'wave') {
+          const r = Math.max(opts.mini ? 3.5 : 7, Math.min(15, barW * 0.44));
+          const cx = x + barW / 2, cy = y;
+          if (isActive || v.glow > 0.25) {
+            ctx.fillStyle = col.glow;
+            ctx.beginPath(); ctx.arc(cx, cy, r * 2.0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = col.main;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = col.top; ctx.lineWidth = 1.6; ctx.stroke();
+        } else {
+          if ((isActive || v.glow > 0.25) && !opts.mini) {
+            ctx.save();
+            ctx.shadowColor = col.main;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = col.main;
+            ctx.fillRect(x, y, barW, bh);
+            ctx.restore();
+          }
+
+          const grad = ctx.createLinearGradient(x, y, x, y + bh);
+          grad.addColorStop(0, col.top);
+          grad.addColorStop(0.18, col.main);
+          grad.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
+          ctx.fillStyle = grad;
+
+          const rad = app.viewStyle === 'blocks' ? Math.min(9, barW * 0.30) : Math.min(6, barW * 0.26);
+          ctx.beginPath();
+          ctx.roundRect(x, y, barW, bh, [rad, rad, 3, 3]);
+          ctx.fill();
+
+          ctx.fillStyle = col.top;
+          ctx.fillRect(x + 1, y, Math.max(2, barW - 2), Math.min(4, bh * 0.2));
+
+          if (app.viewStyle === 'blocks' && !opts.mini) {
+            ctx.strokeStyle = isActive ? '#ffffff' : 'rgba(255,255,255,0.24)';
+            ctx.lineWidth = isActive ? 2 : 1;
+            ctx.stroke();
+          }
+
+          if (!opts.mini && app.viewStyle !== 'blocks') {
+            ctx.fillStyle = col.glow;
+            ctx.fillRect(x, h - padBot + 2, barW, Math.min(8, bh * 0.12));
+          }
+        }
+
+        // Always show numeric value & index clearly for 5..20 blocks!
+        if (!opts.mini) {
+          ctx.fillStyle = isActive ? '#ffffff' : '#f1f5f9';
+          ctx.font = `800 ${n <= 12 ? 12.5 : 10.5}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(val), x + barW / 2, app.viewStyle === 'blocks' && bh > 24 ? y + 16 : y - 6);
+          ctx.fillStyle = '#64748b';
+          ctx.font = '700 9.5px monospace';
+          ctx.fillText(`[${i}]`, x + barW / 2, h - 9);
+        }
+      });
+
+      if (!opts.mini) {
+        runner.flyArcs.forEach(arc => {
+          const t = Math.max(0, arc.life / arc.maxLife);
+          const x1 = padX + (arc.from + 0.5) * step;
+          const x2 = padX + (arc.to + 0.5) * step;
+          const mx = (x1 + x2) / 2;
+          const arcSpan = Math.min(48, Math.max(20, Math.abs(x2 - x1) * 0.35));
+          const topY = Math.max(14, (barPoints[arc.from]?.y || padTop) - arcSpan);
+
+          ctx.save();
+          ctx.globalAlpha = t;
+          ctx.strokeStyle = arc.kind === 'swap' ? '#f43f5e' : '#fbbf24';
+          ctx.lineWidth = arc.kind === 'swap' ? 2.8 : 1.9;
+          ctx.beginPath();
+          ctx.moveTo(x1, Math.min(h - padBot - 6, (barPoints[arc.from]?.y || padTop) - 4));
+          ctx.quadraticCurveTo(mx, topY - 14, x2, Math.min(h - padBot - 6, (barPoints[arc.to]?.y || padTop) - 4));
+          ctx.stroke();
+
+          ctx.fillStyle = arc.kind === 'swap' ? '#f43f5e' : '#fbbf24';
+          ctx.beginPath(); ctx.arc(x2, Math.min(h - padBot - 6, (barPoints[arc.to]?.y || padTop) - 4), 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        if (runner.algoId === 'shell' && runner.currentGap && runner.activeCompare.length === 2) {
+          const [i1, i2] = runner.activeCompare;
+          const sx1 = padX + (i1 + 0.5) * step;
+          const sx2 = padX + (i2 + 0.5) * step;
+          ctx.save();
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(sx1, h - padBot + 2);
+          ctx.quadraticCurveTo((sx1 + sx2) / 2, h - 1, sx2, h - padBot + 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        runner.particles.forEach(p => {
+          const px = padX + p.nx * usableW;
+          const py = padTop + usableH * 0.35 + p.y;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(px, Math.max(8, py), 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
+    }
+
+    function drawPolarWheel(ctx, w, h, runner, minV, maxV, opts) {
+      const cx = w / 2, cy = h / 2;
+      const maxR = Math.min(w, h) * 0.43;
+      const innerR = maxR * 0.25;
+      const a = runner.arr;
+      const n = a.length;
+
+      ctx.save();
+      ctx.strokeStyle = runner.done ? 'rgba(34,197,94,0.45)' : 'rgba(56,189,248,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, innerR, 0, Math.PI * 2); ctx.stroke();
+
+      for (let i = 0; i < n; i++) {
+        const v = runner.vis[i] || { dispVal: a[i], offsetX: 0, lift: 0 };
+        const angle = ((i + v.offsetX) / n) * Math.PI * 2 - Math.PI / 2;
+        const sliceArc = (Math.PI * 2) / n;
+        const norm = Math.max(0.08, (v.dispVal - minV + 1) / Math.max(1, maxV - minV + 1));
+        const rOut = innerR + norm * (maxR - innerR) + (v.lift * 0.6);
+        const col = getElementColor(a[i], minV, maxV, i, runner, opts.hoverIdx);
+
+        ctx.fillStyle = col.main;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+        ctx.arc(cx, cy, rOut, angle - sliceArc * 0.42, angle + sliceArc * 0.42);
+        ctx.lineTo(cx + Math.cos(angle) * innerR, cy + Math.sin(angle) * innerR);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (runner.activeWrite.length === 2 || runner.activeCompare.length === 2) {
+        const pair = runner.activeWrite.length === 2 ? runner.activeWrite : runner.activeCompare;
+        const ang1 = (pair[0] / n) * Math.PI * 2 - Math.PI / 2;
+        const ang2 = (pair[1] / n) * Math.PI * 2 - Math.PI / 2;
+        ctx.strokeStyle = runner.activeWrite.length === 2 ? '#f43f5e' : '#fbbf24';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang1) * innerR, cy + Math.sin(ang1) * innerR);
+        ctx.lineTo(cx + Math.cos(ang2) * innerR, cy + Math.sin(ang2) * innerR);
+        ctx.stroke();
+      }
+
+      if (!opts.mini) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '800 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${getSortednessPct(a)}%`, cx, cy);
+      }
+      ctx.restore();
+    }
+
+    // ==================== RENDERIZADO UI ====================
+    function populateSelects() {
+      const sel = document.getElementById('algoSelect');
+      sel.innerHTML = '';
+      ALGO_CATALOG.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.name;
+        sel.appendChild(opt);
+      });
+      sel.value = app.algoId;
+
+      const tbody = document.getElementById('guideTableBody');
+      tbody.innerHTML = ALGO_CATALOG.map(a => `
+        <tr>
+          <td><strong>${a.name}</strong></td>
+          <td style="color:#4ade80;">${a.best}</td>
+          <td style="color:#38bdf8;">${a.avg}</td>
+          <td style="color:#fb7185;">${a.worst}</td>
+          <td>${a.space}</td>
+          <td>${a.stable}</td>
+          <td style="color:#cbd5e1;">${a.whatIs}</td>
+        </tr>
+      `).join('');
+    }
+
+    const RACE_OPTIONS = [
+      { key: 'insertion', algoId: 'insertion', label: 'Inserción' },
+      { key: 'selection', algoId: 'selection', label: 'Selección' },
+      { key: 'bubble', algoId: 'bubble', label: 'Burbuja' },
+      { key: 'quick', algoId: 'quick', label: 'Quick Sort' },
+      { key: 'bucket', algoId: 'bucket', label: 'Bucket Sort' },
+      { key: 'shell:shell', algoId: 'shell', gapSeq: 'shell', label: 'Shell (N/2)' },
+      { key: 'shell:hibbard', algoId: 'shell', gapSeq: 'hibbard', label: 'Shell (Hibbard)' },
+      { key: 'shell:knuth', algoId: 'shell', gapSeq: 'knuth', label: 'Shell (Knuth)' },
+      { key: 'shell:ciura', algoId: 'shell', gapSeq: 'ciura', label: 'Shell (Ciura)' },
+      { key: 'merge', algoId: 'merge', label: 'Merge Sort' },
+      { key: 'heap', algoId: 'heap', label: 'Heap Sort' }
+    ];
+
+    function renderRaceSelectors() {
+      const box = document.getElementById('raceSelectorList');
+      box.innerHTML = '';
+      RACE_OPTIONS.forEach(opt => {
+        const checked = app.raceSelections.has(opt.key);
+        const btn = document.createElement('button');
+        btn.className = `algo-chk ${checked ? 'checked' : ''}`;
+        btn.textContent = `${checked ? '☑️' : '⬜'} ${opt.label}`;
+        btn.addEventListener('click', () => {
+          if (app.raceSelections.has(opt.key)) {
+            if (app.raceSelections.size <= 2) return;
+            app.raceSelections.delete(opt.key);
+          } else {
+            app.raceSelections.add(opt.key);
+          }
+          renderRaceSelectors();
+          rebuildRunners();
+        });
+        box.appendChild(btn);
+      });
+    }
+
+    function updateSpecPanel() {
+      const meta = ALGO_MAP[app.algoId];
+      document.getElementById('labAlgoTitle').textContent = meta.id === 'shell'
+        ? `Shell Sort · Secuencia ${app.gapSeq.toUpperCase()}`
+        : meta.name;
+      document.getElementById('labComplexityBadge').textContent = meta.avg;
+
+      // Update dedicated "En qué consiste" card
+      document.getElementById('explainStrategyTag').textContent = meta.strategy;
+      document.getElementById('algoExplainText').textContent = meta.whatIs;
+      document.getElementById('algoWhenText').innerHTML = `<strong>📌 Clave práctica:</strong> ${meta.whenUse}`;
+
+      document.getElementById('specGrid').innerHTML = `
+        <div class="spec-pill"><small>Mejor</small><strong style="color:#4ade80;">${meta.best}</strong></div>
+        <div class="spec-pill"><small>Promedio</small><strong style="color:#38bdf8;">${meta.avg}</strong></div>
+        <div class="spec-pill"><small>Peor</small><strong style="color:#fb7185;">${meta.worst}</strong></div>
+        <div class="spec-pill"><small>Espacio</small><strong>${meta.space}</strong></div>
+        <div class="spec-pill"><small>Estable</small><strong>${meta.stable}</strong></div>
+        <div class="spec-pill"><small>Bloques</small><strong>5 – 20</strong></div>
+      `;
+
+      document.getElementById('pseudoBox').innerHTML = meta.code
+        .map((line, i) => `<div class="code-line" data-cline="${i}">${line}</div>`)
+        .join('');
+    }
+
+    function refreshLabUI() {
+      const r = app.labRunner;
+      if (!r) return;
+      document.getElementById('mComp').textContent = r.comparisons;
+      document.getElementById('mWrite').textContent = r.writes;
+      document.getElementById('mAcc').textContent = r.accesses;
+      document.getElementById('mSteps').textContent = `${r.steps} (${r.passes} pas.)`;
+      document.getElementById('narrationBox').textContent = r.statusText;
+      document.getElementById('labStatusBadge').textContent = r.done ? '✅ Ordenado' : (app.running ? '▶️ Ejecutando' : '⏸️ En pausa');
+
+      const pct = r.done ? 100 : getSortednessPct(r.arr);
+      document.getElementById('sortedPctVal').textContent = `${pct}%`;
+      document.getElementById('sortedMeterFill').style.width = `${pct}%`;
+
+      document.querySelectorAll('#pseudoBox .code-line').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.cline) === r.activeLine);
+      });
+
+      const gapStrip = document.getElementById('gapStrip');
+      if (r.algoId === 'shell' && r.gapList.length > 0) {
+        gapStrip.style.display = 'flex';
+        const curIdx = r.currentGap !== null ? r.gapList.indexOf(r.currentGap) : (r.done ? r.gapList.length : -1);
+        gapStrip.innerHTML = `<strong style="color:#fde68a;">Secuencia h (${r.gapSeq}):</strong>` +
+          r.gapList.map((g, idx) => {
+            const cls = idx === curIdx ? 'active' : (idx < curIdx ? 'done' : '');
+            return `<span class="gap-chip ${cls}">h = ${g}</span>`;
+          }).join('');
+      } else {
+        gapStrip.style.display = 'none';
+      }
+
+      const bucketStrip = document.getElementById('bucketStrip');
+      if (bucketStrip) {
+        if (r.algoId === 'bucket' && r.buckets && r.buckets.length > 0) {
+          bucketStrip.style.display = 'flex';
+          bucketStrip.innerHTML = `
+            <div style="font-size:0.75rem; font-weight:800; color:#fde68a; margin-bottom:4px;">
+              🪣 Cubetas de distribución (${r.buckets.length} cubetas por rango):
+            </div>
+            <div class="buckets-grid">
+              ${r.buckets.map((b, idx) => {
+                const isAct = r.activeBucketIdx === idx;
+                const isDone = r.done || (r.doneBuckets && r.doneBuckets.has(idx));
+                return `
+                  <div class="bucket-box ${isAct ? 'active' : (isDone ? 'done' : '')}">
+                    <div class="bucket-head">
+                      <span>${b.label}</span>
+                      <span style="color:#94a3b8;">${b.items.length}</span>
+                    </div>
+                    <div class="bucket-items">
+                      ${b.items.length > 0
+                        ? b.items.map(val => `<span class="bucket-chip">${val}</span>`).join('')
+                        : '<span style="font-size:0.68rem; color:#64748b;">Vacía</span>'}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          bucketStrip.style.display = 'none';
+        }
+      }
+
+      drawRunnerCanvas(document.getElementById('labCanvas'), r, { hoverIdx: app.hoverIdx });
+    }
+
+    function buildRaceGridDOM() {
+      const grid = document.getElementById('raceGrid');
+      grid.innerHTML = '';
+      app.raceRunners.forEach(r => {
+        const card = document.createElement('div');
+        card.className = `lane-card ${r.done ? 'finished' : ''}`;
+        card.id = `lane_${r.id.replace(':', '_')}`;
+        card.innerHTML = `
+          <div class="lane-head">
+            <span class="lane-title">${r.short}</span>
+            <span class="badge" id="badge_${r.id.replace(':', '_')}">${ALGO_MAP[r.algoId].avg}</span>
+          </div>
+          <div class="lane-cv-box">
+            <canvas class="vis" id="cv_${r.id.replace(':', '_')}"></canvas>
+          </div>
+          <div class="lane-stats">
+            <span>Comp: <strong id="rc_${r.id.replace(':', '_')}">0</strong></span>
+            <span>Esc: <strong id="rw_${r.id.replace(':', '_')}">0</strong></span>
+            <span>Pasos: <strong id="rs_${r.id.replace(':', '_')}">0</strong></span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function refreshRaceUI() {
+      app.raceRunners.forEach(r => {
+        const safeId = r.id.replace(':', '_');
+        const cv = document.getElementById(`cv_${safeId}`);
+        if (cv) drawRunnerCanvas(cv, r, { mini: true });
+        const card = document.getElementById(`lane_${safeId}`);
+        if (card) card.classList.toggle('finished', r.done);
+        const rc = document.getElementById(`rc_${safeId}`);
+        const rw = document.getElementById(`rw_${safeId}`);
+        const rs = document.getElementById(`rs_${safeId}`);
+        const bg = document.getElementById(`badge_${safeId}`);
+        if (rc) rc.textContent = r.comparisons;
+        if (rw) rw.textContent = r.writes;
+        if (rs) rs.textContent = r.steps;
+        if (bg) {
+          bg.textContent = r.done
+            ? (r.finishRank === 1 ? '🥇 1º' : r.finishRank === 2 ? '🥈 2º' : r.finishRank === 3 ? '🥉 3º' : `#${r.finishRank}`)
+            : ALGO_MAP[r.algoId].avg;
+        }
+      });
+
+      const sorted = [...app.raceRunners].sort((a, b) => {
+        if (a.done && !b.done) return -1;
+        if (!a.done && b.done) return 1;
+        if (a.done && b.done) return a.finishRank - b.finishRank;
+        return a.steps - b.steps;
+      });
+      const tbody = document.getElementById('raceRankBody');
+      tbody.innerHTML = sorted.map(r => `
+        <tr>
+          <td><strong>${r.done ? (r.finishRank <= 3 ? ['🥇', '🥈', '🥉'][r.finishRank - 1] : `${r.finishRank}º`) : '⏳'}</strong></td>
+          <td><strong>${r.short}</strong> <span style="color:#64748b; font-size:0.72rem;">(${ALGO_MAP[r.algoId].avg})</span></td>
+          <td style="color:${r.done ? '#4ade80' : '#fbbf24'};">${r.done ? 'Finalizado' : 'Ordenando...'}</td>
+          <td>${r.comparisons}</td>
+          <td>${r.writes}</td>
+          <td>${r.accesses}</td>
+          <td>${r.steps}</td>
+        </tr>
+      `).join('');
+    }
+
+    function rebuildBaseSequence() {
+      app.running = false;
+      updatePlayButton();
+      app.baseArr = generateInputSequence(app.seqKind, app.size, document.getElementById('customSeqInput').value);
+      const minV = Math.min(...app.baseArr), maxV = Math.max(...app.baseArr);
+      document.getElementById('seqDescription').textContent = SEQUENCE_DESCS[app.seqKind] || '';
+      document.getElementById('seqPreviewPill').textContent = `N = ${app.baseArr.length} bloques · Rango [${minV}..${maxV}]`;
+      rebuildRunners();
+    }
+
+    function rebuildRunners() {
+      app.running = false;
+      updatePlayButton();
+      app.labRunner = createSortRunner(app.algoId, app.baseArr, { gapSeq: app.gapSeq, pivotMode: app.pivotMode });
+      app.raceFinishCount = 0;
+      app.raceRunners = RACE_OPTIONS
+        .filter(o => app.raceSelections.has(o.key))
+        .map(o => createSortRunner(o.algoId, app.baseArr, {
+          laneKey: o.key,
+          short: o.label,
+          label: o.label,
+          gapSeq: o.gapSeq || app.gapSeq,
+          pivotMode: app.pivotMode
+        }));
+
+      document.getElementById('gapSeqField').classList.toggle('hidden', app.mode !== 'lab' || app.algoId !== 'shell');
+      document.getElementById('pivotField').classList.toggle('hidden', app.mode !== 'lab' || app.algoId !== 'quick');
+      document.getElementById('algoField').classList.toggle('hidden', app.mode !== 'lab');
+
+      updateSpecPanel();
+      if (app.mode === 'lab') refreshLabUI();
+      else { buildRaceGridDOM(); refreshRaceUI(); }
+    }
+
+    function updatePlayButton() {
+      const btn = document.getElementById('playBtn');
+      btn.classList.toggle('paused', app.running);
+      btn.textContent = app.running ? '⏸️ Pausar' : '▶️ Ordenar';
+    }
+
+    function advanceSimulationSteps(count) {
+      if (app.mode === 'lab') {
+        const r = app.labRunner;
+        if (!r || r.done) { app.running = false; updatePlayButton(); return; }
+        for (let i = 0; i < count; i++) {
+          if (!r.stepOnce()) { app.running = false; updatePlayButton(); break; }
+        }
+        if (r.lastSoundVal !== null) {
+          playToneForValue(r.lastSoundVal, Math.min(...r.arr), Math.max(...r.arr));
+        }
+        refreshLabUI();
+      } else {
+        let anyActive = false;
+        let lastVal = null;
+        for (const r of app.raceRunners) {
+          if (r.done) continue;
+          for (let i = 0; i < count; i++) {
+            const ok = r.stepOnce();
+            if (!ok) {
+              app.raceFinishCount++;
+              r.finishRank = app.raceFinishCount;
+              break;
+            }
+          }
+          if (!r.done) anyActive = true;
+          if (r.lastSoundVal !== null) lastVal = r.lastSoundVal;
+        }
+        if (lastVal !== null && app.baseArr.length > 0) {
+          playToneForValue(lastVal, Math.min(...app.baseArr), Math.max(...app.baseArr));
+        }
+        if (!anyActive) { app.running = false; updatePlayButton(); }
+        refreshRaceUI();
+      }
+    }
+
+    // ==================== EVENTOS E INICIALIZACIÓN ====================
+    document.getElementById('tabLabBtn').addEventListener('click', () => {
+      app.mode = 'lab';
+      document.getElementById('tabLabBtn').classList.add('active');
+      document.getElementById('tabRaceBtn').classList.remove('active');
+      document.getElementById('labView').classList.remove('hidden');
+      document.getElementById('raceView').classList.add('hidden');
+      rebuildRunners();
+    });
+
+    document.getElementById('tabRaceBtn').addEventListener('click', () => {
+      app.mode = 'race';
+      document.getElementById('tabRaceBtn').classList.add('active');
+      document.getElementById('tabLabBtn').classList.remove('active');
+      document.getElementById('labView').classList.add('hidden');
+      document.getElementById('raceView').classList.remove('hidden');
+      rebuildRunners();
+    });
+
+    document.getElementById('algoSelect').addEventListener('change', (e) => {
+      app.algoId = e.target.value;
+      rebuildRunners();
+    });
+    document.getElementById('gapSeqSelect').addEventListener('change', (e) => {
+      app.gapSeq = e.target.value;
+      rebuildRunners();
+    });
+    document.getElementById('pivotSelect').addEventListener('change', (e) => {
+      app.pivotMode = e.target.value;
+      rebuildRunners();
+    });
+    document.getElementById('seqSelect').addEventListener('change', (e) => {
+      app.seqKind = e.target.value;
+      document.getElementById('customSeqRow').classList.toggle('hidden', app.seqKind !== 'custom');
+      document.getElementById('sizeField').classList.toggle('hidden', app.seqKind === 'custom');
+      rebuildBaseSequence();
+    });
+    document.getElementById('applyCustomBtn').addEventListener('click', () => rebuildBaseSequence());
+    document.getElementById('newSeqBtn').addEventListener('click', () => rebuildBaseSequence());
+    document.getElementById('resetBtn').addEventListener('click', () => rebuildRunners());
+
+    document.getElementById('sizeSlider').addEventListener('input', (e) => {
+      app.size = Math.max(MIN_BLOCKS, Math.min(MAX_BLOCKS, Number(e.target.value)));
+      document.getElementById('sizeVal').textContent = app.size;
+      rebuildBaseSequence();
+    });
+    document.getElementById('speedSlider').addEventListener('input', (e) => {
+      app.speed = Number(e.target.value);
+      document.getElementById('speedVal').textContent = app.speed;
+    });
+
+    document.getElementById('playBtn').addEventListener('click', () => {
+      if (!app.running) {
+        if (app.mode === 'lab' && app.labRunner?.done) rebuildRunners();
+        if (app.mode === 'race' && app.raceRunners.every(r => r.done)) rebuildRunners();
+      }
+      app.running = !app.running;
+      updatePlayButton();
+      if (app.mode === 'lab') refreshLabUI();
+    });
+
+    document.getElementById('stepBtn').addEventListener('click', () => {
+      app.running = false;
+      updatePlayButton();
+      advanceSimulationSteps(1);
+    });
+
+    document.getElementById('viewModeSelect').addEventListener('change', (e) => {
+      app.viewStyle = e.target.value;
+      if (app.mode === 'lab') refreshLabUI(); else refreshRaceUI();
+    });
+
+    document.getElementById('audioBtn').addEventListener('click', (e) => {
+      app.audioOn = !app.audioOn;
+      e.currentTarget.textContent = app.audioOn ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+      e.currentTarget.classList.toggle('active', app.audioOn);
+    });
+
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    document.getElementById('guideBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.add('open');
+    });
+    document.getElementById('closeGuideBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+    });
+    document.getElementById('guideModal').addEventListener('click', (e) => {
+      if (e.target.id === 'guideModal') document.getElementById('guideModal').classList.remove('open');
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'whiteboard5') {
+          app.raceSelections = new Set(['insertion', 'selection', 'bubble', 'quick', 'bucket']);
+        } else if (p === 'classicVsFast') {
+          app.raceSelections = new Set(['bubble', 'insertion', 'shell:ciura', 'merge', 'quick', 'bucket', 'heap']);
+        } else if (p === 'shellDuel') {
+          app.raceSelections = new Set(['shell:shell', 'shell:hibbard', 'shell:knuth', 'shell:ciura']);
+        } else if (p === 'all') {
+          app.raceSelections = new Set(['insertion', 'selection', 'bubble', 'quick', 'bucket', 'shell:ciura', 'merge', 'heap']);
+        }
+        renderRaceSelectors();
+        rebuildRunners();
+      });
+    });
+
+    // Canvas hover inspection
+    const labCanvas = document.getElementById('labCanvas');
+    const hoverTip = document.getElementById('hoverTip');
+    labCanvas.addEventListener('mousemove', (e) => {
+      const r = app.labRunner;
+      if (!r || !r.n || app.viewStyle === 'polar') { hoverTip.style.display = 'none'; return; }
+      const rect = labCanvas.getBoundingClientRect();
+      const padX = 18;
+      const x = e.clientX - rect.left;
+      const idx = Math.floor(((x - padX) / Math.max(1, rect.width - padX * 2)) * r.n);
+      if (idx >= 0 && idx < r.n) {
+        app.hoverIdx = idx;
+        hoverTip.style.display = 'block';
+        hoverTip.style.left = `${Math.min(rect.width - 145, Math.max(8, x + 10))}px`;
+        hoverTip.style.top = `${Math.max(8, e.clientY - rect.top - 30)}px`;
+        hoverTip.textContent = `Índice [${idx}] · Valor: ${r.arr[idx]}`;
+      } else {
+        app.hoverIdx = -1;
+        hoverTip.style.display = 'none';
+      }
+    });
+    labCanvas.addEventListener('mouseleave', () => {
+      app.hoverIdx = -1;
+      hoverTip.style.display = 'none';
+    });
+
+    window.addEventListener('resize', () => {
+      if (app.mode === 'lab') refreshLabUI(); else refreshRaceUI();
+    });
+
+    // Continuous 60fps animation loop
+    function frameLoop(now) {
+      const dtMs = Math.min(80, Math.max(0, now - (app.lastTickAt || now)));
+      const dt = dtMs / 1000;
+      app.lastTickAt = now;
+
+      if (app.running) {
+        app.accumMs += dtMs;
+        const intervalMs = app.speed < 55 ? Math.max(24, Math.round(360 - app.speed * 6.1)) : 16;
+        const stepsPerTick = app.speed < 55 ? 1 : Math.max(1, Math.round(Math.pow((app.speed - 52) / 14, 2)));
+        if (app.accumMs >= intervalMs) {
+          app.accumMs = 0;
+          advanceSimulationSteps(stepsPerTick);
+        }
+      }
+
+      if (app.mode === 'lab' && app.labRunner) {
+        app.labRunner.updateVisuals(dt);
+        drawRunnerCanvas(labCanvas, app.labRunner, { hoverIdx: app.hoverIdx });
+      } else if (app.mode === 'race') {
+        app.raceRunners.forEach(r => {
+          r.updateVisuals(dt);
+          const cv = document.getElementById(`cv_${r.id.replace(':', '_')}`);
+          if (cv) drawRunnerCanvas(cv, r, { mini: true });
+        });
+      }
+
+      requestAnimationFrame(frameLoop);
+    }
+
+    populateSelects();
+    renderRaceSelectors();
+    rebuildBaseSequence();
+    requestAnimationFrame(frameLoop);
+  </script>
+</body>
+</html>

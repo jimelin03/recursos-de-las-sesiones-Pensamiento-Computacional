@@ -4,16 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Recursos de las sesiones · Pensamiento Computacional</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='36' rx='8' fill='%231E293B' stroke='%2338BDF8' stroke-width='3'/%3E%3Crect x='11' y='15' width='42' height='26' rx='4' fill='%23115E59'/%3E%3Ccircle cx='24' cy='26' r='5' fill='%23FFFFFF' stroke='%23FDE047' stroke-width='2'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%23FFFFFF' stroke='%23FDE047' stroke-width='2'/%3E%3Cline x1='29' y1='26' x2='35' y2='26' stroke='%23FDE047' stroke-width='2'/%3E%3Ccircle cx='24.5' cy='26' r='2' fill='%230F172A'/%3E%3Ccircle cx='40.5' cy='26' r='2' fill='%230F172A'/%3E%3Cpath d='M25 34 Q32 39 39 34' stroke='%23FDE047' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M24 46 H40 L45 55 H19 Z' fill='%23475569'/%3E%3Cpolygon points='32,45 27,51 32,57 37,51' fill='%23F43F5E'/%3E%3C/svg%3E"
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #0b1120;
-      --bg-surface: #11192c;
-      --bg-card: rgba(20, 30, 54, 0.92);
+      --bg-base: #070c18;
+      --bg-card: rgba(17, 26, 48, 0.9);
       --border: rgba(148, 163, 184, 0.18);
-      --border-strong: rgba(56, 189, 248, 0.4);
+      --border-strong: rgba(56, 189, 248, 0.45);
       --ink: #f8fafc;
       --muted: #94a3b8;
       --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
@@ -28,11 +32,13 @@
       min-height: 100%;
       font-family: var(--font-body);
       color: var(--ink);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.15), transparent 36%),
-        radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.13), transparent 38%),
-        radial-gradient(circle at 50% 92%, rgba(34, 197, 94, 0.11), transparent 44%),
-        #070b15;
+      background-color: #070b15;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(56, 189, 248, 0.17), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.13), transparent 44%),
+        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
     }
 
     body.stage-open {
@@ -40,6 +46,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      background-image: none;
     }
 
     /* TOP NAVBAR */
@@ -47,8 +54,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(10, 16, 30, 0.9);
-      backdrop-filter: blur(14px);
+      background: rgba(9, 14, 28, 0.92);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       padding: 8px 16px;
       display: flex;
@@ -57,42 +64,55 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       cursor: pointer;
       text-decoration: none;
       color: inherit;
     }
 
     .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #10b981 100%);
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
       flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .brand:hover .brand-logo {
+      transform: translateY(-1px) scale(1.04);
     }
 
     .brand-text h1 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.12;
       letter-spacing: -0.01em;
     }
 
     .brand-text p {
-      margin: 1px 0 0;
-      font-size: 0.69rem;
+      margin: 2px 0 0;
+      font-size: 0.7rem;
       font-weight: 600;
-      color: var(--muted);
+      color: #7dd3fc;
+    }
+
+    body.stage-open .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
     }
 
     body.stage-open .brand-text p {
@@ -105,7 +125,7 @@
       align-items: center;
       gap: 4px;
       flex-wrap: wrap;
-      background: rgba(7, 11, 21, 0.85);
+      background: rgba(6, 10, 20, 0.9);
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 3px;
@@ -141,7 +161,7 @@
 
     .nav-btn.active[data-target="cajas"] {
       background: linear-gradient(135deg, #ea580c, #f59e0b);
-      color: #0f172a;
+      color: #180d02;
       font-weight: 800;
       box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
     }
@@ -166,13 +186,13 @@
 
     .util-btn {
       border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.85);
       color: #e2e8f0;
       font-family: var(--font-body);
       font-weight: 700;
-      font-size: 0.77rem;
-      padding: 7px 11px;
-      border-radius: 10px;
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 9px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -187,45 +207,55 @@
       color: #ffffff;
     }
 
-    /* HOME PORTAL VIEW */
+    /* HOME VISUAL PORTAL */
     .portal-container {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
-      padding: 26px 20px 44px;
+      padding: 24px 20px 44px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 20px;
     }
 
+    /* DECORATED HERO WITH TEACHER-COMPUTER MASCOT */
     .hero {
       position: relative;
       overflow: hidden;
-      border-radius: 26px;
-      border: 1px solid var(--border);
-      background: linear-gradient(135deg, rgba(17, 25, 48, 0.96) 0%, rgba(15, 23, 42, 0.92) 55%, rgba(18, 42, 50, 0.94) 100%);
-      padding: 28px 28px;
-      display: flex;
-      flex-wrap: wrap;
+      border-radius: 28px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background:
+        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 20% 90%, rgba(16, 185, 129, 0.16), transparent 42%),
+        linear-gradient(135deg, #0e1830 0%, #13223e 54%, #113037 100%);
+      padding: 26px 30px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 22px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
+      gap: 24px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.42);
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 22px 20px;
+      }
     }
 
     .hero-copy {
-      max-width: 720px;
-      space-y: 10px;
+      position: relative;
+      z-index: 2;
     }
 
     .hero-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      color: #7dd3fc;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fde047;
       font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -233,60 +263,148 @@
     }
 
     .hero h2 {
-      margin: 12px 0 8px;
+      margin: 12px 0 10px;
       font-family: var(--font-display);
-      font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+      font-size: clamp(1.75rem, 3vw, 2.48rem);
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.12;
       color: #ffffff;
+    }
+
+    .hero h2 span {
+      background: linear-gradient(90deg, #7dd3fc 0%, #fde047 55%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .hero p {
       margin: 0;
-      font-size: 0.95rem;
-      line-height: 1.55;
+      font-size: 0.96rem;
+      line-height: 1.58;
       color: #cbd5e1;
+      max-width: 680px;
     }
 
-    .hero-stats {
+    .hero-quick-row {
+      margin-top: 18px;
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .hero-stat {
-      min-width: 128px;
-      padding: 12px 14px;
-      border-radius: 16px;
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 14px;
       background: rgba(7, 11, 21, 0.65);
       border: 1px solid var(--border);
-    }
-
-    .hero-stat strong {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      color: #fde047;
-      line-height: 1.1;
-    }
-
-    .hero-stat span {
-      display: block;
-      margin-top: 3px;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--muted);
+      color: #e2e8f0;
     }
 
-    /* 3 VISUAL SESSION CARDS */
+    .hero-chip strong {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: #fde047;
+    }
+
+    /* RIGHT SIDE OF HERO: TEACHER COMPUTER MASCOT STAGE */
+    .hero-mascot-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 12, 24, 0.56);
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      border-radius: 24px;
+      padding: 16px 18px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .mascot-float {
+      animation: floatPc 4s ease-in-out infinite;
+      filter: drop-shadow(0 14px 24px rgba(14, 165, 233, 0.24));
+    }
+
+    @keyframes floatPc {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .mascot-speech {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(20, 83, 45, 0.55);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #d1fae5;
+      text-align: center;
+      line-height: 1.38;
+    }
+
+    /* TEACHER QUICK GUIDE STRIP */
+    .teacher-ribbon {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .teacher-ribbon { grid-template-columns: 1fr; }
+    }
+
+    .guide-step {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .guide-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .guide-step h4 {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .guide-step p {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* 3 RICH VISUAL SESSION CARDS */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 20px;
       align-items: stretch;
     }
 
-    @media (max-width: 1060px) {
+    @media (max-width: 1080px) {
       .cards-grid {
         grid-template-columns: 1fr;
       }
@@ -294,93 +412,124 @@
 
     .session-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .session-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+      transform: translateY(-4px);
+      box-shadow: 0 26px 52px rgba(0, 0, 0, 0.5);
     }
 
-    .session-card[data-theme="cajas"]:hover { border-color: rgba(245, 158, 11, 0.55); }
-    .session-card[data-theme="camino"]:hover { border-color: rgba(16, 185, 129, 0.55); }
-    .session-card[data-theme="ordenacion"]:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .session-card[data-theme="cajas"]:hover { border-color: rgba(251, 191, 36, 0.65); }
+    .session-card[data-theme="camino"]:hover { border-color: rgba(52, 211, 153, 0.65); }
+    .session-card[data-theme="ordenacion"]:hover { border-color: rgba(56, 189, 248, 0.65); }
 
     .card-visual {
-      height: 164px;
+      height: 184px;
       padding: 16px 18px;
       position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
       overflow: hidden;
     }
 
     .visual-cajas {
-      background: linear-gradient(145deg, #1e293b 0%, #3b220c 52%, #78350f 100%);
-      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      background:
+        radial-gradient(circle at 82% 24%, rgba(253, 224, 71, 0.26), transparent 36%),
+        linear-gradient(160deg, #1b2d48 0%, #2b3f5e 45%, #78350f 100%);
+      border-bottom: 2px solid rgba(251, 191, 36, 0.35);
     }
 
     .visual-camino {
-      background: linear-gradient(145deg, #0b241d 0%, #144d38 58%, #1e6b4f 100%);
-      border-bottom: 1px solid rgba(52, 211, 153, 0.25);
+      background:
+        radial-gradient(circle at 82% 24%, rgba(167, 243, 208, 0.24), transparent 40%),
+        linear-gradient(160deg, #0b241d 0%, #154d38 56%, #1e6b4f 100%);
+      border-bottom: 2px solid rgba(52, 211, 153, 0.35);
     }
 
     .visual-ordenacion {
-      background: linear-gradient(145deg, #09132b 0%, #15214d 58%, #281b56 100%);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+      background:
+        radial-gradient(circle at 82% 22%, rgba(129, 140, 248, 0.28), transparent 42%),
+        linear-gradient(160deg, #070f26 0%, #152250 56%, #2a1b5b 100%);
+      border-bottom: 2px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .card-visual-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
     }
 
     .card-num-badge {
-      align-self: flex-start;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: rgba(7, 11, 21, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(7, 11, 21, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f8fafc;
     }
 
+    .card-ready-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fef08a;
+    }
+
+    .card-scene-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      margin-bottom: -4px;
+    }
+
     .card-body {
-      padding: 20px;
+      padding: 18px 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       flex: 1;
     }
 
     .card-title-row h3 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       font-weight: 700;
       color: #ffffff;
       line-height: 1.2;
     }
 
     .card-title-row p {
-      margin: 6px 0 0;
-      font-size: 0.84rem;
-      line-height: 1.5;
+      margin: 5px 0 0;
+      font-size: 0.83rem;
+      line-height: 1.48;
       color: #cbd5e1;
     }
 
     .analysis-box {
-      background: rgba(7, 11, 21, 0.65);
+      background: rgba(7, 11, 21, 0.72);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 16px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -388,7 +537,7 @@
 
     .analysis-box h4 {
       margin: 0;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -402,7 +551,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       line-height: 1.42;
       color: #cbd5e1;
     }
@@ -428,7 +577,7 @@
     }
 
     .pill-tag {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       padding: 4px 9px;
       border-radius: 8px;
@@ -524,7 +673,7 @@
       font-size: 0.76rem;
       font-weight: 600;
       color: #64748b;
-      padding: 6px 16px 22px;
+      padding: 6px 16px 24px;
     }
   </style>
 </head>
@@ -532,17 +681,29 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="navbar">
     <a class="brand" href="#inicio" id="brandHomeLink">
+      <!-- LOGO: Ordenador como si fuese un docente -->
       <div class="brand-logo" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          <path d="M6.5 14v3.5A2.5 2.5 0 0 0 9 20h2" />
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <!-- Monitor bezel -->
+          <rect x="6" y="9" width="52" height="36" rx="8" fill="#1E293B" stroke="#7DD3FC" stroke-width="2.8" />
+          <!-- Chalkboard screen -->
+          <rect x="11" y="14" width="42" height="26" rx="4" fill="#115E59" />
+          <!-- Teacher Glasses & Happy Eyes -->
+          <circle cx="24" cy="25.5" r="5.2" fill="#FFFFFF" stroke="#FDE047" stroke-width="2" />
+          <circle cx="40" cy="25.5" r="5.2" fill="#FFFFFF" stroke="#FDE047" stroke-width="2" />
+          <line x1="29.2" y1="25.5" x2="34.8" y2="25.5" stroke="#FDE047" stroke-width="2" />
+          <circle cx="24.5" cy="25.5" r="2.2" fill="#0F172A" />
+          <circle cx="40.5" cy="25.5" r="2.2" fill="#0F172A" />
+          <!-- Friendly Smile -->
+          <path d="M25 34 Q32 39 39 34" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Stand + Red Teacher Tie -->
+          <path d="M23 45 H41 L46 54 H18 Z" fill="#64748B" />
+          <polygon points="32,44 27,50.5 32,57 37,50.5" fill="#F43F5E" stroke="#FFF1F2" stroke-width="1" />
         </svg>
       </div>
       <div class="brand-text">
         <h1>Pensamiento Computacional</h1>
-        <p>Portal visual de sesiones interactivas</p>
+        <p>Espacio interactivo para el profesorado</p>
       </div>
     </a>
 
@@ -583,56 +744,148 @@
   <!-- HOME VISUAL HUB VIEW -->
   <main id="homeView">
     <div class="portal-container">
+      <!-- HERO WITH ILLUSTRATED TEACHER COMPUTER -->
       <section class="hero">
         <div class="hero-copy">
           <span class="hero-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Sesiones Interactivas de Aula</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Portal del Profesorado · Pensamiento Computacional</span>
           </span>
-          <h2>Recursos de las sesiones · Pensamiento Computacional</h2>
+          <h2>Tus sesiones interactivas en <span>un único panel de aula</span></h2>
           <p>
-            Todo en un único espacio visual listo para pizarra digital y ordenadores del aula: explora la representación numérica en <strong>Binario y Ternario</strong>, el proyecto de <strong>movilidad activa y ahorro de CO₂</strong> y el simulador con los <strong>5 algoritmos de ordenación</strong> vistos en clase.
+            Diseñado para explicar visualmente en la pizarra digital y dejar practicar al alumnado: convierte entre <strong>Binario y Ternario</strong> con cajas 3D, calcula el <strong>ahorro de CO₂</strong> caminando en equipo y compara en directo los <strong>5 algoritmos de ordenación</strong> de clase.
           </p>
+
+          <div class="hero-quick-row">
+            <div class="hero-chip">
+              <strong>3</strong>
+              <span>Módulos interactivos</span>
+            </div>
+            <div class="hero-chip">
+              <strong>5 + 3</strong>
+              <span>Algoritmos de ordenación</span>
+            </div>
+            <div class="hero-chip">
+              <strong>1 clic</strong>
+              <span>Modo proyector en clase</span>
+            </div>
+          </div>
         </div>
 
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <strong>3</strong>
-            <span>Programas interactivos</span>
-          </div>
-          <div class="hero-stat">
-            <strong>5 + 3</strong>
-            <span>Algoritmos de ordenación</span>
-          </div>
-          <div class="hero-stat">
-            <strong>100 %</strong>
-            <span>Web libre sin registros</span>
+        <!-- TEACHER COMPUTER ILLUSTRATED MASCOT -->
+        <div class="hero-mascot-stage">
+          <svg class="mascot-float" width="152" height="134" viewBox="0 0 200 176" fill="none" aria-label="Ordenador docente dando clase">
+            <!-- Sparkles -->
+            <path d="M26 30 L29 22 L32 30 L40 33 L32 36 L29 44 L26 36 L18 33 Z" fill="#FDE047" />
+            <circle cx="176" cy="36" r="4.5" fill="#38BDF8" />
+            <circle cx="166" cy="96" r="3.5" fill="#34D399" />
+
+            <!-- Desk / Podium bar -->
+            <rect x="22" y="152" width="156" height="12" rx="6" fill="#475569" stroke="#94A3B8" stroke-width="2" />
+
+            <!-- Teacher Computer Monitor Stand -->
+            <path d="M84 128 H116 L124 152 H76 Z" fill="#64748B" stroke="#334155" stroke-width="2.5" />
+
+            <!-- Monitor Outer Frame -->
+            <rect x="34" y="20" width="132" height="108" rx="18" fill="#1E293B" stroke="#38BDF8" stroke-width="4" />
+            <!-- Chalkboard Screen Inside -->
+            <rect x="44" y="30" width="112" height="82" rx="10" fill="#134E4A" stroke="#2DD4BF" stroke-width="2" />
+
+            <!-- Tiny Code Formula on Corner of Chalkboard -->
+            <text x="53" y="45" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="800" fill="#99F6E4" opacity="0.78">01 · CO₂ · SORT</text>
+
+            <!-- Cute Teacher Glasses + Eyes -->
+            <circle cx="79" cy="68" r="13" fill="#FFFFFF" stroke="#FDE047" stroke-width="3.5" />
+            <circle cx="121" cy="68" r="13" fill="#FFFFFF" stroke="#FDE047" stroke-width="3.5" />
+            <line x1="92" y1="68" x2="108" y2="68" stroke="#FDE047" stroke-width="3.5" />
+            <!-- Pupils -->
+            <circle cx="81" cy="68" r="5.5" fill="#0F172A" />
+            <circle cx="123" cy="68" r="5.5" fill="#0F172A" />
+            <circle cx="83" cy="65.5" r="2" fill="#FFFFFF" />
+            <circle cx="125" cy="65.5" r="2" fill="#FFFFFF" />
+
+            <!-- Rosy Cheeks & Happy Smile -->
+            <ellipse cx="62" cy="83" rx="6" ry="3.5" fill="#FB7185" fill-opacity="0.55" />
+            <ellipse cx="138" cy="83" rx="6" ry="3.5" fill="#FB7185" fill-opacity="0.55" />
+            <path d="M84 89 Q100 100 116 89" stroke="#FDE047" stroke-width="3.8" stroke-linecap="round" />
+
+            <!-- Webcam dot on top bezel -->
+            <circle cx="100" cy="25" r="2.2" fill="#38BDF8" />
+
+            <!-- Teacher Red Tie at Collar -->
+            <polygon points="100,126 91,139 100,154 109,139" fill="#F43F5E" stroke="#FFE4E6" stroke-width="2" />
+            <polygon points="94,126 106,126 102,134 98,134" fill="#E11D48" />
+
+            <!-- Waving Left Arm holding a Teacher Pointer Wand -->
+            <path d="M34 96 Q16 88 18 70" stroke="#94A3B8" stroke-width="6" stroke-linecap="round" />
+            <circle cx="18" cy="68" r="6" fill="#38BDF8" />
+            <line x1="18" y1="68" x2="8" y2="42" stroke="#FCD34D" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="8" cy="40" r="3.5" fill="#F59E0B" />
+          </svg>
+          <div class="mascot-speech">
+            ¡Bienvenido, profe! Elige una sesión arriba o pulsa en cualquiera de las tarjetas para proyectarla en clase.
           </div>
         </div>
       </section>
 
+      <!-- QUICK TEACHER WORKFLOW STRIP -->
+      <section class="teacher-ribbon" aria-label="Cómo usar el portal en el aula">
+        <div class="guide-step">
+          <div class="guide-icon" style="background:rgba(245,158,11,0.18); color:#fde047; border:1px solid rgba(245,158,11,0.4);">1</div>
+          <div>
+            <h4>Selecciona la sesión</h4>
+            <p>Cambia al momento desde los botones superiores o desde las tarjetas visuales.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon" style="background:rgba(16,185,129,0.18); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4);">2</div>
+          <div>
+            <h4>Proyecta en la pizarra</h4>
+            <p>Usa el botón <strong>Completa</strong> arriba a la derecha para ampliar sin distracciones.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon" style="background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4);">3</div>
+          <div>
+            <h4>Listo en cualquier aula</h4>
+            <p>Sin cuentas ni instalaciones: abre directamente en ordenadores, tablets o móviles.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 DECORATED INTERACTIVE SESSION CARDS -->
       <section class="cards-grid" aria-label="Programas disponibles">
         <!-- CARD 1: TALLER DE CAJAS BINARIO Y TERNARIO -->
         <article class="session-card" data-theme="cajas">
           <div class="card-visual visual-cajas">
-            <span class="card-num-badge">Sesión 1 · Sistemas Numéricos</span>
-            <!-- Illustrated 3D Stacked Crates Graphic -->
-            <svg width="128" height="118" viewBox="0 0 130 120" fill="none" aria-hidden="true">
-              <rect x="8" y="96" width="114" height="12" rx="6" fill="#92400E" stroke="#FCD34D" stroke-width="2" />
-              <!-- Column 2^2 -->
-              <rect x="16" y="64" width="28" height="28" rx="6" fill="#059669" stroke="#A7F3D0" stroke-width="2" />
-              <text x="30" y="83" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">4</text>
-              <!-- Column 2^1 stacked -->
-              <rect x="51" y="64" width="28" height="28" rx="6" fill="#0D9488" stroke="#99F6E4" stroke-width="2" />
-              <rect x="51" y="34" width="28" height="28" rx="6" fill="#14B8A6" stroke="#99F6E4" stroke-width="2" />
-              <text x="65" y="53" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
-              <!-- Carry arrow -->
-              <path d="M62 28 C52 14, 38 14, 30 34" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 3" />
-              <polygon points="27,31 35,34 29,40" fill="#FDE047" />
-              <!-- Column 2^0 -->
-              <rect x="86" y="64" width="28" height="28" rx="6" fill="#F97316" stroke="#FED7AA" stroke-width="2" />
-              <text x="100" y="83" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
-            </svg>
+            <div class="card-visual-top">
+              <span class="card-num-badge">Sesión 1 · Sistemas Numéricos</span>
+              <span class="card-ready-pill">3 Modos de aula</span>
+            </div>
+            <div class="card-scene-wrap">
+              <svg width="240" height="122" viewBox="0 0 240 122" fill="none" aria-hidden="true">
+                <!-- Rolling green hills -->
+                <path d="M0 100 Q60 72 125 94 T240 88 L240 112 L0 112 Z" fill="#22C55E" opacity="0.45" />
+                <!-- Wooden bench -->
+                <rect x="10" y="102" width="220" height="16" rx="6" fill="#B45309" stroke="#FCD34D" stroke-width="2" />
+                <!-- Crate 2^3 -->
+                <rect x="24" y="68" width="38" height="32" rx="7" fill="#7C3AED" stroke="#DDD6FE" stroke-width="2" />
+                <text x="43" y="89" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">8</text>
+                <!-- Crate 2^2 -->
+                <rect x="74" y="68" width="38" height="32" rx="7" fill="#059669" stroke="#A7F3D0" stroke-width="2" />
+                <text x="93" y="89" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">4</text>
+                <!-- Crate 2^1 stacked 2 crates! -->
+                <rect x="124" y="68" width="38" height="32" rx="7" fill="#0D9488" stroke="#99F6E4" stroke-width="2" />
+                <rect x="124" y="34" width="38" height="32" rx="7" fill="#14B8A6" stroke="#99F6E4" stroke-width="2" />
+                <text x="143" y="55" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">2</text>
+                <!-- Animated-style carry arc -->
+                <path d="M138 28 C126 10, 104 10, 93 34" stroke="#FDE047" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 4" />
+                <polygon points="89,31 99,34 92,41" fill="#FDE047" />
+                <!-- Crate 2^0 -->
+                <rect x="174" y="68" width="38" height="32" rx="7" fill="#F97316" stroke="#FED7AA" stroke-width="2" />
+                <text x="193" y="89" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">1</text>
+              </svg>
+            </div>
           </div>
 
           <div class="card-body">
@@ -642,19 +895,19 @@
             </div>
 
             <div class="analysis-box">
-              <h4>Análisis del recurso</h4>
+              <h4>Análisis pedagógico del recurso</h4>
               <ul class="feature-list">
                 <li>
                   <span class="feature-dot" style="background:#f59e0b;"></span>
-                  <span><strong>Bases 2 y 3 dinámicas:</strong> cambia al instante entre Binario y Ternario con entre <strong>4 y 12 columnas</strong> de orden posicional.</span>
+                  <span><strong>Bases 2 y 3 dinámicas:</strong> alterna al instante entre Binario y Ternario con <strong>4 a 12 columnas</strong> de valor posicional.</span>
                 </li>
                 <li>
                   <span class="feature-dot" style="background:#fb923c;"></span>
-                  <span><strong>Acarreos animados:</strong> el dispensador añade cajas neutras que al completar grupo (2 o 3) se fusionan en modo <strong>Auto</strong> o <strong>Paso a paso</strong>.</span>
+                  <span><strong>Acarreos animados:</strong> dispensa cajas neutras que al completar 2 o 3 unidades se fusionan en modo <strong>Auto</strong> o <strong>Paso a paso</strong>.</span>
                 </li>
                 <li>
                   <span class="feature-dot" style="background:#fde047;"></span>
-                  <span><strong>3 modos de aula:</strong> Taller Libre, <em>Construye</em> (decimal a cajas) y <em>Adivina</em> (cajas a decimal con teclado táctil y valores ocultables).</span>
+                  <span><strong>3 dinámicas de clase:</strong> <em>Taller Libre</em>, <em>Construye</em> (decimal a cajas) y <em>Adivina</em> (cajas a decimal con valores ocultables).</span>
                 </li>
               </ul>
             </div>
@@ -681,20 +934,35 @@
         <!-- CARD 2: CAMINO DE SANTIAGO (CONTAMINACIÓN Y ACTIVIDAD FÍSICA) -->
         <article class="session-card" data-theme="camino">
           <div class="card-visual visual-camino">
-            <span class="card-num-badge">Sesión 2 · Ciencia y Datos</span>
-            <svg width="128" height="118" viewBox="0 0 130 120" fill="none" aria-hidden="true">
-              <path d="M18 102 Q58 76 112 96" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round" opacity="0.28" />
-              <path d="M18 102 Q58 76 112 96" stroke="#F4B915" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round" />
-              <!-- Leaf / CO2 saved -->
-              <path d="M74 62C74 36 96 24 114 26C114 52 96 68 74 62Z" fill="#34D399" stroke="#ECFDF5" stroke-width="2" />
-              <path d="M74 62C84 52 96 42 106 34" stroke="#065F46" stroke-width="2.2" stroke-linecap="round" />
-              <!-- CO2 badge -->
-              <rect x="16" y="24" width="52" height="28" rx="9" fill="#064E3B" stroke="#6EE7B7" stroke-width="2" />
-              <text x="42" y="42" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#A7F3D0">CO₂</text>
-              <!-- Steps badge -->
-              <circle cx="96" cy="92" r="14" fill="#F4B915" stroke="#FFFBEB" stroke-width="2" />
-              <path d="M96 84L90 97H102L96 84Z" fill="#78350F" />
-            </svg>
+            <div class="card-visual-top">
+              <span class="card-num-badge">Sesión 2 · Ciencia y Datos</span>
+              <span class="card-ready-pill">PIN Docente: 12345</span>
+            </div>
+            <div class="card-scene-wrap">
+              <svg width="240" height="122" viewBox="0 0 240 122" fill="none" aria-hidden="true">
+                <!-- Winding Camino trail -->
+                <path d="M12 106 Q92 66 226 98" stroke="#E2E8F0" stroke-width="16" stroke-linecap="round" opacity="0.22" />
+                <path d="M12 106 Q92 66 226 98" stroke="#F4B915" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round" />
+                <!-- CO2 badge pill -->
+                <rect x="20" y="24" width="64" height="34" rx="11" fill="#064E3B" stroke="#6EE7B7" stroke-width="2.2" />
+                <text x="52" y="46" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#A7F3D0">CO₂</text>
+                <!-- Eco Leaf -->
+                <path d="M108 62 C108 32 134 18 154 20 C154 50 134 68 108 62 Z" fill="#34D399" stroke="#ECFDF5" stroke-width="2" />
+                <path d="M108 62 C120 50 134 38 146 28" stroke="#065F46" stroke-width="2.4" stroke-linecap="round" />
+                <!-- Mini cute 3D Monster head peeking -->
+                <circle cx="192" cy="70" r="22" fill="#34A86B" stroke="#D1FAE5" stroke-width="2.2" />
+                <polygon points="178,51 174,40 185,48" fill="#F4B915" />
+                <polygon points="206,51 210,40 199,48" fill="#F4B915" />
+                <circle cx="184" cy="67" r="4" fill="#FFFFFF" />
+                <circle cx="200" cy="67" r="4" fill="#FFFFFF" />
+                <circle cx="184.5" cy="67" r="2" fill="#0F172A" />
+                <circle cx="200.5" cy="67" r="2" fill="#0F172A" />
+                <path d="M185 77 Q192 82 199 77" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" />
+                <!-- Scallop milestone marker -->
+                <circle cx="122" cy="86" r="14" fill="#F4B915" stroke="#FFFBEB" stroke-width="2" />
+                <path d="M122 78 L116 91 H128 Z" fill="#78350F" />
+              </svg>
+            </div>
           </div>
 
           <div class="card-body">
@@ -704,19 +972,19 @@
             </div>
 
             <div class="analysis-box">
-              <h4>Qué incluye en la sesión</h4>
+              <h4>Qué incluye para tu aula</h4>
               <ul class="feature-list">
                 <li>
                   <span class="feature-dot" style="background:#34d399;"></span>
-                  <span><strong>Cálculo de CO₂ ahorrado:</strong> reto matemático con g/km configurables, proporcionalidad directa y factores de conversión en el Área Docente (<code>12345</code>).</span>
+                  <span><strong>Cálculo de CO₂ ahorrado:</strong> reto con consumo g/km configurable, proporcionalidad directa y factores de conversión en el Área Docente (<code>12345</code>).</span>
                 </li>
                 <li>
                   <span class="feature-dot" style="background:#2dd4bf;"></span>
-                  <span><strong>Escena 3D y Mapa real:</strong> pareja de peregrinos en 3D desde Madrid Km 0 hasta Santiago (680 km) con hitos culturales y Modo Pizarra.</span>
+                  <span><strong>Escena 3D y Mapa real:</strong> pareja de peregrinos en 3D desde Madrid Km 0 hasta Santiago (680 km) con hitos y Modo Pizarra.</span>
                 </li>
                 <li>
                   <span class="feature-dot" style="background:#a7f3d0;"></span>
-                  <span><strong>Monstruito 3D y Diario:</strong> cuidado cooperativo con almuerzos saludables, reciclaje en pradera 3D, diploma oficial PDF y QR Familias.</span>
+                  <span><strong>Monstruito 3D y Diario:</strong> cuidado cooperativo con almuerzos y reciclaje en pradera 3D, Diploma oficial PDF y QR Familias.</span>
                 </li>
               </ul>
             </div>
@@ -743,15 +1011,27 @@
         <!-- CARD 3: SIMULADOR DE ORDENACIÓN DE BLOQUES -->
         <article class="session-card" data-theme="ordenacion">
           <div class="card-visual visual-ordenacion">
-            <span class="card-num-badge">Sesión 3 · Algoritmos</span>
-            <svg width="128" height="118" viewBox="0 0 130 120" fill="none" aria-hidden="true">
-              <rect x="14" y="70" width="14" height="34" rx="4" fill="#38BDF8" />
-              <rect x="33" y="48" width="14" height="56" rx="4" fill="#FBBF24" />
-              <rect x="52" y="28" width="14" height="76" rx="4" fill="#A855F7" />
-              <rect x="71" y="56" width="14" height="48" rx="4" fill="#F43F5E" />
-              <rect x="90" y="20" width="14" height="84" rx="4" fill="#22C55E" />
-              <path d="M40 42 C52 16, 66 16, 78 48" stroke="#F43F5E" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3" />
-            </svg>
+            <div class="card-visual-top">
+              <span class="card-num-badge">Sesión 3 · Algoritmos</span>
+              <span class="card-ready-pill">Incluye Bucket Sort</span>
+            </div>
+            <div class="card-scene-wrap">
+              <svg width="240" height="122" viewBox="0 0 240 122" fill="none" aria-hidden="true">
+                <!-- Colorful bars -->
+                <rect x="20" y="68" width="16" height="44" rx="5" fill="#38BDF8" />
+                <rect x="42" y="42" width="16" height="70" rx="5" fill="#FBBF24" />
+                <rect x="64" y="24" width="16" height="88" rx="5" fill="#A855F7" />
+                <rect x="86" y="54" width="16" height="58" rx="5" fill="#F43F5E" />
+                <rect x="108" y="16" width="16" height="96" rx="5" fill="#22C55E" />
+                <path d="M50 35 C66 8, 80 8, 94 46" stroke="#F43F5E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 3" />
+                <!-- 3 Mini Visual Buckets representing Bucket Sort -->
+                <rect x="142" y="64" width="84" height="48" rx="10" fill="rgba(15,23,42,0.75)" stroke="#7DD3FC" stroke-width="1.6" />
+                <text x="184" y="79" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="800" fill="#FDE047">CUBETAS (BUCKET)</text>
+                <rect x="150" y="86" width="20" height="18" rx="4" fill="#0EA5E9" fill-opacity="0.3" stroke="#38BDF8" />
+                <rect x="174" y="86" width="20" height="18" rx="4" fill="#A855F7" fill-opacity="0.3" stroke="#C084FC" />
+                <rect x="198" y="86" width="20" height="18" rx="4" fill="#22C55E" fill-opacity="0.3" stroke="#4ADE80" />
+              </svg>
+            </div>
           </div>
 
           <div class="card-body">
@@ -761,19 +1041,19 @@
             </div>
 
             <div class="analysis-box">
-              <h4>Los 5 de la pizarra + comparativas</h4>
+              <h4>Los 5 de tu pizarra + comparativas</h4>
               <ul class="feature-list">
                 <li>
                   <span class="feature-dot" style="background:#38bdf8;"></span>
-                  <span><strong>Algoritmos de clase:</strong> <strong>Inserción</strong>, <strong>Selección</strong>, <strong>Burbuja</strong>, <strong>Quick Sort</strong> y <strong>Bucket Sort</strong> (con cubetas visuales de rango en directo).</span>
+                  <span><strong>Métodos de clase:</strong> <strong>Inserción</strong>, <strong>Selección</strong>, <strong>Burbuja</strong>, <strong>Quick Sort</strong> y <strong>Bucket Sort</strong> (con cubetas visuales de rango en directo).</span>
                 </li>
                 <li>
                   <span class="feature-dot" style="background:#818cf8;"></span>
-                  <span><strong>Laboratorio paso a paso:</strong> 5 estilos visuales, pseudocódigo iluminado, métricas en vivo y explicación <em>¿En qué consiste?</em></span>
+                  <span><strong>Laboratorio paso a paso:</strong> 5 estilos visuales, pseudocódigo iluminado, tabla Big-O y explicación <em>¿En qué consiste?</em></span>
                 </li>
                 <li>
                   <span class="feature-dot" style="background:#a855f7;"></span>
-                  <span><strong>Carrera en paralelo:</strong> incluye el atajo rápido <strong>«5 de Clase (Pizarra)»</strong> para enfrentarlos a la vez sobre los mismos bloques.</span>
+                  <span><strong>Carrera en paralelo:</strong> atajo directo <strong>«5 de Clase (Pizarra)»</strong> para comparar su velocidad real sobre los mismos bloques.</span>
                 </li>
               </ul>
             </div>
@@ -839,11 +1119,8 @@
       const openStandaloneLink = document.getElementById('openStandaloneLink');
       const navBtns = document.querySelectorAll('.nav-btn');
 
-      let currentTarget = 'home';
-
       function openSection(target, pushHash = true) {
         if (target !== 'home' && !APPS[target]) target = 'home';
-        currentTarget = target;
 
         navBtns.forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.target === target);

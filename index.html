@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Pensamiento Computacional · Repositorio Docente Abierto</title>
   <link
     rel="icon"
@@ -71,6 +74,7 @@
     }
 
     body.stage-open {
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
       display: flex;
@@ -1011,11 +1015,12 @@
        5. FULL-STAGE EMBEDDED APP CONTAINER
        ===================================================================== */
     #stageView {
+      position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
       min-height: 0;
-      background: #0B1120;
+      background: var(--bg-canvas);
     }
 
     .stage-frame {
@@ -1024,6 +1029,33 @@
       height: 100%;
       border: none;
       display: block;
+    }
+
+    .stage-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: rgba(250, 249, 246, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stage-spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #E2E8F0;
+      border-top-color: var(--primary);
+      animation: spinSlow 0.8s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
     }
 
     /* =====================================================================
@@ -1664,6 +1696,13 @@
        FULL-SCREEN EMBEDDED APP STAGE
        ======================================================================= -->
   <section id="stageView" class="hidden" aria-live="polite">
+    <div id="stageLoader" class="stage-loader hidden">
+      <div class="stage-spinner" aria-hidden="true"></div>
+      <p style="margin:0; font-size:0.9rem; font-weight:700; color:var(--primary);" id="stageLoaderText">Cargando herramienta interactiva...</p>
+      <a class="util-btn primary hidden" id="stageFallbackLink" href="#" target="_blank" rel="noopener noreferrer">
+        <span>Abrir herramienta directamente</span>
+      </a>
+    </div>
     <iframe
       id="stageFrame"
       class="stage-frame"
@@ -1824,6 +1863,17 @@
 
   <script>
     (function () {
+      const APP_VER = '20261212-3';
+      // Ensure folder URL always resolves relative ./apps/... cleanly even without trailing slash
+      if (
+        location.protocol.startsWith('http') &&
+        !location.pathname.endsWith('/') &&
+        !/\.html?$/i.test(location.pathname)
+      ) {
+        location.replace(location.pathname + '/' + location.search + location.hash);
+        return;
+      }
+
       /* =====================================================================
          CATALOG DATA (ALL 4 INTERACTIVE RESOURCES)
          ===================================================================== */
@@ -2272,6 +2322,23 @@
       /* =====================================================================
          SECTION NAVIGATION (HOME vs EMBEDDED FULL-STAGE APP)
          ===================================================================== */
+      const stageLoader = document.getElementById('stageLoader');
+      const stageFallbackLink = document.getElementById('stageFallbackLink');
+      let stageLoadTimer = null;
+
+      function resolveAppUrl(rawUrl) {
+        return `${rawUrl}?v=${APP_VER}`;
+      }
+
+      stageFrame.addEventListener('load', () => {
+        if (stageLoadTimer) {
+          clearTimeout(stageLoadTimer);
+          stageLoadTimer = null;
+        }
+        stageLoader.classList.add('hidden');
+        stageFallbackLink.classList.add('hidden');
+      });
+
       function openSection(target, pushHash = true) {
         const res = RESOURCES.find((r) => r.id === target);
         state.section = res ? res.id : 'home';
@@ -2283,28 +2350,44 @@
           btn.classList.toggle('active', btn.dataset.nav === state.section);
         });
 
+        if (stageLoadTimer) {
+          clearTimeout(stageLoadTimer);
+          stageLoadTimer = null;
+        }
+
         if (state.section === 'home') {
           document.body.classList.remove('stage-open');
           stageView.classList.add('hidden');
+          stageLoader.classList.add('hidden');
+          stageFallbackLink.classList.add('hidden');
           homeView.classList.remove('hidden');
           stageUtilities.classList.add('hidden');
           openCmdBtn.classList.remove('hidden');
           stageFrame.removeAttribute('src');
           document.title = 'Pensamiento Computacional · Repositorio Docente Abierto';
-          if (pushHash) history.replaceState(null, '', '#inicio');
+          if (pushHash) history.replaceState(null, '', `${location.pathname}#inicio`);
         } else {
+          const targetUrl = resolveAppUrl(res.url);
           document.body.classList.add('stage-open');
           homeView.classList.add('hidden');
           stageView.classList.remove('hidden');
           stageUtilities.classList.remove('hidden');
           openCmdBtn.classList.add('hidden');
           stageFrame.title = res.title;
-          openStandaloneLink.href = res.url;
-          if (stageFrame.getAttribute('src') !== res.url) {
-            stageFrame.src = res.url;
+          openStandaloneLink.href = targetUrl;
+          stageFallbackLink.href = targetUrl;
+          if (stageFrame.getAttribute('src') !== targetUrl) {
+            stageLoader.classList.remove('hidden');
+            stageFallbackLink.classList.add('hidden');
+            stageLoadTimer = setTimeout(() => {
+              stageFallbackLink.classList.remove('hidden');
+            }, 2200);
+            stageFrame.src = targetUrl;
+          } else {
+            stageLoader.classList.add('hidden');
           }
           document.title = `${res.title} · Pensamiento Computacional`;
-          if (pushHash) history.replaceState(null, '', `#${res.id}`);
+          if (pushHash) history.replaceState(null, '', `${location.pathname}#${res.id}`);
         }
       }
 
@@ -2364,7 +2447,7 @@
           </div>
         `;
 
-        document.getElementById('previewStandaloneBtn').href = res.url;
+        document.getElementById('previewStandaloneBtn').href = resolveAppUrl(res.url);
         const launchBtn = document.getElementById('previewLaunchBtn');
         launchBtn.onclick = () => {
           closeModal('previewModal');
@@ -2546,15 +2629,24 @@
         renderCatalog();
       });
 
+      function resolveRequestedSection() {
+        const byHash = (location.hash || '').replace('#', '').trim().toLowerCase();
+        if (byHash === 'inicio') return 'home';
+        if (RESOURCES.some((r) => r.id === byHash)) return byHash;
+        const params = new URLSearchParams(location.search);
+        const byQuery = (params.get('recurso') || params.get('r') || '').trim().toLowerCase();
+        if (RESOURCES.some((r) => r.id === byQuery)) return byQuery;
+        return 'home';
+      }
+
       window.addEventListener('hashchange', () => {
-        const key = (location.hash || '').replace('#', '').toLowerCase();
-        openSection(RESOURCES.some((r) => r.id === key) ? key : 'home', false);
+        openSection(resolveRequestedSection(), false);
       });
 
       // Init
       renderCatalog();
-      const initialKey = (location.hash || '').replace('#', '').toLowerCase();
-      if (RESOURCES.some((r) => r.id === initialKey)) {
+      const initialKey = resolveRequestedSection();
+      if (initialKey !== 'home') {
         openSection(initialKey, false);
       }
     })();

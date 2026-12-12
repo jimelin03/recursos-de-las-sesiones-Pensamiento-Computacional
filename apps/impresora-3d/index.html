@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Taller 3D — ¡Identifica las Partes de la Impresora 3D!</title>
+  <style>
+    :root {
+      --bg: #eef3fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafd;
+      --ink: #172033;
+      --ink-muted: #55637a;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #e0e7ff;
+      --accent: #f97316;
+      --accent-light: #ffedd5;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --cyan: #06b6d4;
+      --border: #d8e2f0;
+      --shadow-sm: 0 4px 12px rgba(23, 32, 51, 0.06);
+      --shadow-md: 0 10px 28px rgba(23, 32, 51, 0.10);
+      --shadow-lg: 0 18px 40px rgba(79, 70, 229, 0.16);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #ffffff 0%, #eef3fb 55%, #e2ebf8 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 18px 16px;
+      gap: 12px;
+    }
+
+    /* HEADER */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.1rem, 2vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      background: #e9effa;
+      color: var(--ink);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .stat-pill.score {
+      background: var(--warning-light);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .stat-pill.progress {
+      background: var(--primary-light);
+      border-color: #c7d2fe;
+      color: var(--primary-dark);
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 1050px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* STAGE (SVG PRINTER) */
+    .stage-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 480px;
+    }
+
+    .stage-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #f8fafd, #eef2ff);
+      border-bottom: 1.5px solid var(--border);
+      gap: 10px;
+    }
+
+    .instruction-text {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-small:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .svg-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(79, 70, 229, 0.04) 0%, transparent 65%),
+        linear-gradient(to right, rgba(203, 213, 225, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    svg#printerSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 610px;
+      display: block;
+      touch-action: none;
+    }
+
+    /* SVG ANIMATIONS */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    @keyframes floatPrint {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes hotspotPulse {
+      0%, 100% { r: 22; opacity: 0.9; }
+      50% { r: 28; opacity: 0.35; }
+    }
+
+    .fan-blades {
+      transform-origin: 496px 318px;
+      animation: spinSlow 2.2s linear infinite;
+    }
+
+    .nozzle-glow {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+      transform-origin: 445px 365px;
+    }
+
+    .filament-flow {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    /* HOTSPOTS */
+    .hotspot-group {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .hotspot-ring {
+      fill: rgba(79, 70, 229, 0.14);
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      transition: all 0.2s ease;
+    }
+
+    .hotspot-circle {
+      fill: #ffffff;
+      stroke: var(--primary);
+      stroke-width: 3.5;
+      filter: drop-shadow(0 4px 8px rgba(23, 32, 51, 0.18));
+      transition: all 0.2s ease;
+    }
+
+    .hotspot-group:hover .hotspot-circle {
+      fill: var(--primary-light);
+      transform: scale(1.08);
+    }
+
+    .hotspot-group.selected .hotspot-circle {
+      fill: var(--primary);
+      stroke: #fff;
+    }
+    .hotspot-group.selected .hotspot-num {
+      fill: #fff;
+    }
+
+    .hotspot-group.target-highlight .hotspot-ring {
+      fill: rgba(249, 115, 22, 0.25);
+      stroke: var(--accent);
+      animation: hotspotPulse 1.2s ease-in-out infinite;
+    }
+    .hotspot-group.target-highlight .hotspot-circle {
+      fill: var(--accent);
+      stroke: #fff;
+    }
+    .hotspot-group.target-highlight .hotspot-num {
+      fill: #fff;
+    }
+
+    .hotspot-group.solved .hotspot-circle {
+      fill: var(--success);
+      stroke: #ffffff;
+    }
+    .hotspot-group.solved .hotspot-num {
+      fill: #ffffff;
+    }
+    .hotspot-group.solved .hotspot-line {
+      stroke: var(--success);
+      stroke-width: 3.5;
+    }
+
+    .hotspot-group.drop-hover .hotspot-circle {
+      fill: var(--accent-light);
+      stroke: var(--accent);
+      stroke-width: 4.5;
+      transform: scale(1.15);
+    }
+
+    .hotspot-line {
+      stroke: #64748b;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-dasharray: 5 4;
+      transition: all 0.25s ease;
+    }
+
+    .hotspot-group.selected .hotspot-line,
+    .hotspot-group.target-highlight .hotspot-line {
+      stroke: var(--primary);
+      stroke-width: 3.5;
+      stroke-dasharray: none;
+    }
+
+    .hotspot-num {
+      font-size: 16px;
+      font-weight: 900;
+      fill: var(--primary-dark);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .hotspot-label-pill {
+      display: none;
+      pointer-events: none;
+    }
+
+    .hotspot-group.solved .hotspot-label-pill,
+    .hotspot-group.show-label .hotspot-label-pill {
+      display: block;
+    }
+
+    .part-highlight-shape {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .part-highlight-shape.active {
+      opacity: 1;
+    }
+
+    /* RIGHT PANEL */
+    .side-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* EXPLORE CARD */
+    .info-card {
+      background: linear-gradient(160deg, #f8fafd 0%, #eef2ff 100%);
+      border: 2px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .info-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 28px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+    }
+
+    .info-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .info-subtitle {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .info-desc {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .fun-fact {
+      background: #fff;
+      border-left: 5px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .fun-fact strong {
+      color: var(--accent);
+    }
+
+    /* PARTS LIST IN EXPLORE */
+    .explore-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .explore-chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .explore-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .explore-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .chip-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(79, 70, 229, 0.12);
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .explore-chip.active .chip-num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* CHALLENGE WORD BANK */
+    .word-bank {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .word-bank, .explore-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .word-card {
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--ink);
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      touch-action: none;
+    }
+
+    .word-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .word-card.selected {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+      transform: scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .word-card.placed {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: #065f46;
+      opacity: 0.65;
+      cursor: default;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .word-card .wc-icon {
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    /* FLOATING DRAG GHOST */
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow: 0 16px 32px rgba(79, 70, 229, 0.38);
+      transform: translate(-50%, -50%) scale(1.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* QUIZ OPTIONS */
+    .quiz-prompt-box {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 2px solid #fdba74;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .quiz-prompt-box h3 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      color: #9a3412;
+    }
+
+    .quiz-prompt-box p {
+      margin: 0;
+      color: #7c2d12;
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-opt-btn {
+      border: 2.5px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateX(4px);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--success);
+      border-color: #059669;
+      color: #fff;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--danger);
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    /* FEEDBACK TOAST */
+    .feedback-banner {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 50px;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-banner.neutral {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .feedback-banner.success {
+      background: var(--success-light);
+      border: 2px solid var(--success);
+      color: #065f46;
+    }
+
+    .feedback-banner.error {
+      background: var(--danger-light);
+      border: 2px solid var(--danger);
+      color: #991b1b;
+    }
+
+    .feedback-banner.hint {
+      background: var(--warning-light);
+      border: 2px solid var(--warning);
+      color: #92400e;
+    }
+
+    /* ACTION BUTTONS */
+    .primary-btn {
+      border: none;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 13px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .secondary-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 11px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .secondary-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--primary);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .action-row > * {
+      flex: 1;
+    }
+
+    /* VICTORY MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(5px);
+      display: none;
+      place-items: center;
+      z-index: 5000;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px 30px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-trophy {
+      font-size: 64px;
+      margin-bottom: 8px;
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      font-weight: 900;
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .m-stat {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+
+    .m-stat strong {
+      display: block;
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+
+    .m-stat span {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* CONFETTI CANVAS */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6000;
+    }
+
+    /* SHAKE ANIMATION */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    /* SIMULATE & REPAIR MODES */
+    .step-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .step-pill {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .step-pill.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .step-pill.done {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .sim-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sim-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .choice-tile {
+      flex: 1;
+      min-width: 90px;
+      border: 2.5px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .choice-tile:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .choice-tile.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .temp-control {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .temp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .temp-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: var(--warning-light);
+      color: #92400e;
+    }
+
+    .temp-badge.ready {
+      background: var(--success-light);
+      color: #065f46;
+    }
+
+    .temp-slider {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 14px;
+      border: 3px solid #475569;
+    }
+
+    .level-btn {
+      padding: 16px 10px;
+      border-radius: 12px;
+      border: 2px solid #f59e0b;
+      background: #1e293b;
+      color: #fef3c7;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .level-btn.ok {
+      background: #065f46;
+      border-color: #10b981;
+      color: #fff;
+    }
+
+    .repair-alert {
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 2.5px solid #f87171;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .repair-alert h3 {
+      margin: 0;
+      color: #991b1b;
+      font-size: 1.18rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .repair-alert p {
+      margin: 0;
+      color: #7f1d1d;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🖨️</div>
+        <div>
+          <h1>Taller 3D: Partes de la Impresora 3D</h1>
+          <p>Actividad interactiva para pizarra digital</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Modos de juego">
+        <button class="mode-btn active" data-mode="explore">🔍 Explora</button>
+        <button class="mode-btn" data-mode="challenge">🎯 Etiqueta</button>
+        <button class="mode-btn" data-mode="quiz">⚡ Quiz</button>
+        <button class="mode-btn" data-mode="simulate">🖨️ Imprime</button>
+        <button class="mode-btn" data-mode="repair">🔧 Averías</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="stat-pill score" title="Puntuación">⭐ <span id="scoreVal">0</span></div>
+        <div class="stat-pill progress" title="Completado">🧩 <span id="progressVal">0/10</span></div>
+        <button class="icon-btn" id="soundBtn" title="Activar/Desactivar sonido">🔊</button>
+        <button class="icon-btn" id="fullscreenBtn" title="Pantalla completa">⛶</button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: INTERACTIVE 3D PRINTER SVG -->
+      <section class="stage-card">
+        <div class="stage-banner">
+          <div class="instruction-text" id="stageInstruction">
+            👆 Toca cualquier número en la impresora para descubrir qué es y cómo funciona.
+          </div>
+          <div class="stage-controls">
+            <button class="btn-small" id="toggleLabelsBtn">🏷️ Mostrar nombres</button>
+            <button class="btn-small" id="resetBtn">🔄 Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="printerSvg" viewBox="0 0 900 680" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#1e293b" />
+              </linearGradient>
+              <linearGradient id="baseGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3f4e66" />
+                <stop offset="100%" stop-color="#1e293b" />
+              </linearGradient>
+              <linearGradient id="bedGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0f172a" />
+                <stop offset="50%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="spoolGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fb923c" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </linearGradient>
+              <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#ca8a04" />
+              </linearGradient>
+              <linearGradient id="hotGlow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+              <linearGradient id="rocketGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#0369a1" />
+              </linearGradient>
+              <radialGradient id="heatAura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+              </radialGradient>
+              <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.16" />
+              </filter>
+              <clipPath id="printRevealClip">
+                <rect id="printRevealRect" x="370" y="365" width="150" height="130" />
+              </clipPath>
+            </defs>
+
+            <!-- FLOOR SHADOW -->
+            <ellipse cx="450" cy="642" rx="280" ry="18" fill="rgba(15, 23, 42, 0.12)" />
+
+            <!-- ==================== 3D PRINTER ILLUSTRATION ==================== -->
+            <g id="printerIllustration" filter="url(#softShadow)">
+
+              <!-- 1. SPOOL HOLDER & FILAMENT SPOOL -->
+              <g id="part-bobina">
+                <!-- Holder bracket -->
+                <path d="M 332 118 L 332 72 L 352 72 L 352 118 Z" fill="#475569" />
+                <!-- Spool outer disc -->
+                <circle cx="342" cy="76" r="56" fill="#1e293b" stroke="#475569" stroke-width="4" />
+                <!-- Filament coils -->
+                <circle id="spoolCoil" cx="342" cy="76" r="46" fill="url(#spoolGrad)" />
+                <circle cx="342" cy="76" r="39" fill="none" stroke="#fed7aa" stroke-width="2" opacity="0.6" />
+                <circle cx="342" cy="76" r="32" fill="none" stroke="#c2410c" stroke-width="2" opacity="0.5" />
+                <!-- Spool center hub -->
+                <circle cx="342" cy="76" r="18" fill="#e2e8f0" stroke="#64748b" stroke-width="3" />
+                <circle cx="342" cy="76" r="8" fill="#334155" />
+                <!-- Filament strand feeding to extruder -->
+                <path id="filamentStrand" d="M 388 76 C 435 76, 445 140, 445 224" fill="none" stroke="#f97316" stroke-width="5" stroke-linecap="round" />
+                <path d="M 388 76 C 435 76, 445 140, 445 224" fill="none" stroke="#fed7aa" stroke-width="2" class="filament-flow" />
+              </g>
+
+              <!-- 2. FRAME / CHASSIS (ESTRUCTURA) -->
+              <g id="part-chasis">
+                <!-- Left vertical pillar -->
+                <rect x="242" y="122" width="32" height="448" rx="4" fill="url(#frameGrad)" />
+                <rect x="254" y="128" width="8" height="436" fill="#475569" opacity="0.6" />
+                <!-- Right vertical pillar -->
+                <rect x="626" y="122" width="32" height="448" rx="4" fill="url(#frameGrad)" />
+                <rect x="638" y="128" width="8" height="436" fill="#475569" opacity="0.6" />
+                <!-- Top gantry beam -->
+                <rect x="234" y="110" width="432" height="28" rx="6" fill="url(#frameGrad)" />
+                <circle cx="256" cy="124" r="4" fill="#94a3b8" />
+                <circle cx="644" cy="124" r="4" fill="#94a3b8" />
+                <!-- Base chassis -->
+                <rect x="206" y="562" width="488" height="72" rx="12" fill="url(#baseGrad)" />
+                <!-- Rubber feet -->
+                <rect x="224" y="632" width="36" height="10" rx="4" fill="#0f172a" />
+                <rect x="640" y="632" width="36" height="10" rx="4" fill="#0f172a" />
+                <!-- Decorative accent strip -->
+                <rect x="218" y="572" width="310" height="6" rx="3" fill="#4f46e5" />
+              </g>
+
+              <!-- 3. Z-AXIS LEAD SCREW (EJE Z) -->
+              <g id="part-ejez">
+                <!-- Stepper motor at bottom -->
+                <rect x="594" y="534" width="30" height="30" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                <!-- Coupler -->
+                <rect x="602" y="514" width="14" height="20" rx="2" fill="#94a3b8" />
+                <!-- Threaded rod -->
+                <rect x="604" y="138" width="10" height="378" fill="#cbd5e1" />
+                <!-- Thread lines -->
+                <g stroke="#64748b" stroke-width="1.5">
+                  <line x1="603" y1="150" x2="615" y2="154" />
+                  <line x1="603" y1="168" x2="615" y2="172" />
+                  <line x1="603" y1="186" x2="615" y2="190" />
+                  <line x1="603" y1="204" x2="615" y2="208" />
+                  <line x1="603" y1="222" x2="615" y2="226" />
+                  <line x1="603" y1="240" x2="615" y2="244" />
+                  <line x1="603" y1="258" x2="615" y2="262" />
+                  <line x1="603" y1="296" x2="615" y2="300" />
+                  <line x1="603" y1="314" x2="615" y2="318" />
+                  <line x1="603" y1="332" x2="615" y2="336" />
+                  <line x1="603" y1="350" x2="615" y2="354" />
+                  <line x1="603" y1="368" x2="615" y2="372" />
+                  <line x1="603" y1="386" x2="615" y2="390" />
+                  <line x1="603" y1="404" x2="615" y2="408" />
+                  <line x1="603" y1="422" x2="615" y2="426" />
+                  <line x1="603" y1="440" x2="615" y2="444" />
+                  <line x1="603" y1="458" x2="615" y2="462" />
+                  <line x1="603" y1="476" x2="615" y2="480" />
+                  <line x1="603" y1="494" x2="615" y2="498" />
+                </g>
+              </g>
+
+              <!-- 4. X-AXIS GANTRY (PÓRTICO EJE X) -->
+              <g id="part-ejex">
+                <!-- Left & Right Z-carriages -->
+                <rect x="266" y="256" width="22" height="44" rx="5" fill="#4f46e5" />
+                <rect x="598" y="256" width="32" height="44" rx="5" fill="#4f46e5" />
+                <!-- Brass Z-nut on right carriage -->
+                <rect x="601" y="270" width="16" height="14" rx="2" fill="url(#brassGrad)" />
+                <!-- Horizontal rail -->
+                <rect x="274" y="266" width="352" height="24" rx="4" fill="#64748b" />
+                <rect x="274" y="274" width="352" height="8" fill="#94a3b8" />
+                <!-- Timing belt -->
+                <line x1="286" y1="278" x2="600" y2="278" stroke="#0f172a" stroke-width="3" stroke-dasharray="4 3" />
+              </g>
+
+              <!-- 5. HEATED BED (CAMA CALIENTE) & 3D PRINTED OBJECT -->
+              <g id="part-cama">
+                <!-- Bed support springs & leveling knobs -->
+                <rect x="332" y="514" width="14" height="48" rx="3" fill="#94a3b8" />
+                <rect x="544" y="514" width="14" height="48" rx="3" fill="#94a3b8" />
+                <ellipse cx="339" cy="542" rx="16" ry="6" fill="#1e293b" />
+                <ellipse cx="551" cy="542" rx="16" ry="6" fill="#1e293b" />
+                <!-- Heated bed glow -->
+                <rect x="305" y="484" width="280" height="10" rx="5" fill="#f97316" opacity="0.35" />
+                <!-- Build plate -->
+                <rect x="300" y="490" width="290" height="18" rx="4" fill="url(#bedGrad)" stroke="#475569" stroke-width="2" />
+                <!-- PEI orange heating stripe -->
+                <rect x="304" y="503" width="282" height="5" rx="2" fill="#f97316" />
+                <!-- Grid lines on bed -->
+                <line x1="320" y1="490" x2="570" y2="490" stroke="#38bdf8" stroke-width="2" opacity="0.6" />
+              </g>
+
+              <!-- 3D PRINTED OBJECTS (Rocket / Dino / Trophy) -->
+              <g id="printed-object" clip-path="url(#printRevealClip)">
+                <!-- Model 1: Rocket -->
+                <g id="model-rocket">
+                  <path d="M 424 490 L 412 490 L 424 462 Z" fill="#f97316" />
+                  <path d="M 466 490 L 478 490 L 466 462 Z" fill="#f97316" />
+                  <path class="model-main-fill" d="M 424 490 L 424 415 C 424 395, 434 382, 445 375 C 456 382, 466 395, 466 415 L 466 490 Z" fill="url(#rocketGrad)" />
+                  <g stroke="#bae6fd" stroke-width="1" opacity="0.5">
+                    <line x1="425" y1="478" x2="465" y2="478" />
+                    <line x1="425" y1="466" x2="465" y2="466" />
+                    <line x1="425" y1="454" x2="465" y2="454" />
+                    <line x1="425" y1="442" x2="465" y2="442" />
+                    <line x1="425" y1="430" x2="465" y2="430" />
+                    <line x1="425" y1="418" x2="465" y2="418" />
+                    <line x1="427" y1="406" x2="463" y2="406" />
+                    <line x1="432" y1="394" x2="458" y2="394" />
+                  </g>
+                  <circle cx="445" cy="436" r="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="3" />
+                </g>
+
+                <!-- Model 2: Cute Dino -->
+                <g id="model-dino" style="display:none;">
+                  <!-- Tail & body -->
+                  <path class="model-main-fill" d="M 402 490 L 402 454 C 402 434, 422 426, 434 426 L 444 402 C 446 390, 456 384, 470 384 C 482 384, 488 392, 488 402 C 488 412, 478 414, 468 414 L 464 434 L 464 490 L 450 490 L 450 468 L 434 468 L 434 490 Z" fill="#10b981" />
+                  <!-- Back spikes -->
+                  <polygon points="410,444 418,434 422,442" fill="#f59e0b" />
+                  <polygon points="424,432 432,420 436,429" fill="#f59e0b" />
+                  <!-- Eye -->
+                  <circle cx="472" cy="396" r="4" fill="#ffffff" />
+                  <circle cx="473" cy="396" r="2" fill="#0f172a" />
+                </g>
+
+                <!-- Model 3: Trophy -->
+                <g id="model-trophy" style="display:none;">
+                  <!-- Base -->
+                  <rect x="422" y="474" width="46" height="16" rx="3" fill="#334155" />
+                  <rect x="438" y="454" width="14" height="20" fill="#eab308" />
+                  <!-- Cup handles -->
+                  <path d="M 424 406 C 404 406, 404 436, 426 436" fill="none" stroke="#eab308" stroke-width="5" />
+                  <path d="M 466 406 C 486 406, 486 436, 464 436" fill="none" stroke="#eab308" stroke-width="5" />
+                  <!-- Cup body -->
+                  <path class="model-main-fill" d="M 420 392 L 470 392 L 464 446 C 462 454, 428 454, 426 446 Z" fill="#f59e0b" />
+                  <text x="445" y="426" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">★</text>
+                </g>
+              </g>
+
+              <!-- 6. PRINT HEAD CARRIAGE: EXTRUDER, HOTEND, COOLING FAN, NOZZLE -->
+              <g id="print-head">
+                <!-- Carriage backplate -->
+                <rect x="412" y="250" width="76" height="54" rx="8" fill="#1e293b" />
+
+                <!-- EXTRUSOR -->
+                <g id="part-extrusor">
+                  <rect x="418" y="218" width="54" height="44" rx="8" fill="#334155" stroke="#64748b" stroke-width="2" />
+                  <!-- Extruder drive gear -->
+                  <circle cx="436" cy="240" r="12" fill="url(#brassGrad)" stroke="#92400e" stroke-width="2" />
+                  <circle cx="436" cy="240" r="4" fill="#1e293b" />
+                  <!-- Idler bearing -->
+                  <circle cx="456" cy="240" r="9" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+                  <!-- Filament passing through -->
+                  <line x1="445" y1="214" x2="445" y2="282" stroke="#f97316" stroke-width="4" />
+                </g>
+
+                <!-- FUSOR / HOTEND -->
+                <g id="part-hotend">
+                  <!-- Heatsink cooling fins -->
+                  <rect x="428" y="284" width="34" height="38" rx="4" fill="#94a3b8" />
+                  <g fill="#475569">
+                    <rect x="426" y="290" width="38" height="3" />
+                    <rect x="426" y="298" width="38" height="3" />
+                    <rect x="426" y="306" width="38" height="3" />
+                    <rect x="426" y="314" width="38" height="3" />
+                  </g>
+                  <!-- Heatbreak -->
+                  <rect x="441" y="322" width="8" height="8" fill="#cbd5e1" />
+                  <!-- Heater block -->
+                  <rect x="429" y="330" width="32" height="22" rx="4" fill="url(#hotGlow)" stroke="#991b1b" stroke-width="1.5" />
+                  <circle cx="437" cy="341" r="3" fill="#fef08a" />
+                </g>
+
+                <!-- BOQUILLA (NOZZLE) -->
+                <g id="part-boquilla">
+                  <circle cx="445" cy="364" r="18" fill="url(#heatAura)" class="nozzle-glow" />
+                  <polygon points="437,352 453,352 448,370 442,370" fill="url(#brassGrad)" stroke="#92400e" stroke-width="1.5" />
+                  <!-- Tiny extruded plastic bead -->
+                  <circle cx="445" cy="373" r="3.5" fill="#38bdf8" />
+                </g>
+
+                <!-- VENTILADOR DE CAPA (PART COOLING FAN) -->
+                <g id="part-ventilador">
+                  <!-- Fan housing -->
+                  <rect x="470" y="292" width="52" height="52" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+                  <circle cx="496" cy="318" r="20" fill="#1e293b" />
+                  <!-- Spinning blades -->
+                  <g class="fan-blades">
+                    <path d="M 496 318 C 496 302, 506 300, 510 308 C 504 314, 500 316, 496 318 Z" fill="#38bdf8" />
+                    <path d="M 496 318 C 512 318, 514 328, 506 332 C 500 326, 498 322, 496 318 Z" fill="#38bdf8" />
+                    <path d="M 496 318 C 496 334, 486 336, 482 328 C 488 322, 492 320, 496 318 Z" fill="#38bdf8" />
+                    <path d="M 496 318 C 480 318, 478 308, 486 304 C 492 310, 494 314, 496 318 Z" fill="#38bdf8" />
+                  </g>
+                  <circle cx="496" cy="318" r="5" fill="#e2e8f0" />
+                  <!-- Air duct pointing to nozzle -->
+                  <path d="M 484 344 L 464 366 L 474 368 L 496 344 Z" fill="#334155" />
+                </g>
+              </g>
+
+              <!-- 7. CONTROL SCREEN (PANTALLA DE CONTROL) -->
+              <g id="part-pantalla">
+                <rect x="546" y="572" width="124" height="54" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="2.5" />
+                <rect x="554" y="579" width="90" height="40" rx="4" fill="#0284c7" />
+                <!-- Screen UI graphics -->
+                <text id="lcdTempText" x="560" y="593" fill="#e0f2fe" font-size="9" font-weight="bold">210°C | 60°C</text>
+                <rect x="560" y="601" width="78" height="7" rx="3" fill="#0369a1" />
+                <rect id="lcdProgressBar" x="560" y="601" width="56" height="7" rx="3" fill="#4ade80" />
+                <text id="lcdStatusText" x="560" y="616" fill="#bae6fd" font-size="8" font-weight="bold">IMPRIMIENDO 74%</text>
+                <!-- Rotary knob -->
+                <circle cx="656" cy="599" r="9" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2" />
+              </g>
+            </g>
+
+            <!-- HIGHLIGHT OVERLAYS (shown when a part is active) -->
+            <g id="highlightOverlays">
+              <circle id="hl-bobina" class="part-highlight-shape" cx="342" cy="76" r="62" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="4" />
+              <rect id="hl-extrusor" class="part-highlight-shape" x="412" y="213" width="66" height="54" rx="10" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="4" />
+              <rect id="hl-ejex" class="part-highlight-shape" x="262" y="252" width="372" height="52" rx="8" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="4" />
+              <rect id="hl-hotend" class="part-highlight-shape" x="422" y="280" width="46" height="76" rx="8" fill="rgba(249,115,22,0.18)" stroke="#f97316" stroke-width="4" />
+              <rect id="hl-ventilador" class="part-highlight-shape" x="466" y="288" width="60" height="60" rx="12" fill="rgba(6,182,212,0.18)" stroke="#06b6d4" stroke-width="4" />
+              <circle id="hl-boquilla" class="part-highlight-shape" cx="445" cy="363" r="22" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="4" />
+              <rect id="hl-cama" class="part-highlight-shape" x="294" y="482" width="302" height="34" rx="8" fill="rgba(249,115,22,0.16)" stroke="#f97316" stroke-width="4" />
+              <rect id="hl-ejez" class="part-highlight-shape" x="592" y="136" width="34" height="428" rx="8" fill="rgba(79,70,229,0.12)" stroke="#4f46e5" stroke-width="4" />
+              <rect id="hl-pantalla" class="part-highlight-shape" x="541" y="567" width="134" height="64" rx="10" fill="rgba(6,182,212,0.18)" stroke="#06b6d4" stroke-width="4" />
+              <rect id="hl-chasis" class="part-highlight-shape" x="200" y="104" width="500" height="536" rx="14" fill="none" stroke="#4f46e5" stroke-width="5" stroke-dasharray="12 8" />
+            </g>
+
+            <!-- FAULT VISUAL OVERLAY (Repair Mode) -->
+            <g id="faultOverlay"></g>
+
+            <!-- INTERACTIVE CALLOUT HOTSPOTS LAYER (populated by JS) -->
+            <g id="hotspotsLayer"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- RIGHT: DYNAMIC CONTROL PANEL -->
+      <aside class="side-panel" id="sidePanel"></aside>
+    </main>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal-card">
+      <div class="modal-trophy">🏆</div>
+      <h2 id="modalTitle">¡Excelente Trabajo!</h2>
+      <p id="modalMsg">Habéis identificado todas las partes de la impresora 3D.</p>
+      <div class="modal-stats">
+        <div class="m-stat"><strong id="mScore">0</strong><span>Puntos</span></div>
+        <div class="m-stat"><strong id="mAccuracy">100%</strong><span>Precisión</span></div>
+        <div class="m-stat"><strong id="mStreak">0</strong><span>Mejor racha</span></div>
+      </div>
+      <div class="action-row">
+        <button class="secondary-btn" id="modalCloseBtn">Seguir viendo</button>
+        <button class="primary-btn" id="modalReplayBtn">🔄 Jugar otra vez</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== EDUCATIONAL DATA ====================
+    const PRINTER_PARTS = [
+      {
+        id: 'bobina',
+        num: 1,
+        name: 'Bobina de filamento',
+        shortName: 'Bobina de filamento',
+        icon: '🧵',
+        category: 'Material',
+        pinX: 112, pinY: 78,
+        targetX: 286, targetY: 76,
+        labelSide: 'right',
+        description: 'Es el rollo de plástico (como PLA o PETG) que alimenta la impresora. ¡Es como la "tinta" sólida con la que se construye el objeto!',
+        funFact: 'El filamento más común en clase es el PLA, que se fabrica a partir de almidón de maíz o caña de azúcar y huele un poco dulce al calentarse.'
+      },
+      {
+        id: 'ejex',
+        num: 2,
+        name: 'Pórtico / Eje X',
+        shortName: 'Eje X (Pórtico)',
+        icon: '↔️',
+        category: 'Movimiento',
+        pinX: 102, pinY: 252,
+        targetX: 325, targetY: 276,
+        labelSide: 'right',
+        description: 'Es el riel horizontal con correa que mueve el cabezal de impresión hacia la izquierda y hacia la derecha con mucha precisión.',
+        funFact: 'Junto con el movimiento de la cama (Eje Y), permite dibujar cualquier forma plana en cada capa.'
+      },
+      {
+        id: 'hotend',
+        num: 3,
+        name: 'Fusor / Hotend',
+        shortName: 'Fusor (Hotend)',
+        icon: '🔥',
+        category: 'Calentamiento',
+        pinX: 102, pinY: 334,
+        targetX: 428, targetY: 334,
+        labelSide: 'right',
+        description: 'Es la cámara caliente que alcanza unos 200 °C para fundir el filamento sólido y convertirlo en plástico líquido moldeable.',
+        funFact: 'Tiene unas aletas metálicas arriba (disipador) para evitar que el calor suba y derrita el plástico antes de tiempo.'
+      },
+      {
+        id: 'boquilla',
+        num: 4,
+        name: 'Boquilla (Nozzle)',
+        shortName: 'Boquilla',
+        icon: '🎯',
+        category: 'Extrusión',
+        pinX: 102, pinY: 412,
+        targetX: 438, targetY: 365,
+        labelSide: 'right',
+        description: 'Es la punta metálica (normalmente de latón) con un agujero diminuto por donde sale el plástico derretido capa a capa.',
+        funFact: 'El agujero estándar mide solo 0,4 mm de diámetro: ¡casi tan fino como la punta de un bolígrafo!'
+      },
+      {
+        id: 'cama',
+        num: 5,
+        name: 'Cama caliente',
+        shortName: 'Cama caliente',
+        icon: '♨️',
+        category: 'Superficie',
+        pinX: 102, pinY: 496,
+        targetX: 300, targetY: 498,
+        labelSide: 'right',
+        description: 'Es la plataforma donde se construye la pieza. Se calienta (a unos 60 °C) para que la primera capa se pegue bien y no se deforme.',
+        funFact: 'Si la cama no está bien nivelada, la pieza puede despegarse a mitad de la impresión.'
+      },
+      {
+        id: 'chasis',
+        num: 6,
+        name: 'Estructura / Chasis',
+        shortName: 'Estructura',
+        icon: '🏗️',
+        category: 'Soporte',
+        pinX: 112, pinY: 590,
+        targetX: 210, targetY: 590,
+        labelSide: 'right',
+        description: 'Es el esqueleto rígido de metal que sostiene toda la impresora y absorbe las vibraciones para que las piezas salgan perfectas.',
+        funFact: 'Cuanto más firme y estable es la estructura, más rápido puede imprimir sin perder calidad.'
+      },
+      {
+        id: 'extrusor',
+        num: 7,
+        name: 'Extrusor',
+        shortName: 'Extrusor',
+        icon: '⚙️',
+        category: 'Alimentación',
+        pinX: 788, pinY: 185,
+        targetX: 472, targetY: 238,
+        labelSide: 'left',
+        description: 'Es el mecanismo con engranajes y motor que agarra el filamento de la bobina y lo empuja con fuerza hacia el fusor.',
+        funFact: 'Sus pequeños dientes muerden el plástico suavemente para controlar exactamente cuántos milímetros salen.'
+      },
+      {
+        id: 'ventilador',
+        num: 8,
+        name: 'Ventilador de capa',
+        shortName: 'Ventilador',
+        icon: '💨',
+        category: 'Refrigeración',
+        pinX: 788, pinY: 292,
+        targetX: 522, targetY: 316,
+        labelSide: 'left',
+        description: 'Sopla aire fresco justo debajo de la boquilla para enfriar y solidificar al instante el plástico recién depositado.',
+        funFact: 'Gracias a este ventilador, la impresora puede crear puentes y voladizos en el aire sin que se caigan.'
+      },
+      {
+        id: 'ejez',
+        num: 9,
+        name: 'Eje Z (Husillo)',
+        shortName: 'Eje Z (Husillo)',
+        icon: '↕️',
+        category: 'Movimiento',
+        pinX: 788, pinY: 455,
+        targetX: 616, targetY: 455,
+        labelSide: 'left',
+        description: 'Es la varilla roscada vertical que gira para subir el cabezal poquito a poco cada vez que termina una capa.',
+        funFact: 'Cada capa suele subir solo 0,2 mm. ¡Para hacer una figura de 10 cm necesita 500 capas!'
+      },
+      {
+        id: 'pantalla',
+        num: 10,
+        name: 'Pantalla de control',
+        shortName: 'Pantalla',
+        icon: '🖥️',
+        category: 'Interfaz',
+        pinX: 788, pinY: 595,
+        targetX: 670, targetY: 598,
+        labelSide: 'left',
+        description: 'Es el panel donde elegimos el archivo 3D, precalentamos la máquina y vemos la temperatura y el porcentaje completado.',
+        funFact: 'Muchas impresoras modernas ya tienen pantalla táctil a color e incluso conexión Wi-Fi.'
+      }
+    ];
+
+    // ==================== REPAIR SCENARIOS ====================
+    const REPAIR_SCENARIOS = [
+      {
+        id: 'detachment',
+        title: '¡La pieza se despega de la base!',
+        symptom: 'El cohete lleva 10 capas, pero sus esquinas se están levantando y moviendo por la plataforma.',
+        solutionPart: 'cama',
+        fixText: '¡Exacto! La cama caliente estaba apagada (fría). Al calentarla a 60 °C, el plástico se adhiere con fuerza y no se deforma.',
+        svgFault: `<path d="M 412 486 Q 445 478 478 486" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="6 4"/><text x="445" y="476" text-anchor="middle" fill="#ef4444" font-size="13" font-weight="900">❄️ FRÍA (20°C)</text>`
+      },
+      {
+        id: 'spaghetti',
+        title: '¡Espaguetis de plástico en el aire!',
+        symptom: 'Al imprimir los bordes salientes, el plástico recién salido sigue blando y cae formando hilos sueltos.',
+        solutionPart: 'ventilador',
+        fixText: '¡Muy bien! El ventilador de capa estaba apagado. Al soplar aire fresco, el plástico se solidifica al instante.',
+        svgFault: `<path d="M 435 378 C 415 395, 470 400, 425 420 C 460 430, 410 445, 450 455" fill="none" stroke="#f97316" stroke-width="3.5" stroke-linecap="round"/><text x="530" y="380" fill="#ef4444" font-size="12" font-weight="900">⚠️ SIN AIRE</text>`
+      },
+      {
+        id: 'clog',
+        title: '¡No sale nada de plástico!',
+        symptom: 'El cabezal se mueve normalmente, pero la punta metálica está atascada y no deposita ni una gota.',
+        solutionPart: 'boquilla',
+        fixText: '¡Acertaste! La boquilla (0,4 mm) estaba obstruida. Al limpiarla o cambiarla, el filamento vuelve a fluir.',
+        svgFault: `<circle cx="445" cy="368" r="14" fill="none" stroke="#ef4444" stroke-width="4"/><line x1="436" y1="359" x2="454" y2="377" stroke="#ef4444" stroke-width="4"/><text x="445" y="396" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="900">🚫 ATASCADA</text>`
+      },
+      {
+        id: 'coldHotend',
+        title: '¡El plástico no se derrite!',
+        symptom: 'El motor intenta empujar el filamento, pero la cámara de fusión está fría y no logra fundirlo.',
+        solutionPart: 'hotend',
+        fixText: '¡Genial! El fusor (hotend) debe alcanzar unos 200 °C para derretir el PLA sólido en líquido moldeable.',
+        svgFault: `<rect x="424" y="326" width="42" height="30" rx="6" fill="none" stroke="#38bdf8" stroke-width="3.5"/><text x="380" y="344" text-anchor="end" fill="#0284c7" font-size="12" font-weight="900">❄️ 25°C</text>`
+      },
+      {
+        id: 'noFeed',
+        title: '¡El filamento no avanza!',
+        symptom: 'El fusor está a 200 °C y la bobina tiene hilo, pero los engranajes no están empujando el plástico hacia abajo.',
+        solutionPart: 'extrusor',
+        fixText: '¡Correcto! El extrusor es el encargado de morder el filamento con sus engranajes y empujarlo hacia el fusor.',
+        svgFault: `<circle cx="445" cy="240" r="24" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="5 3"/><text x="505" y="232" fill="#ef4444" font-size="12" font-weight="900">⚠️ SIN EMPUJE</text>`
+      },
+      {
+        id: 'noSpool',
+        title: '¡Se ha acabado el material!',
+        symptom: 'La impresora sigue moviéndose en el aire, pero el rollo superior se ha quedado completamente vacío.',
+        solutionPart: 'bobina',
+        fixText: '¡Perfecto! Hay que cargar una nueva bobina de filamento PLA para poder continuar imprimiendo la pieza.',
+        svgFault: `<circle cx="342" cy="76" r="46" fill="#0f172a" opacity="0.85"/><text x="342" y="80" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="900">VACÍA</text>`
+      }
+    ];
+
+    // ==================== STATE ====================
+    const state = {
+      mode: 'explore', // 'explore' | 'challenge' | 'quiz' | 'simulate' | 'repair'
+      soundEnabled: true,
+      showAllLabels: false,
+      activePartId: 'bobina',
+      // Challenge state
+      selectedWordId: null,
+      solvedIds: new Set(),
+      score: 0,
+      attempts: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      shuffledWords: [],
+      // Quiz state
+      quizOrder: [],
+      quizIndex: 0,
+      quizAnswered: false,
+      quizOptions: [],
+      // Simulate state
+      sim: {
+        step: 1, // 1: Model & Filament, 2: Preheat, 3: Level, 4: Print!
+        model: 'rocket',
+        color: '#f97316',
+        hotendTemp: 25,
+        bedTemp: 25,
+        corners: [false, false, false, false],
+        isPrinting: false,
+        printProgress: 0,
+        animId: null
+      },
+      // Repair state
+      repairIndex: 0,
+      repairAnswered: false
+    };
+
+    // ==================== AUDIO SYNTH (WEB AUDIO API) ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'correct') {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.16, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.24);
+          });
+        } else if (type === 'wrong') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'victory') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.18, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.42);
+          });
+        }
+      } catch (e) { /* Ignore audio errors if blocked */ }
+    }
+
+    // ==================== CONFETTI ====================
+    function launchConfetti(count = 75) {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4f46e5', '#06b6d4', '#f97316', '#10b981', '#f59e0b', '#ec4899'];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    // ==================== HELPERS ====================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getPart(id) {
+      return PRINTER_PARTS.find(p => p.id === id);
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('scoreVal').textContent = state.score;
+      if (state.mode === 'explore') {
+        document.getElementById('progressVal').textContent = `${PRINTER_PARTS.length}/10`;
+      } else if (state.mode === 'challenge') {
+        document.getElementById('progressVal').textContent = `${state.solvedIds.size}/10`;
+      } else if (state.mode === 'quiz') {
+        document.getElementById('progressVal').textContent = `${Math.min(state.quizIndex + (state.quizAnswered ? 1 : 0), 10)}/10`;
+      } else if (state.mode === 'simulate') {
+        document.getElementById('progressVal').textContent = `${state.sim.printProgress}%`;
+      } else if (state.mode === 'repair') {
+        document.getElementById('progressVal').textContent = `${Math.min(state.repairIndex + (state.repairAnswered ? 1 : 0), REPAIR_SCENARIOS.length)}/${REPAIR_SCENARIOS.length}`;
+      }
+    }
+
+    function updatePartHighlights(highlightId) {
+      document.querySelectorAll('.part-highlight-shape').forEach(el => el.classList.remove('active'));
+      if (highlightId) {
+        const el = document.getElementById(`hl-${highlightId}`);
+        if (el) el.classList.add('active');
+      }
+    }
+
+    // ==================== BUILD SVG HOTSPOTS ====================
+    function renderHotspots() {
+      const layer = document.getElementById('hotspotsLayer');
+      layer.innerHTML = '';
+
+      PRINTER_PARTS.forEach(part => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'hotspot-group');
+        g.setAttribute('data-part-id', part.id);
+
+        const isSolved = state.solvedIds.has(part.id);
+        const isSelectedExplore = state.mode === 'explore' && state.activePartId === part.id;
+        const isQuizTarget = state.mode === 'quiz' && state.quizOrder[state.quizIndex] === part.id;
+
+        if (isSolved && state.mode !== 'explore') g.classList.add('solved');
+        if (isSelectedExplore) g.classList.add('selected');
+        if (isQuizTarget) g.classList.add('target-highlight');
+        if (state.showAllLabels && state.mode === 'explore') g.classList.add('show-label');
+
+        // Leader line
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('class', 'hotspot-line');
+        line.setAttribute('x1', part.pinX);
+        line.setAttribute('y1', part.pinY);
+        line.setAttribute('x2', part.targetX);
+        line.setAttribute('y2', part.targetY);
+        g.appendChild(line);
+
+        // Target dot on the printer
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', part.targetX);
+        dot.setAttribute('cy', part.targetY);
+        dot.setAttribute('r', '5');
+        dot.setAttribute('fill', isSolved || isSelectedExplore ? '#10b981' : '#4f46e5');
+        dot.setAttribute('stroke', '#ffffff');
+        dot.setAttribute('stroke-width', '2');
+        g.appendChild(dot);
+
+        // Outer pulse ring
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('class', 'hotspot-ring');
+        ring.setAttribute('cx', part.pinX);
+        ring.setAttribute('cy', part.pinY);
+        ring.setAttribute('r', '24');
+        g.appendChild(ring);
+
+        // Main interactive circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('class', 'hotspot-circle');
+        circle.setAttribute('cx', part.pinX);
+        circle.setAttribute('cy', part.pinY);
+        circle.setAttribute('r', '20');
+        g.appendChild(circle);
+
+        // Number or Checkmark
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('class', 'hotspot-num');
+        txt.setAttribute('x', part.pinX);
+        txt.setAttribute('y', part.pinY);
+        txt.textContent = (isSolved && state.mode !== 'explore') ? '✓' : (state.mode === 'quiz' && isQuizTarget ? '?' : part.num);
+        g.appendChild(txt);
+
+        // Label Pill (shown when solved or when "Mostrar nombres" is active in Explore)
+        const pillGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        pillGroup.setAttribute('class', 'hotspot-label-pill');
+        const pillWidth = Math.max(122, part.shortName.length * 8.2 + 22);
+        const pillX = part.pinX < 450 ? part.pinX - 24 : part.pinX - pillWidth + 24;
+        const pillY = part.pinY - 48;
+
+        const pillRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        pillRect.setAttribute('x', pillX);
+        pillRect.setAttribute('y', pillY);
+        pillRect.setAttribute('width', pillWidth);
+        pillRect.setAttribute('height', '26');
+        pillRect.setAttribute('rx', '13');
+        pillRect.setAttribute('fill', isSolved ? '#065f46' : '#1e293b');
+        pillRect.setAttribute('stroke', '#ffffff');
+        pillRect.setAttribute('stroke-width', '2');
+
+        const pillText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        pillText.setAttribute('x', pillX + pillWidth / 2);
+        pillText.setAttribute('y', pillY + 13);
+        pillText.setAttribute('fill', '#ffffff');
+        pillText.setAttribute('font-size', '12.5');
+        pillText.setAttribute('font-weight', '800');
+        pillText.setAttribute('text-anchor', 'middle');
+        pillText.setAttribute('dominant-baseline', 'central');
+        pillText.textContent = part.shortName;
+
+        pillGroup.appendChild(pillRect);
+        pillGroup.appendChild(pillText);
+        g.appendChild(pillGroup);
+
+        // Click / Tap handler
+        g.addEventListener('click', () => handleHotspotClick(part.id));
+
+        layer.appendChild(g);
+      });
+    }
+
+    function handleHotspotClick(partId) {
+      if (state.mode === 'explore') {
+        playSound('click');
+        state.activePartId = partId;
+        renderHotspots();
+        updatePartHighlights(partId);
+        renderSidePanel();
+      } else if (state.mode === 'challenge') {
+        if (state.solvedIds.has(partId)) {
+          // Allow inspecting already solved part!
+          playSound('click');
+          const p = getPart(partId);
+          setFeedback('success', `${p.icon} <strong>${p.name}:</strong> ${p.description}`);
+          updatePartHighlights(partId);
+          return;
+        }
+        if (state.selectedWordId) {
+          attemptMatch(state.selectedWordId, partId);
+        } else {
+          playSound('click');
+          updatePartHighlights(partId);
+          setFeedback('hint', '👆 Primero toca una tarjeta de nombre a la derecha (o arrástrala hasta aquí).');
+        }
+      } else if (state.mode === 'repair') {
+        answerRepair(partId);
+      }
+    }
+
+    // ==================== CHALLENGE MATCHING ====================
+    function attemptMatch(wordId, targetPartId) {
+      if (state.solvedIds.has(targetPartId)) return;
+      state.attempts++;
+
+      if (wordId === targetPartId) {
+        playSound('correct');
+        state.solvedIds.add(targetPartId);
+        state.correctCount++;
+        state.streak++;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.score += 100 + (state.streak - 1) * 20;
+        state.selectedWordId = null;
+
+        const part = getPart(targetPartId);
+        renderHotspots();
+        updatePartHighlights(targetPartId);
+        renderSidePanel();
+        updateHeaderStats();
+        setFeedback('success', `✅ ¡Correcto! <strong>${part.name}</strong>: ${part.description}`);
+
+        if (state.solvedIds.size === PRINTER_PARTS.length) {
+          setTimeout(() => showVictory('¡Misión Cumplida!', 'Habéis identificado correctamente las 10 partes de la impresora 3D.'), 450);
+        }
+      } else {
+        playSound('wrong');
+        state.streak = 0;
+        state.score = Math.max(0, state.score - 15);
+        updateHeaderStats();
+
+        const hotspot = document.querySelector(`.hotspot-group[data-part-id="${targetPartId}"]`);
+        if (hotspot) {
+          hotspot.classList.add('shake');
+          setTimeout(() => hotspot.classList.remove('shake'), 400);
+        }
+        const chosen = getPart(wordId);
+        setFeedback('error', `❌ Ese punto no es <strong>${chosen.name}</strong>. ¡Inténtalo de nuevo o usa una pista!`);
+      }
+    }
+
+    // ==================== DRAG & DROP (POINTER EVENTS FOR WHITEBOARD + MOUSE) ====================
+    let dragState = null;
+
+    function startWordDrag(e, part) {
+      if (state.solvedIds.has(part.id)) return;
+      e.preventDefault();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+      let ghost = null;
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 8) {
+          moved = true;
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.innerHTML = `<span>${part.icon}</span><span>${part.name}</span>`;
+          document.body.appendChild(ghost);
+        }
+        if (moved && ghost) {
+          ghost.style.left = `${ev.clientX}px`;
+          ghost.style.top = `${ev.clientY}px`;
+          highlightDropTarget(ev.clientX, ev.clientY);
+        }
+      }
+
+      function onUp(ev) {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        clearDropHighlights();
+
+        if (ghost) ghost.remove();
+
+        if (!moved) {
+          // Treat as tap-to-select!
+          playSound('click');
+          state.selectedWordId = state.selectedWordId === part.id ? null : part.id;
+          renderSidePanel();
+          if (state.selectedWordId) {
+            setFeedback('neutral', `📌 Seleccionado: <strong>${part.name}</strong>. Ahora toca su número en la impresora.`);
+          }
+        } else {
+          const dropId = findDropTarget(ev.clientX, ev.clientY);
+          if (dropId) {
+            attemptMatch(part.id, dropId);
+          }
+        }
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    function getSvgPoint(clientX, clientY) {
+      const svg = document.getElementById('printerSvg');
+      const rect = svg.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 900;
+      const y = ((clientY - rect.top) / rect.height) * 680;
+      return { x, y };
+    }
+
+    function findDropTarget(clientX, clientY) {
+      const svg = document.getElementById('printerSvg');
+      const rect = svg.getBoundingClientRect();
+      if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+        return null;
+      }
+      const pt = getSvgPoint(clientX, clientY);
+      let bestId = null;
+      let bestDist = 48; // Generous touch radius for whiteboard
+      PRINTER_PARTS.forEach(p => {
+        if (state.solvedIds.has(p.id)) return;
+        const dPin = Math.hypot(pt.x - p.pinX, pt.y - p.pinY);
+        const dTarget = Math.hypot(pt.x - p.targetX, pt.y - p.targetY);
+        const d = Math.min(dPin, dTarget);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = p.id;
+        }
+      });
+      return bestId;
+    }
+
+    function highlightDropTarget(clientX, clientY) {
+      clearDropHighlights();
+      const id = findDropTarget(clientX, clientY);
+      if (id) {
+        const el = document.querySelector(`.hotspot-group[data-part-id="${id}"]`);
+        if (el) el.classList.add('drop-hover');
+      }
+    }
+
+    function clearDropHighlights() {
+      document.querySelectorAll('.hotspot-group.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+    }
+
+    // ==================== QUIZ MODE ====================
+    function setupQuizQuestion() {
+      state.quizAnswered = false;
+      const currentId = state.quizOrder[state.quizIndex];
+      const correctPart = getPart(currentId);
+      const distractors = shuffle(PRINTER_PARTS.filter(p => p.id !== currentId)).slice(0, 3);
+      state.quizOptions = shuffle([correctPart, ...distractors]);
+      updatePartHighlights(currentId);
+      renderHotspots();
+      renderSidePanel();
+      updateHeaderStats();
+    }
+
+    function answerQuiz(chosenId, btnEl) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.attempts++;
+
+      const currentId = state.quizOrder[state.quizIndex];
+      const correctPart = getPart(currentId);
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.id === currentId) b.classList.add('correct');
+      });
+
+      if (chosenId === currentId) {
+        playSound('correct');
+        state.correctCount++;
+        state.streak++;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.score += 100 + (state.streak - 1) * 20;
+        state.solvedIds.add(currentId);
+        setFeedback('success', `✅ ¡Genial! <strong>${correctPart.name}</strong>: ${correctPart.description}`);
+      } else {
+        playSound('wrong');
+        state.streak = 0;
+        btnEl.classList.add('wrong');
+        setFeedback('error', `❌ Era <strong>${correctPart.name}</strong>. ${correctPart.description}`);
+      }
+
+      renderHotspots();
+      updateHeaderStats();
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      if (nextBtn) nextBtn.style.display = 'inline-flex';
+    }
+
+    // ==================== RENDER SIDE PANEL ====================
+    function setFeedback(type, html) {
+      const box = document.getElementById('feedbackBox');
+      if (!box) return;
+      box.className = `feedback-banner ${type}`;
+      box.innerHTML = html;
+    }
+
+    function renderSidePanel() {
+      const panel = document.getElementById('sidePanel');
+      const inst = document.getElementById('stageInstruction');
+      const toggleLabelsBtn = document.getElementById('toggleLabelsBtn');
+
+      if (state.mode === 'explore') {
+        toggleLabelsBtn.style.display = 'flex';
+        inst.innerHTML = '🔍 <span>Toca cualquier número en la impresora para descubrir qué es y cómo funciona.</span>';
+
+        const part = getPart(state.activePartId) || PRINTER_PARTS[0];
+        panel.innerHTML = `
+          <h2 class="panel-title">📘 Ficha Técnica <span>#${part.num} / 10</span></h2>
+          <div class="info-card">
+            <div class="info-header">
+              <div class="info-icon">${part.icon}</div>
+              <div>
+                <div class="info-subtitle">${part.category}</div>
+                <h3 class="info-title">${part.name}</h3>
+              </div>
+            </div>
+            <p class="info-desc">${part.description}</p>
+            <div class="fun-fact"><strong>💡 ¿Sabías qué?</strong> ${part.funFact}</div>
+          </div>
+          <h3 class="panel-title" style="font-size:1rem; margin-top:4px;">Selecciona una parte:</h3>
+          <div class="explore-grid" id="exploreGrid"></div>
+        `;
+
+        const grid = document.getElementById('exploreGrid');
+        PRINTER_PARTS.forEach(p => {
+          const btn = document.createElement('button');
+          btn.className = `explore-chip ${p.id === state.activePartId ? 'active' : ''}`;
+          btn.innerHTML = `<span class="chip-num">${p.num}</span><span>${p.shortName}</span>`;
+          btn.addEventListener('click', () => handleHotspotClick(p.id));
+          grid.appendChild(btn);
+        });
+
+      } else if (state.mode === 'challenge') {
+        toggleLabelsBtn.style.display = 'none';
+        inst.innerHTML = '🎯 <span>Arrastra cada etiqueta a su número en la impresora (o toca etiqueta + número).</span>';
+
+        panel.innerHTML = `
+          <h2 class="panel-title">🏷️ Etiquetas para colocar <span>${state.solvedIds.size}/10</span></h2>
+          <div class="feedback-banner neutral" id="feedbackBox">
+            👇 Elige una tarjeta y colócala en el número correcto del dibujo.
+          </div>
+          <div class="word-bank" id="wordBank"></div>
+          <div class="action-row">
+            <button class="secondary-btn" id="hintBtn">💡 Pedir pista</button>
+          </div>
+        `;
+
+        const bank = document.getElementById('wordBank');
+        state.shuffledWords.forEach(part => {
+          const card = document.createElement('div');
+          const isPlaced = state.solvedIds.has(part.id);
+          const isSelected = state.selectedWordId === part.id;
+          card.className = `word-card ${isPlaced ? 'placed' : ''} ${isSelected ? 'selected' : ''}`;
+          card.innerHTML = `<span class="wc-icon">${part.icon}</span><span>${part.name}</span>`;
+          if (!isPlaced) {
+            card.addEventListener('pointerdown', (e) => startWordDrag(e, part));
+          }
+          bank.appendChild(card);
+        });
+
+        document.getElementById('hintBtn').addEventListener('click', giveChallengeHint);
+
+      } else if (state.mode === 'quiz') {
+        toggleLabelsBtn.style.display = 'none';
+        const currentId = state.quizOrder[state.quizIndex];
+        const currentPart = getPart(currentId);
+        inst.innerHTML = `⚡ <span>Pregunta ${state.quizIndex + 1} de 10: ¿Qué parte está iluminada con el signo <strong>?</strong>?</span>`;
+
+        panel.innerHTML = `
+          <h2 class="panel-title">⚡ Quiz Rápido <span>${state.quizIndex + 1}/10</span></h2>
+          <div class="quiz-prompt-box">
+            <h3>¿Cómo se llama la parte señalada (#${currentPart.num})?</h3>
+            <p>Pista de función: "${currentPart.description}"</p>
+          </div>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="feedback-banner neutral" id="feedbackBox">
+            👆 Toca la respuesta correcta.
+          </div>
+          <div class="action-row">
+            <button class="primary-btn" id="quizNextBtn" style="display:none;">
+              ${state.quizIndex < 9 ? 'Siguiente pregunta ➡️' : 'Ver resultados 🏆'}
+            </button>
+          </div>
+        `;
+
+        const optsWrap = document.getElementById('quizOptions');
+        const letters = ['A', 'B', 'C', 'D'];
+        state.quizOptions.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-opt-btn';
+          btn.dataset.id = opt.id;
+          btn.innerHTML = `<span class="chip-num">${letters[idx]}</span><span>${opt.icon} ${opt.name}</span>`;
+          btn.addEventListener('click', () => answerQuiz(opt.id, btn));
+          optsWrap.appendChild(btn);
+        });
+
+        document.getElementById('quizNextBtn').addEventListener('click', () => {
+          playSound('click');
+          if (state.quizIndex < PRINTER_PARTS.length - 1) {
+            state.quizIndex++;
+            setupQuizQuestion();
+          } else {
+            showVictory('¡Quiz Completado!', `Habéis respondido las 10 preguntas sobre la impresora 3D.`);
+          }
+        });
+      } else if (state.mode === 'simulate') {
+        toggleLabelsBtn.style.display = 'none';
+        inst.innerHTML = '🖨️ <span>¡Prepara la impresora en 4 pasos y observa cómo imprime capa a capa!</span>';
+        const s = state.sim;
+        const hotendOk = s.hotendTemp >= 190 && s.hotendTemp <= 220;
+        const bedOk = s.bedTemp >= 55 && s.bedTemp <= 70;
+        const allLeveled = s.corners.every(Boolean);
+
+        panel.innerHTML = `
+          <h2 class="panel-title">🖨️ Simulador 3D <span>Paso ${s.step}/4</span></h2>
+          <div class="step-pills">
+            <div class="step-pill ${s.step === 1 ? 'active' : (s.step > 1 ? 'done' : '')}">1. Pieza</div>
+            <div class="step-pill ${s.step === 2 ? 'active' : (s.step > 2 ? 'done' : '')}">2. Calor</div>
+            <div class="step-pill ${s.step === 3 ? 'active' : (s.step > 3 ? 'done' : '')}">3. Nivelar</div>
+            <div class="step-pill ${s.step === 4 ? 'active' : (s.printProgress === 100 ? 'done' : '')}">4. Imprimir</div>
+          </div>
+          <div class="sim-box" id="simBox"></div>
+          <div class="feedback-banner neutral" id="feedbackBox">
+            👆 Sigue los pasos para fabricar tu pieza 3D.
+          </div>
+        `;
+
+        const box = document.getElementById('simBox');
+        if (s.step === 1) {
+          box.innerHTML = `
+            <strong>1. Elige el modelo 3D a imprimir:</strong>
+            <div class="sim-row">
+              <button class="choice-tile ${s.model === 'rocket' ? 'active' : ''}" data-model="rocket">🚀<span>Cohete</span></button>
+              <button class="choice-tile ${s.model === 'dino' ? 'active' : ''}" data-model="dino">🦖<span>Dino</span></button>
+              <button class="choice-tile ${s.model === 'trophy' ? 'active' : ''}" data-model="trophy">🏆<span>Trofeo</span></button>
+            </div>
+            <strong>2. Elige el color del filamento (PLA):</strong>
+            <div class="sim-row">
+              <button class="choice-tile ${s.color === '#f97316' ? 'active' : ''}" data-color="#f97316"><span class="color-dot" style="background:#f97316"></span><span>Naranja</span></button>
+              <button class="choice-tile ${s.color === '#0ea5e9' ? 'active' : ''}" data-color="#0ea5e9"><span class="color-dot" style="background:#0ea5e9"></span><span>Azul</span></button>
+              <button class="choice-tile ${s.color === '#10b981' ? 'active' : ''}" data-color="#10b981"><span class="color-dot" style="background:#10b981"></span><span>Verde</span></button>
+              <button class="choice-tile ${s.color === '#8b5cf6' ? 'active' : ''}" data-color="#8b5cf6"><span class="color-dot" style="background:#8b5cf6"></span><span>Morado</span></button>
+            </div>
+            <button class="primary-btn" id="simNext1">Siguiente: Precalentar ➡️</button>
+          `;
+          box.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', () => {
+            playSound('click'); s.model = b.dataset.model; applySimVisuals(); renderSidePanel();
+          }));
+          box.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => {
+            playSound('click'); s.color = b.dataset.color; applySimVisuals(); renderSidePanel();
+          }));
+          document.getElementById('simNext1').addEventListener('click', () => {
+            playSound('click'); s.step = 2; updatePartHighlights('hotend'); renderSidePanel();
+          });
+        } else if (s.step === 2) {
+          box.innerHTML = `
+            <div class="temp-control">
+              <div class="temp-header">
+                <span>🔥 Fusor / Hotend (Objetivo: 190–220 °C)</span>
+                <span class="temp-badge ${hotendOk ? 'ready' : ''}" id="hotendBadge">${s.hotendTemp} °C ${hotendOk ? '✓' : ''}</span>
+              </div>
+              <input type="range" min="25" max="240" value="${s.hotendTemp}" class="temp-slider" id="hotendSlider" />
+            </div>
+            <div class="temp-control">
+              <div class="temp-header">
+                <span>♨️ Cama caliente (Objetivo: 55–70 °C)</span>
+                <span class="temp-badge ${bedOk ? 'ready' : ''}" id="bedBadge">${s.bedTemp} °C ${bedOk ? '✓' : ''}</span>
+              </div>
+              <input type="range" min="25" max="90" value="${s.bedTemp}" class="temp-slider" id="bedSlider" />
+            </div>
+            <div class="action-row">
+              <button class="secondary-btn" id="simBack2">⬅️ Atrás</button>
+              <button class="primary-btn" id="simNext2" ${hotendOk && bedOk ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}>Nivelar cama ➡️</button>
+            </div>
+          `;
+          document.getElementById('hotendSlider').addEventListener('input', (e) => {
+            s.hotendTemp = Number(e.target.value);
+            applySimVisuals();
+            renderSidePanel();
+          });
+          document.getElementById('bedSlider').addEventListener('input', (e) => {
+            s.bedTemp = Number(e.target.value);
+            applySimVisuals();
+            renderSidePanel();
+          });
+          document.getElementById('simBack2').addEventListener('click', () => { s.step = 1; updatePartHighlights(null); renderSidePanel(); });
+          document.getElementById('simNext2').addEventListener('click', () => {
+            if (hotendOk && bedOk) { playSound('correct'); s.step = 3; updatePartHighlights('cama'); renderSidePanel(); }
+          });
+        } else if (s.step === 3) {
+          const labels = ['↖️ Del. Izq', '↗️ Del. Der', '↙️ Tras. Izq', '↘️ Tras. Der'];
+          box.innerHTML = `
+            <strong>Toca las 4 ruedas de la cama para nivelarla:</strong>
+            <div class="level-grid">
+              ${s.corners.map((ok, i) => `<button class="level-btn ${ok ? 'ok' : ''}" data-corner="${i}">${labels[i]}<br>${ok ? '✓ Nivelada' : '⚙️ Ajustar'}</button>`).join('')}
+            </div>
+            <div class="action-row">
+              <button class="secondary-btn" id="simBack3">⬅️ Atrás</button>
+              <button class="primary-btn" id="simNext3" ${allLeveled ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}>¡Listo para imprimir! ➡️</button>
+            </div>
+          `;
+          box.querySelectorAll('[data-corner]').forEach(b => b.addEventListener('click', () => {
+            playSound('click');
+            const idx = Number(b.dataset.corner);
+            s.corners[idx] = true;
+            renderSidePanel();
+          }));
+          document.getElementById('simBack3').addEventListener('click', () => { s.step = 2; updatePartHighlights('hotend'); renderSidePanel(); });
+          document.getElementById('simNext3').addEventListener('click', () => {
+            if (allLeveled) { playSound('correct'); s.step = 4; updatePartHighlights(null); renderSidePanel(); }
+          });
+        } else if (s.step === 4) {
+          box.innerHTML = `
+            <div style="text-align:center; padding: 6px 0;">
+              <div style="font-size:2.4rem; margin-bottom:4px;">${s.printProgress === 100 ? '🎉' : '🖨️'}</div>
+              <strong style="font-size:1.15rem;">Progreso de impresión: ${s.printProgress}%</strong>
+              <p style="margin:6px 0 0; color:var(--ink-muted); font-size:0.92rem;">
+                ${s.printProgress === 100 ? '¡Pieza fabricada capa a capa con éxito!' : 'Pulsa el botón para ver el cabezal y el Eje Z trabajar en vivo.'}
+              </p>
+            </div>
+            <button class="primary-btn" id="startPrintBtn" ${s.isPrinting ? 'disabled style="opacity:0.6;"' : ''}>
+              ${s.printProgress === 100 ? '🔄 Imprimir otra pieza' : (s.isPrinting ? '⏳ Imprimiendo...' : '▶️ ¡Iniciar Impresión 3D!')}
+            </button>
+          `;
+          document.getElementById('startPrintBtn').addEventListener('click', () => {
+            if (s.printProgress === 100) {
+              resetGame('simulate');
+            } else {
+              startPrintSimulation();
+            }
+          });
+        }
+
+      } else if (state.mode === 'repair') {
+        toggleLabelsBtn.style.display = 'none';
+        const scenario = REPAIR_SCENARIOS[state.repairIndex];
+        inst.innerHTML = `🔧 <span>Emergencia ${state.repairIndex + 1}/${REPAIR_SCENARIOS.length}: ¡Toca en la impresora la parte que soluciona el fallo!</span>`;
+
+        panel.innerHTML = `
+          <h2 class="panel-title">🔧 ¡Salva la Impresión! <span>${state.repairIndex + 1}/${REPAIR_SCENARIOS.length}</span></h2>
+          <div class="repair-alert">
+            <h3>🚨 ${scenario.title}</h3>
+            <p>${scenario.symptom}</p>
+          </div>
+          <div class="feedback-banner neutral" id="feedbackBox">
+            👆 Toca el número correcto en la impresora para reparar la avería.
+          </div>
+          <div class="action-row">
+            <button class="primary-btn" id="repairNextBtn" style="display:none;">
+              ${state.repairIndex < REPAIR_SCENARIOS.length - 1 ? 'Siguiente avería ➡️' : 'Ver resultados 🏆'}
+            </button>
+          </div>
+        `;
+
+        document.getElementById('repairNextBtn').addEventListener('click', () => {
+          playSound('click');
+          if (state.repairIndex < REPAIR_SCENARIOS.length - 1) {
+            state.repairIndex++;
+            setupRepairRound();
+          } else {
+            showVictory('¡Técnicos 3D Expertos!', 'Habéis resuelto todas las averías de impresión en el taller.');
+          }
+        });
+      }
+    }
+
+    function giveChallengeHint() {
+      const remaining = PRINTER_PARTS.filter(p => !state.solvedIds.has(p.id));
+      if (!remaining.length) return;
+      const target = state.selectedWordId && !state.solvedIds.has(state.selectedWordId)
+        ? getPart(state.selectedWordId)
+        : remaining[0];
+
+      playSound('click');
+      state.selectedWordId = target.id;
+      renderSidePanel();
+      updatePartHighlights(target.id);
+      setFeedback('hint', `💡 <strong>Pista para "${target.name}":</strong> Busca el número <strong>#${target.num}</strong>. (${target.description})`);
+    }
+
+    // ==================== SIMULATE & REPAIR HELPERS ====================
+    function resetPrinterVisuals() {
+      if (state.sim.animId) {
+        cancelAnimationFrame(state.sim.animId);
+        state.sim.animId = null;
+      }
+      state.sim.isPrinting = false;
+      document.getElementById('print-head').setAttribute('transform', '');
+      document.getElementById('part-ejex').setAttribute('transform', '');
+      const clipRect = document.getElementById('printRevealRect');
+      clipRect.setAttribute('y', '365');
+      clipRect.setAttribute('height', '130');
+      document.getElementById('faultOverlay').innerHTML = '';
+      document.getElementById('hotspotsLayer').style.display = '';
+      ['rocket', 'dino', 'trophy'].forEach(m => {
+        document.getElementById(`model-${m}`).style.display = m === 'rocket' ? '' : 'none';
+      });
+      document.getElementById('spoolCoil').setAttribute('fill', 'url(#spoolGrad)');
+      document.getElementById('filamentStrand').setAttribute('stroke', '#f97316');
+      document.getElementById('lcdTempText').textContent = '210°C | 60°C';
+      document.getElementById('lcdProgressBar').setAttribute('width', '56');
+      document.getElementById('lcdStatusText').textContent = 'IMPRIMIENDO 74%';
+    }
+
+    function applySimVisuals() {
+      const s = state.sim;
+      ['rocket', 'dino', 'trophy'].forEach(m => {
+        document.getElementById(`model-${m}`).style.display = m === s.model ? '' : 'none';
+      });
+      document.getElementById('spoolCoil').setAttribute('fill', s.color);
+      document.getElementById('filamentStrand').setAttribute('stroke', s.color);
+      document.querySelectorAll('.model-main-fill').forEach(el => el.setAttribute('fill', s.color));
+      document.getElementById('lcdTempText').textContent = `${s.hotendTemp}°C | ${s.bedTemp}°C`;
+      document.getElementById('lcdProgressBar').setAttribute('width', String(Math.round(0.78 * s.printProgress)));
+      document.getElementById('lcdStatusText').textContent = s.isPrinting
+        ? `IMPRIMIENDO ${s.printProgress}%`
+        : (s.printProgress === 100 ? 'COMPLETADO 100%' : 'LISTA PARA IMPRIMIR');
+    }
+
+    function startPrintSimulation() {
+      const s = state.sim;
+      s.isPrinting = true;
+      s.printProgress = 0;
+      renderSidePanel();
+
+      const startTime = performance.now();
+      const duration = 5500; // 5.5 seconds smooth layer-by-layer print
+
+      function frame(now) {
+        if (state.mode !== 'simulate') return;
+        const t = Math.min((now - startTime) / duration, 1);
+        s.printProgress = Math.round(t * 100);
+
+        // Reveal printed object from bottom (y=492) up to top (y=365)
+        const revealHeight = 127 * t;
+        const clipRect = document.getElementById('printRevealRect');
+        clipRect.setAttribute('y', String(492 - revealHeight));
+        clipRect.setAttribute('height', String(revealHeight));
+
+        // Move gantry & print head smoothly along Z and X
+        const zOffset = 108 * (1 - t); // Starts near bed (+108px) and rises to 0
+        const xOffset = t < 1 ? Math.sin(t * Math.PI * 16) * 28 : 0;
+        document.getElementById('part-ejex').setAttribute('transform', `translate(0, ${zOffset.toFixed(1)})`);
+        document.getElementById('print-head').setAttribute('transform', `translate(${xOffset.toFixed(1)}, ${zOffset.toFixed(1)})`);
+
+        applySimVisuals();
+        updateHeaderStats();
+
+        if (t < 1) {
+          s.animId = requestAnimationFrame(frame);
+        } else {
+          s.isPrinting = false;
+          s.animId = null;
+          state.score += 250;
+          playSound('victory');
+          launchConfetti(85);
+          renderSidePanel();
+          updateHeaderStats();
+          setFeedback('success', '🎉 <strong>¡Impresión completada al 100%!</strong> Habéis fabricado vuestra pieza 3D capa a capa (+250 pts).');
+        }
+      }
+      s.animId = requestAnimationFrame(frame);
+    }
+
+    function setupRepairRound() {
+      state.repairAnswered = false;
+      const scenario = REPAIR_SCENARIOS[state.repairIndex];
+      document.getElementById('faultOverlay').innerHTML = scenario.svgFault;
+      updatePartHighlights(null);
+      renderHotspots();
+      renderSidePanel();
+      updateHeaderStats();
+    }
+
+    function answerRepair(partId) {
+      if (state.repairAnswered) return;
+      const scenario = REPAIR_SCENARIOS[state.repairIndex];
+      state.attempts++;
+
+      if (partId === scenario.solutionPart) {
+        state.repairAnswered = true;
+        playSound('correct');
+        state.correctCount++;
+        state.streak++;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.score += 120 + (state.streak - 1) * 25;
+        state.solvedIds.add(partId);
+        document.getElementById('faultOverlay').innerHTML = '';
+        updatePartHighlights(partId);
+        renderHotspots();
+        updateHeaderStats();
+        setFeedback('success', `✅ ${scenario.fixText}`);
+        const nextBtn = document.getElementById('repairNextBtn');
+        if (nextBtn) nextBtn.style.display = 'inline-flex';
+      } else {
+        playSound('wrong');
+        state.streak = 0;
+        const hotspot = document.querySelector(`.hotspot-group[data-part-id="${partId}"]`);
+        if (hotspot) {
+          hotspot.classList.add('shake');
+          setTimeout(() => hotspot.classList.remove('shake'), 400);
+        }
+        const p = getPart(partId);
+        setFeedback('error', `❌ Tocar <strong>${p.name}</strong> no arregla este problema. ¡Lee bien el síntoma e inténtalo otra vez!`);
+      }
+    }
+
+    // ==================== VICTORY & RESET ====================
+    function showVictory(title, msg) {
+      playSound('victory');
+      launchConfetti(90);
+      const accuracy = state.attempts > 0 ? Math.round((state.correctCount / state.attempts) * 100) : 100;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMsg').textContent = msg;
+      document.getElementById('mScore').textContent = state.score;
+      document.getElementById('mAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('mStreak').textContent = state.bestStreak;
+      document.getElementById('victoryModal').classList.add('open');
+    }
+
+    function resetGame(mode = state.mode) {
+      resetPrinterVisuals();
+      state.mode = mode;
+      state.selectedWordId = null;
+      state.solvedIds = new Set();
+      state.score = 0;
+      state.attempts = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.shuffledWords = shuffle(PRINTER_PARTS);
+      state.quizOrder = shuffle(PRINTER_PARTS.map(p => p.id));
+      state.quizIndex = 0;
+      state.quizAnswered = false;
+      state.repairIndex = 0;
+      state.repairAnswered = false;
+      state.sim = {
+        step: 1,
+        model: 'rocket',
+        color: '#f97316',
+        hotendTemp: 25,
+        bedTemp: 25,
+        corners: [false, false, false, false],
+        isPrinting: false,
+        printProgress: 0,
+        animId: null
+      };
+
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+
+      if (mode === 'explore') {
+        state.activePartId = 'bobina';
+        updatePartHighlights('bobina');
+        renderHotspots();
+        renderSidePanel();
+        updateHeaderStats();
+      } else if (mode === 'challenge') {
+        updatePartHighlights(null);
+        renderHotspots();
+        renderSidePanel();
+        updateHeaderStats();
+      } else if (mode === 'quiz') {
+        setupQuizQuestion();
+      } else if (mode === 'simulate') {
+        document.getElementById('hotspotsLayer').style.display = 'none';
+        const clipRect = document.getElementById('printRevealRect');
+        clipRect.setAttribute('y', '492');
+        clipRect.setAttribute('height', '0');
+        applySimVisuals();
+        updatePartHighlights(null);
+        renderSidePanel();
+        updateHeaderStats();
+      } else if (mode === 'repair') {
+        setupRepairRound();
+      }
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playSound('click');
+        resetGame(btn.dataset.mode);
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      playSound('click');
+      resetGame(state.mode);
+    });
+
+    document.getElementById('toggleLabelsBtn').addEventListener('click', (e) => {
+      playSound('click');
+      state.showAllLabels = !state.showAllLabels;
+      e.currentTarget.textContent = state.showAllLabels ? '🏷️ Ocultar nombres' : '🏷️ Mostrar nombres';
+      renderHotspots();
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      state.soundEnabled = !state.soundEnabled;
+      e.currentTarget.textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) playSound('click');
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+    });
+
+    document.getElementById('modalReplayBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+      resetGame(state.mode);
+    });
+
+    // ==================== INIT ====================
+    resetGame('explore');
+  </script>
+</body>
+</html>

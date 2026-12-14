@@ -429,6 +429,26 @@
 
     .hero-metric strong { color: var(--primary); font-weight: 800; }
 
+    .hero-metric-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--mint-border);
+      background: var(--mint-soft);
+      color: #065F46;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hero-metric-btn:hover {
+      background: #D1FAE5;
+      transform: translateY(-1px);
+    }
+
     /* Teacher Computer Editorial Stage */
     .teacher-pc-card {
       position: relative;
@@ -792,10 +812,15 @@
     }
 
     .cards-grid.list-view .card-actions .btn-open-primary,
-    .cards-grid.list-view .card-actions .btn-preview {
+    .cards-grid.list-view .card-actions .btn-preview,
+    .cards-grid.list-view .card-actions .btn-qr-icon {
       flex: 0 0 auto;
       width: 100%;
     }
+
+    .qr-list-label { display: none; }
+    .cards-grid.list-view .qr-list-label { display: inline; font-size: 0.79rem; font-weight: 700; }
+    .cards-grid.list-view .btn-qr-icon { gap: 6px; }
 
     .card-cover {
       height: 178px;
@@ -993,6 +1018,182 @@
       background: #F8FAFC;
       border-color: #CBD5E1;
       color: var(--primary);
+    }
+
+    .btn-qr-icon {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--primary);
+      border-radius: 12px;
+      width: 40px;
+      height: 38px;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .btn-qr-icon:hover {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+
+    /* QR & License Modals */
+    .qr-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .qr-tab {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-body);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .qr-tab:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .qr-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .qr-stage-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      background: linear-gradient(180deg, #FAF9F6 0%, #F1F5F9 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+    }
+
+    .qr-canvas-frame {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-canvas-frame canvas {
+      display: block;
+      width: 220px;
+      height: 220px;
+    }
+
+    .qr-mode-switch {
+      display: inline-flex;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .qr-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .qr-mode-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .qr-url-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+    }
+
+    .qr-url-row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-body);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .cc-footer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.15s ease;
+    }
+
+    .cc-footer-pill:hover {
+      border-color: #CBD5E1;
+      background: #F8FAFC;
+      transform: translateY(-1px);
+    }
+
+    .cc-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FAF9F6;
+      border: 1px solid var(--border-warm);
+    }
+
+    .cc-cite-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cc-cite-box code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--ink);
+      word-break: break-word;
     }
 
     /* Empty State */
@@ -1462,13 +1663,14 @@
     }
 
     @media (max-width: 640px) {
-      body.stage-open .navbar-inner { padding: 8px 12px; gap: 8px; }
-      body.stage-open .brand { gap: 8px; min-width: 0; }
-      body.stage-open .brand-copy h1 { font-size: 0.84rem; }
-      body.stage-open #stageUtilities { gap: 6px; }
+      body.stage-open .navbar-inner { padding: 8px 10px; gap: 6px; }
+      body.stage-open .brand { gap: 7px; flex: 1; min-width: 0; }
+      body.stage-open .brand-copy { min-width: 0; overflow: hidden; }
+      body.stage-open .brand-copy h1 { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      body.stage-open #stageUtilities { gap: 4px; }
       body.stage-open #stageUtilities .util-btn span { display: none; }
-      body.stage-open #stageUtilities .util-btn { padding: 8px 9px; height: 36px; }
-      body.stage-open .mobile-menu-btn { width: 36px; height: 36px; }
+      body.stage-open #stageUtilities .util-btn { padding: 0; width: 32px; height: 32px; justify-content: center; }
+      body.stage-open .mobile-menu-btn { width: 32px; height: 32px; }
     }
 
     @media (max-width: 480px) {
@@ -1537,6 +1739,10 @@
         </button>
 
         <div class="nav-right hidden" id="stageUtilities">
+          <button type="button" class="util-btn" id="stageQrBtn" title="Mostrar QR de este recurso para el alumnado">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/><path d="M20 17v3"/></svg>
+            <span>QR aula</span>
+          </button>
           <a class="util-btn" id="openStandaloneLink" href="./apps/taller-cajas/index.html" target="_blank" rel="noopener noreferrer" title="Abrir en pestaña nueva">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
             <span>Pestaña nueva</span>
@@ -1589,6 +1795,10 @@
             <div class="hero-metrics">
               <span class="hero-metric"><strong>4</strong> herramientas interactivas</span>
               <span class="hero-metric"><strong>100 %</strong> abierto y sin registros</span>
+              <button type="button" class="hero-metric-btn" id="heroCcBtn" title="Consultar condiciones de licencia abierta Creative Commons">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M10.5 9.8a2.5 2.5 0 1 0 0 4.4"/><path d="M15.8 9.8a2.5 2.5 0 1 0 0 4.4"/></svg>
+                <span>CC BY-NC-SA 4.0</span>
+              </button>
             </div>
           </div>
         </div>
@@ -1699,8 +1909,11 @@
     </div>
 
     <footer class="portal-footer">
-      <span><strong>Pensamiento Computacional</strong> · Repositorio abierto de herramientas y propuestas de aula</span>
-      <span>100 % web gratuita · Compatible con pizarra digital, portátil y tablet</span>
+      <span><strong>Pensamiento Computacional</strong> · Repositorio abierto de herramientas de aula · Privacidad local (sin servidores ni registros)</span>
+      <button type="button" class="cc-footer-pill" id="footerCcBtn" title="Ver detalles de la licencia Creative Commons">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M10.5 9.8a2.5 2.5 0 1 0 0 4.4"/><path d="M15.8 9.8a2.5 2.5 0 1 0 0 4.4"/></svg>
+        <span>Licencia abierta <strong>CC BY-NC-SA 4.0</strong></span>
+      </button>
     </footer>
   </main>
 
@@ -1739,6 +1952,10 @@
       </div>
       <div class="modal-body" id="previewBody"></div>
       <div class="modal-footer">
+        <button type="button" class="util-btn" id="previewQrBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/><path d="M20 17v3"/></svg>
+          <span>QR para clase</span>
+        </button>
         <a class="util-btn" id="previewStandaloneBtn" href="#" target="_blank" rel="noopener noreferrer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
           <span>Abrir en pestaña nueva</span>
@@ -1813,10 +2030,131 @@
   </div>
 
   <!-- =======================================================================
+       MODAL 4: CLASSROOM QR & SHARE LINK GENERATOR
+       ======================================================================= -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="soft-badge badge-indigo" style="display:inline-block; margin-bottom:6px;">Proyectar o compartir en aula</span>
+          <h3 id="qrModalTitle" style="margin:0; font-size:1.2rem; font-weight:800; color:var(--primary);">Código QR para el alumnado</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="qrModal" aria-label="Cerrar código QR">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-tabs" id="qrTargetTabs" role="tablist" aria-label="Elegir recurso para el QR"></div>
+
+        <div class="qr-stage-box">
+          <div id="qrModeRow" class="qr-mode-switch" role="group" aria-label="Modo de apertura del enlace">
+            <button type="button" class="qr-mode-btn active" data-qr-mode="direct">Directo a la actividad</button>
+            <button type="button" class="qr-mode-btn" data-qr-mode="portal">Dentro del portal</button>
+          </div>
+
+          <div class="qr-canvas-frame">
+            <canvas id="qrCanvas" width="220" height="220" aria-label="Código QR del recurso"></canvas>
+          </div>
+
+          <div>
+            <strong id="qrSelectedName" style="display:block; font-size:1rem; color:var(--primary);"></strong>
+            <span id="qrSelectedHint" style="display:block; font-size:0.78rem; color:var(--muted); margin-top:2px;"></span>
+          </div>
+
+          <div class="qr-url-row">
+            <input id="qrUrlInput" type="text" readonly aria-label="Enlace del recurso" />
+            <button type="button" class="util-btn primary" id="qrCopyBtn">Copiar enlace</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="util-btn" id="qrDownloadBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Descargar QR (PNG)</span>
+        </button>
+        <button type="button" class="util-btn primary" data-close-modal="qrModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 5: CREATIVE COMMONS LICENSE & PRIVACY
+       ======================================================================= -->
+  <div class="modal-backdrop" id="licenseModal" role="dialog" aria-modal="true" aria-labelledby="licenseModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="soft-badge badge-mint" style="display:inline-block; margin-bottom:6px;">Uso educativo abierto</span>
+          <h3 id="licenseModalTitle" style="margin:0; font-size:1.2rem; font-weight:800; color:var(--primary);">Licencia Creative Commons CC BY-NC-SA 4.0</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="licenseModal" aria-label="Cerrar licencia">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="cc-badge-row">
+          <svg width="116" height="30" viewBox="0 0 124 32" fill="none" aria-label="CC BY-NC-SA 4.0">
+            <rect x="0.5" y="0.5" width="123" height="31" rx="8" fill="#0F2942" />
+            <circle cx="17" cy="16" r="10" fill="#FFFFFF" />
+            <text x="17" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="800" fill="#0F2942">CC</text>
+            <circle cx="43" cy="16" r="10" fill="#1E3A5F" stroke="#94A3B8" stroke-width="1.2" />
+            <text x="43" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.2" font-weight="800" fill="#FFFFFF">BY</text>
+            <circle cx="69" cy="16" r="10" fill="#1E3A5F" stroke="#94A3B8" stroke-width="1.2" />
+            <text x="69" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.2" font-weight="800" fill="#FFFFFF">NC</text>
+            <circle cx="95" cy="16" r="10" fill="#1E3A5F" stroke="#94A3B8" stroke-width="1.2" />
+            <text x="95" y="19.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8.2" font-weight="800" fill="#FFFFFF">SA</text>
+            <text x="114" y="19.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#A7F3D0">4.0</text>
+          </svg>
+          <span style="font-size:0.84rem; font-weight:700; color:var(--ink);">Reconocimiento · NoComercial · CompartirIgual 4.0 Internacional</span>
+        </div>
+
+        <div class="preview-section">
+          <h4>Qué permite esta licencia al profesorado</h4>
+          <ul class="preview-list">
+            <li>
+              <span class="check-circle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span><strong>Compartir y proyectar (BY):</strong> puedes usar todas las herramientas en clase, cursos de formación o plataformas de centro citando el repositorio original.</span>
+            </li>
+            <li>
+              <span class="check-circle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span><strong>Sin fines comerciales (NC) y CompartirIgual (SA):</strong> el uso es 100 % gratuito para fines educativos; si creas una versión adaptada, compártela bajo la misma licencia.</span>
+            </li>
+            <li>
+              <span class="check-circle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span><strong>Privacidad en el centro:</strong> todas las aplicaciones se ejecutan en el navegador del dispositivo sin enviar datos personales del alumnado a servidores externos.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="cc-cite-box">
+          <span style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted);">Cómo citar este recurso</span>
+          <code id="licenseCiteText">Recursos de Pensamiento Computacional (jimelin03). Disponible en https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/ bajo licencia Creative Commons CC BY-NC-SA 4.0.</code>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="util-btn" id="copyCiteBtn">Copiar cita</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a class="util-btn" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer">
+          <span>Texto legal oficial (CC)</span>
+        </a>
+        <button type="button" class="util-btn primary" data-close-modal="licenseModal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
        FLOATING ACTION BUTTON (FAB) + SPEED-DIAL FOR TEACHER USABILITY
        ======================================================================= -->
   <div class="fab-container" id="fabContainer">
     <div class="fab-menu" id="fabMenu" role="menu" aria-label="Acciones rápidas docentes">
+      <button type="button" class="fab-action" id="fabQrBtn" role="menuitem">
+        <span>QR para el aula</span>
+        <span class="fab-action-icon" style="background:var(--indigo-soft); color:var(--indigo);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/></svg>
+        </span>
+      </button>
+
       <button type="button" class="fab-action" id="fabSearchBtn" role="menuitem">
         <span>Buscador rápido (⌘K)</span>
         <span class="fab-action-icon" style="background:var(--indigo-soft); color:var(--indigo);">
@@ -1873,9 +2211,10 @@
     </button>
   </nav>
 
+  <script src="./assets/qrcode.min.js"></script>
   <script>
     (function () {
-      const APP_VER = '20261213-4';
+      const APP_VER = '20261214-5';
       // Ensure folder URL always resolves relative ./apps/... cleanly even without trailing slash
       if (
         location.protocol.startsWith('http') &&
@@ -2310,6 +2649,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <span>Vista previa</span>
               </button>
+              <button type="button" class="btn-qr-icon" data-qr="${res.id}" title="Generar QR de clase y copiar enlace" aria-label="QR para clase de ${res.title}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/><path d="M20 17v3"/></svg>
+                <span class="qr-list-label">QR para clase</span>
+              </button>
             </div>
           </article>
         `).join('');
@@ -2319,6 +2662,9 @@
         });
         cardsGrid.querySelectorAll('[data-preview]').forEach((btn) => {
           btn.addEventListener('click', () => openPreviewModal(btn.dataset.preview));
+        });
+        cardsGrid.querySelectorAll('[data-qr]').forEach((btn) => {
+          btn.addEventListener('click', () => openQrModal(btn.dataset.qr));
         });
       }
 
@@ -2460,6 +2806,10 @@
         `;
 
         document.getElementById('previewStandaloneBtn').href = resolveAppUrl(res.url);
+        document.getElementById('previewQrBtn').onclick = () => {
+          closeModal('previewModal');
+          openQrModal(res.id);
+        };
         const launchBtn = document.getElementById('previewLaunchBtn');
         launchBtn.onclick = () => {
           closeModal('previewModal');
@@ -2468,6 +2818,154 @@
 
         openModal('previewModal');
       }
+
+      /* =====================================================================
+         CLASSROOM QR GENERATOR & SHAREABLE URLS
+         ===================================================================== */
+      const PUBLIC_SITE_URL = 'https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/';
+      const qrState = { targetId: 'all', mode: 'direct' };
+      const qrTargetTabs = document.getElementById('qrTargetTabs');
+      const qrModeRow = document.getElementById('qrModeRow');
+      const qrCanvas = document.getElementById('qrCanvas');
+      const qrUrlInput = document.getElementById('qrUrlInput');
+      const qrSelectedName = document.getElementById('qrSelectedName');
+      const qrSelectedHint = document.getElementById('qrSelectedHint');
+      const qrCopyBtn = document.getElementById('qrCopyBtn');
+
+      function getQrBaseUrl() {
+        const isLocal = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1', ''].includes(location.hostname);
+        if (isLocal) return PUBLIC_SITE_URL;
+        const dir = location.pathname.endsWith('/')
+          ? location.pathname
+          : location.pathname.replace(/[^/]*$/, '');
+        return `${location.origin}${dir}`;
+      }
+
+      function computeQrTarget() {
+        const base = getQrBaseUrl();
+        const isLocal = !location.protocol.startsWith('http') || ['localhost', '127.0.0.1', ''].includes(location.hostname);
+        const res = RESOURCES.find((r) => r.id === qrState.targetId);
+        if (!res) {
+          return {
+            title: 'Catálogo completo (los 4 recursos)',
+            hint: isLocal
+              ? 'Vista previa local · El QR apunta al enlace público de GitHub Pages para el aula'
+              : 'Ideal para proyectar el menú principal de todas las sesiones',
+            url: base,
+            fileSlug: 'QR_Catalogo_Pensamiento_Computacional.png'
+          };
+        }
+        const cleanRel = res.url.replace(/^\.\//, '');
+        const directUrl = `${base}${cleanRel.replace(/index\.html$/, '')}`;
+        const portalUrl = `${base}?recurso=${res.id}`;
+        const url = qrState.mode === 'direct' ? directUrl : portalUrl;
+        return {
+          title: res.title,
+          hint: qrState.mode === 'direct'
+            ? 'Abre la actividad directamente a pantalla completa en tablets y móviles'
+            : 'Abre la actividad dentro del portal con acceso rápido al catálogo',
+          url,
+          fileSlug: `QR_${res.id}.png`
+        };
+      }
+
+      function renderQrModal() {
+        const targets = [{ id: 'all', label: 'Catálogo completo' }, ...RESOURCES.map((r) => ({ id: r.id, label: r.shortTitle }))];
+        qrTargetTabs.innerHTML = targets.map((t) => `
+          <button type="button" class="qr-tab ${qrState.targetId === t.id ? 'active' : ''}" data-qr-tab="${t.id}">${t.label}</button>
+        `).join('');
+        qrTargetTabs.querySelectorAll('[data-qr-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            qrState.targetId = btn.dataset.qrTab;
+            renderQrModal();
+          });
+        });
+
+        const hasResource = qrState.targetId !== 'all';
+        qrModeRow.classList.toggle('hidden', !hasResource);
+        document.querySelectorAll('[data-qr-mode]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.qrMode === qrState.mode);
+        });
+
+        const info = computeQrTarget();
+        qrSelectedName.textContent = info.title;
+        qrSelectedHint.textContent = info.hint;
+        qrUrlInput.value = info.url;
+        qrCopyBtn.textContent = 'Copiar enlace';
+
+        if (window.QRCodeLib && typeof window.QRCodeLib.toCanvas === 'function') {
+          window.QRCodeLib.toCanvas(qrCanvas, info.url, {
+            width: 220,
+            margin: 2,
+            errorCorrectionLevel: 'M',
+            color: { dark: '#0F2942', light: '#FFFFFF' }
+          });
+        }
+      }
+
+      function openQrModal(targetId) {
+        closeFab();
+        qrState.targetId = RESOURCES.some((r) => r.id === targetId) ? targetId : 'all';
+        renderQrModal();
+        openModal('qrModal');
+      }
+
+      document.querySelectorAll('[data-qr-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          qrState.mode = btn.dataset.qrMode;
+          renderQrModal();
+        });
+      });
+
+      function copyTextWithFeedback(text, btn, defaultLabel) {
+        const done = () => {
+          btn.textContent = '¡Copiado!';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            done();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        }
+      }
+
+      qrCopyBtn.addEventListener('click', () => {
+        copyTextWithFeedback(qrUrlInput.value, qrCopyBtn, 'Copiar enlace');
+      });
+
+      document.getElementById('qrDownloadBtn').addEventListener('click', () => {
+        const info = computeQrTarget();
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 640;
+        exportCanvas.height = 640;
+        if (window.QRCodeLib && typeof window.QRCodeLib.toCanvas === 'function') {
+          window.QRCodeLib.toCanvas(exportCanvas, info.url, {
+            width: 640,
+            margin: 3,
+            errorCorrectionLevel: 'H',
+            color: { dark: '#0F2942', light: '#FFFFFF' }
+          }, () => {
+            const a = document.createElement('a');
+            a.download = info.fileSlug;
+            a.href = exportCanvas.toDataURL('image/png');
+            a.click();
+          });
+        }
+      });
 
       /* =====================================================================
          COMMAND PALETTE (⌘K / Ctrl+K)
@@ -2569,6 +3067,9 @@
         const open = fabContainer.classList.toggle('open');
         fabMainBtn.setAttribute('aria-expanded', String(open));
       });
+      document.getElementById('fabQrBtn').addEventListener('click', () => {
+        openQrModal(state.section !== 'home' ? state.section : 'all');
+      });
       document.getElementById('fabSearchBtn').addEventListener('click', openCommandPalette);
       document.getElementById('fabFsBtn').addEventListener('click', () => { closeFab(); toggleFullscreen(); });
       document.getElementById('fabGuideBtn').addEventListener('click', () => { closeFab(); openModal('guideModal'); });
@@ -2589,7 +3090,7 @@
           e.preventDefault();
           openCommandPalette();
         } else if (e.key === 'Escape') {
-          ['previewModal', 'cmdModal', 'guideModal'].forEach(closeModal);
+          ['previewModal', 'cmdModal', 'guideModal', 'qrModal', 'licenseModal'].forEach(closeModal);
           closeFab();
         }
       });
@@ -2605,6 +3106,15 @@
         openSection('home');
       });
       openCmdBtn.addEventListener('click', openCommandPalette);
+      document.getElementById('stageQrBtn').addEventListener('click', () => {
+        openQrModal(state.section !== 'home' ? state.section : 'all');
+      });
+      document.getElementById('heroCcBtn').addEventListener('click', () => openModal('licenseModal'));
+      document.getElementById('footerCcBtn').addEventListener('click', () => openModal('licenseModal'));
+      const copyCiteBtn = document.getElementById('copyCiteBtn');
+      copyCiteBtn.addEventListener('click', () => {
+        copyTextWithFeedback(document.getElementById('licenseCiteText').textContent, copyCiteBtn, 'Copiar cita');
+      });
       document.getElementById('fsStageBtn').addEventListener('click', toggleFullscreen);
       document.getElementById('mobileMenuToggle').addEventListener('click', () => {
         mobileDrawer.classList.toggle('open');

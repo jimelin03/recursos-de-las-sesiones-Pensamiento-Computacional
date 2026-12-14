@@ -2,8 +2,9 @@
 
 Repositorio abierto, visual y práctico de herramientas interactivas y propuestas de aula para el profesorado de **Pensamiento Computacional**.
 
-[![Abrir Web Interactiva](https://img.shields.io/badge/ABRIR%20LA%20WEB%20INTERACTIVA-0F2942?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/?v=3)
-[![Gratis y sin registro](https://img.shields.io/badge/100%25%20Web%20Gratuita-059669?style=for-the-badge)](https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/?v=3)
+[![Abrir Web Interactiva](https://img.shields.io/badge/ABRIR%20LA%20WEB%20INTERACTIVA-0F2942?style=for-the-badge&logo=googlechrome&logoColor=white)](https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/?v=4)
+[![Gratis y sin registro](https://img.shields.io/badge/100%25%20Web%20Gratuita-059669?style=for-the-badge)](https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/?v=4)
+[![Licencia CC BY-NC-SA 4.0](https://img.shields.io/badge/Licencia-CC%20BY--NC--SA%204.0-1E3A5F?style=for-the-badge)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es)
 
 > ### Entra directamente a la web aquí:
 > **https://jimelin03.github.io/recursos-de-las-sesiones-Pensamiento-Computacional/**
@@ -35,3 +36,11 @@ Repositorio abierto, visual y práctico de herramientas interactivas y propuesta
     <img src="./assets/qr-web.png" alt="Código QR para abrir la web de Pensamiento Computacional" width="280" />
   </a>
 </p>
+
+---
+
+## Licencia y privacidad en el aula
+
+Este repositorio y sus recursos interactivos se distribuyen bajo licencia abierta **[Creative Commons Reconocimiento – NoComercial – CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es)**:
+- Puedes utilizarlos, proyectarlos y adaptarlos libremente en el aula citando el repositorio original y sin fines comerciales.
+- Todas las herramientas funcionan en local en el navegador del dispositivo, sin cuentas ni envío de datos del alumnado a servidores externos.

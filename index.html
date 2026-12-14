@@ -171,22 +171,38 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 3px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+
+    .nav-links::-webkit-scrollbar { display: none; }
 
     .nav-pill {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 6px 9px;
       border-radius: 9px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: all 0.16s ease;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    body.stage-open .nav-pill {
+      padding: 5px 8px;
+      font-size: 0.73rem;
+    }
+
+    body.stage-open .util-btn {
+      padding: 6px 9px;
+      font-size: 0.73rem;
     }
 
     .nav-pill:hover { color: var(--ink); background: rgba(255, 255, 255, 0.7); }
@@ -855,6 +871,12 @@
       background:
         radial-gradient(circle at 84% 18%, rgba(225, 29, 72, 0.16), transparent 46%),
         linear-gradient(150deg, #FFF1F2 0%, #FFE4E6 48%, #FFF7ED 100%);
+    }
+
+    .cover-pixel {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(37, 99, 235, 0.18), transparent 46%),
+        linear-gradient(150deg, #EFF6FF 0%, #DBEAFE 50%, #F0FDF4 100%);
     }
 
     .cover-top {
@@ -1727,6 +1749,10 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14"/><path d="M3 19h18"/><path d="M5 9h14"/><path d="M10 9v3l2 2 2-2V9"/><rect x="9" y="15" width="6" height="4" rx="0.5"/></svg>
           <span>4. Impresora 3D</span>
         </button>
+        <button type="button" class="nav-pill" data-nav="pixel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor"/></svg>
+          <span>5. Pixel Art</span>
+        </button>
       </nav>
 
       <div class="nav-right">
@@ -1766,6 +1792,7 @@
       <button type="button" class="nav-pill" data-nav="camino">2. Camino Sostenible, CO₂ y Actividad Física</button>
       <button type="button" class="nav-pill" data-nav="ordenacion">3. Simulador de Ordenación de Bloques</button>
       <button type="button" class="nav-pill" data-nav="impresora">4. Taller 3D: Partes de la Impresora 3D</button>
+      <button type="button" class="nav-pill" data-nav="pixel">5. Taller de Pixel Art: Binario Misterioso</button>
     </div>
   </header>
 
@@ -1783,17 +1810,17 @@
           </span>
           <h2 class="hero-title">Recursos de <em>Pensamiento Computacional</em> listos para el aula</h2>
           <p class="hero-desc">
-            Herramientas visuales interactivas y propuestas didácticas abiertas para proyectar en clase o explorar con el alumnado: sistemas numéricos <strong>Binario y Ternario</strong>, proyecto cooperativo de <strong>CO₂ y movilidad activa</strong>, laboratorio de <strong>algoritmos de ordenación</strong> y <strong>taller de impresión 3D</strong>.
+            Herramientas visuales interactivas y propuestas didácticas abiertas para proyectar en clase o explorar con el alumnado: sistemas numéricos <strong>Binario y Ternario</strong>, <strong>Pixel Art Binario</strong> con retos misteriosos e impresión en PDF, proyecto de <strong>CO₂ y movilidad activa</strong>, laboratorio de <strong>algoritmos de ordenación</strong> y <strong>taller de impresión 3D</strong>.
           </p>
 
           <div class="hero-inline-search">
             <label class="inline-search-box" for="liveSearchInput">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="liveSearchInput" type="search" placeholder="Filtra por tema (ej. Bucket Sort, CO₂, Binario, Impresora 3D)..." autocomplete="off" />
+              <input id="liveSearchInput" type="search" placeholder="Filtra por tema (ej. Pixel Art, Bucket Sort, CO₂, Binario, Impresora 3D)..." autocomplete="off" />
             </label>
 
             <div class="hero-metrics">
-              <span class="hero-metric"><strong>4</strong> herramientas interactivas</span>
+              <span class="hero-metric"><strong>5</strong> herramientas interactivas</span>
               <span class="hero-metric"><strong>100 %</strong> abierto y sin registros</span>
               <button type="button" class="hero-metric-btn" id="heroCcBtn" title="Consultar condiciones de licencia abierta Creative Commons">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M10.5 9.8a2.5 2.5 0 1 0 0 4.4"/><path d="M15.8 9.8a2.5 2.5 0 1 0 0 4.4"/></svg>
@@ -1888,7 +1915,7 @@
                 <span id="sidebarToggleLabel">Ocultar filtros</span>
               </button>
 
-              <span class="result-meta" id="resultMeta">Mostrando <strong>4</strong> de 4 recursos</span>
+              <span class="result-meta" id="resultMeta">Mostrando <strong>5</strong> de 5 recursos</span>
               <div class="active-chips-row" id="activeChipsRow"></div>
             </div>
 
@@ -2419,6 +2446,76 @@
               <text x="202" y="98" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#E11D48">200°C</text>
             </svg>
           `
+        },
+        {
+          id: 'pixel',
+          title: 'Taller de Pixel Art: Binario Misterioso',
+          shortTitle: '5. Pixel Art',
+          url: './apps/pixel-art-binario/index.html',
+          coverClass: 'cover-pixel',
+          area: 'Sistemas Numéricos',
+          areaBadgeClass: 'badge-amber',
+          stages: ['Primaria', 'ESO'],
+          type: 'Taller interactivo',
+          format: 'Retos 5×5 / 8×8 + Fichas PDF',
+          duration: '30–45 min',
+          summary:
+            'Convierte una columna vertical de números decimales a código binario (de izquierda a derecha) para descubrir qué dibujo secreto se esconde. Incluye modo creador entre compañeros y generador de plantillas imprimibles.',
+          chips: ['5×5 y 8×8', 'Sin spoilers', 'Modo Dibuja Reto', 'Plantillas para imprimir'],
+          keywords: 'pixel art binario misterio decodificar numeros verticales izquierda a derecha imprimir fichas pdf primaria eso taller cajas representacion imagenes compresion rle',
+          objectives: [
+            'Practicar el paso de decimal a binario (de 5 bits / 0–31 y 8 bits / 0–255) sin ayudas visuales de potencias, leyendo de izquierda a derecha.',
+            'Comprender cómo las pantallas digitales representan imágenes mediante matrices de píxeles encendidos (1) y apagados (0).',
+            'Diseñar retos secretos propios tanto en pantalla como en fichas imprimibles («Reto concreto» o «Crea tu propio dibujo y codifica en binario»).'
+          ],
+          classroomSteps: [
+            'Proyecta «Adivina el Dibujo» con Auto y Suma en OFF para que el grupo convierta mentalmente cada número vertical a binario y compruebe al final.',
+            'En «Dibuja y Crea Reto», anima al alumnado a diseñar su propia figura secreta y pulsar «Ocultar dibujo y lanzar como reto» para desafiar a un compañero.',
+            'Usa la pestaña «Imprimir» para sacar fichas A4 (1 o 2 por folio) con un reto concreto sin spoilers o en blanco para crear sus propios dibujos en papel.'
+          ],
+          artwork: `
+            <svg width="232" height="118" viewBox="0 0 240 122" fill="none" aria-hidden="true">
+              <!-- Vertical clue numbers pill column -->
+              <rect x="20" y="16" width="38" height="18" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" />
+              <text x="39" y="28.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#1D4ED8">10</text>
+              <rect x="20" y="38" width="38" height="18" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" />
+              <text x="39" y="50.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#1D4ED8">31</text>
+              <rect x="20" y="60" width="38" height="18" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" />
+              <text x="39" y="72.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#1D4ED8">14</text>
+              <rect x="20" y="82" width="38" height="18" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" />
+              <text x="39" y="94.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="#1D4ED8">4</text>
+              <!-- Direction pill -->
+              <rect x="70" y="14" width="102" height="15" rx="7.5" fill="#0F2942" />
+              <text x="115" y="24.2" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="6.4" font-weight="800" fill="#FDE047">DE IZQ. A DER. ──▶</text>
+              <!-- Mini 5x4 pixel heart rows -->
+              <rect x="72" y="35" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="92" y="35" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="112" y="35" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="132" y="35" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="152" y="35" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="72" y="53" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="92" y="53" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="112" y="53" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="132" y="53" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="152" y="53" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="72" y="71" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="92" y="71" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="112" y="71" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="132" y="71" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="152" y="71" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="72" y="89" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="92" y="89" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="112" y="89" width="16" height="14" rx="3" fill="#0F2942" />
+              <rect x="132" y="89" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <rect x="152" y="89" width="16" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+              <!-- Mystery + Print mini card -->
+              <rect x="180" y="26" width="46" height="74" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8" />
+              <text x="203" y="45" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" fill="#2563EB">?</text>
+              <rect x="188" y="54" width="30" height="7" rx="3.5" fill="#D1FAE5" />
+              <rect x="188" y="65" width="30" height="7" rx="3.5" fill="#DBEAFE" />
+              <text x="203" y="88" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7.2" font-weight="800" fill="#059669">PDF A4</text>
+            </svg>
+          `
         }
       ];
 
@@ -2449,7 +2546,7 @@
          STATE & DOM REFERENCES
          ===================================================================== */
       const state = {
-        section: 'home', // 'home' | 'cajas' | 'camino' | 'ordenacion' | 'impresora'
+        section: 'home', // 'home' | 'cajas' | 'camino' | 'ordenacion' | 'impresora' | 'pixel'
         query: '',
         area: 'all',
         stage: 'all',
@@ -2847,7 +2944,7 @@
         const res = RESOURCES.find((r) => r.id === qrState.targetId);
         if (!res) {
           return {
-            title: 'Catálogo completo (los 4 recursos)',
+            title: 'Catálogo completo (los 5 recursos)',
             hint: isLocal
               ? 'Vista previa local · El QR apunta al enlace público de GitHub Pages para el aula'
               : 'Ideal para proyectar el menú principal de todas las sesiones',

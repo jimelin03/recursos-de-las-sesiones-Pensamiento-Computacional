@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller de Pixel Art · Binario Misterioso</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F4F8;
+      --ink: #0F2942;
+      --ink-body: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #2563EB;
+      --primary-dark: #1E40AF;
+      --primary-soft: #EFF6FF;
+      --mint: #059669;
+      --mint-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --coral: #E11D48;
+      --coral-soft: #FFF1F2;
+      --shadow-sm: 0 2px 8px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 12px 28px -8px rgba(15, 41, 66, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, 0.06), transparent 34%),
+        radial-gradient(circle at 90% 10%, rgba(5, 150, 105, 0.06), transparent 36%),
+        radial-gradient(rgba(15, 41, 66, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    button, input { font-family: inherit; touch-action: manipulation; }
+
+    .app {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0F2942 0%, #2563EB 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 13px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn:hover { background: #E9EEF8; color: var(--ink); }
+    .mode-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 41, 66, 0.22);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 41, 66, 0.12);
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover { background: var(--surface-soft); border-color: #CBD5E1; }
+    .icon-btn.active { background: var(--amber-soft); border-color: #FCD34D; color: #92400E; }
+
+    /* WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #F8FAFC;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #BFDBFE;
+    }
+
+    /* LEFT: PIXEL BOARD */
+    .canvas-stage {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      border: 2px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 11px;
+      padding: 5px 10px 5px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(15, 41, 66, 0.2);
+      flex-shrink: 0;
+    }
+
+    .swatch-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .tool-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-body);
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s;
+    }
+
+    .btn-sm:hover { background: var(--surface-soft); border-color: #CBD5E1; color: var(--ink); }
+    .btn-sm.primary { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    .btn-sm.primary:hover { background: #1A3A5C; }
+    .btn-sm.mint { background: var(--mint); border-color: var(--mint); color: #FFFFFF; }
+    .btn-sm.mint:hover { background: #047857; }
+    .btn-sm.amber { background: var(--amber); border-color: var(--amber); color: #FFFFFF; }
+    .btn-sm.amber:hover { background: #B45309; }
+
+    /* GRID + LEFT-TO-RIGHT DIRECTION BANNER */
+    .pixel-board-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .pixel-rows-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .weights-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .weights-spacer-left {
+      width: var(--clue-width, 64px);
+      text-align: center;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .direction-bar {
+      width: calc(var(--cell-size, 44px) * var(--cols, 5) + 5px * (var(--cols, 5) - 1));
+      height: 30px;
+      border-radius: 9px;
+      background: #0F2942;
+      color: #FFFFFF;
+      padding: 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 3px 8px rgba(15, 41, 66, 0.16);
+      flex-shrink: 0;
+    }
+
+    .direction-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #FDE047;
+      white-space: nowrap;
+    }
+
+    .direction-arrow-track {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(253, 224, 71, 0.35), #FDE047);
+      position: relative;
+      min-width: 18px;
+    }
+
+    .direction-arrow-track::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 8px solid #FDE047;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    .pixel-row-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 4px;
+      border-radius: 12px;
+      transition: background 0.12s ease;
+    }
+
+    .pixel-row-line:hover {
+      background: rgba(37, 99, 235, 0.04);
+    }
+
+    /* VERTICAL DECIMAL CLUE PILL ON THE LEFT */
+    .row-clue-pill {
+      width: var(--clue-width, 64px);
+      height: var(--cell-size, 44px);
+      border-radius: 10px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1.05;
+      transition: all 0.18s ease;
+    }
+
+    .row-clue-pill.target {
+      border-color: #93C5FD;
+      background: #EFF6FF;
+      color: #1E3A8A;
+    }
+
+    .row-clue-pill.matched {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+      color: #065F46;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.18);
+    }
+
+    .row-clue-pill.wrong {
+      border-color: var(--coral);
+      background: var(--coral-soft);
+      color: #9F1239;
+    }
+
+    .row-clue-main {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .row-clue-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .pixel-cells {
+      display: flex;
+      gap: 5px;
+      touch-action: none;
+    }
+
+    .px-cell {
+      width: var(--cell-size, 44px);
+      height: var(--cell-size, 44px);
+      border-radius: 8px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: transform 0.08s ease, box-shadow 0.14s ease, border-color 0.12s ease;
+    }
+
+    .px-cell:hover { transform: scale(1.06); z-index: 2; border-color: var(--primary); }
+
+    .px-cell.scan-active {
+      outline: 3px solid #F59E0B;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+      z-index: 3;
+      transform: scale(1.08);
+    }
+
+    .px-cell.hint-row {
+      box-shadow: inset 0 0 0 2px #F59E0B;
+    }
+
+    .row-bits-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-body);
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      min-width: 92px;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    .stamps-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stamps-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    /* RIGHT PANEL */
+    .side-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      flex: 1;
+    }
+
+    .challenge-box {
+      background: linear-gradient(155deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .challenge-box h3 { margin: 0; font-size: 1rem; color: var(--ink); }
+    .challenge-box p { margin: 0; font-size: 0.83rem; color: var(--ink-body); line-height: 1.48; }
+
+    .mystery-reveal-card {
+      background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%);
+      border: 2px solid var(--mint);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      animation: popReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popReveal {
+      from { opacity: 0; transform: scale(0.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .mini-art-preview {
+      display: grid;
+      gap: 2px;
+      background: #FFFFFF;
+      border: 1.5px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-art-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 2.5px;
+    }
+
+    .puzzle-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .puzzle-pill {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink-body);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .puzzle-pill:hover { background: var(--surface-soft); border-color: #CBD5E1; }
+
+    .puzzle-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .puzzle-pill.done {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+      color: #065F46;
+    }
+
+    .puzzle-pill.done.active {
+      background: var(--mint);
+      color: #FFFFFF;
+    }
+
+    .custom-num-box {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-num-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .custom-num-row input {
+      flex: 1;
+      min-width: 180px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .custom-num-row input:focus { border-color: var(--primary); }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stat-box.mint { background: var(--mint-soft); border-color: #A7F3D0; }
+    .stat-box.mint strong { color: #065F46; }
+
+    .code-panel {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .code-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #93C5FD;
+    }
+
+    .code-lines {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem;
+      line-height: 1.65;
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .code-line.rle-row {
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .rle-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      margin-right: 4px;
+      font-size: 0.73rem;
+    }
+
+    .explain-card {
+      background: var(--amber-soft);
+      border: 1px solid #FDE68A;
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #78350F;
+    }
+
+    .feedback {
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-body);
+    }
+
+    .feedback.ok { background: var(--mint-soft); border-color: var(--mint); color: #065F46; }
+    .feedback.err { background: var(--coral-soft); border-color: var(--coral); color: #9F1239; }
+
+    .meter-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #059669 0%, #10B981 100%);
+      transition: width 0.25s ease;
+    }
+
+    .transmit-grid-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      background: #0F172A;
+      border-radius: 14px;
+      padding: 14px;
+      color: #FFFFFF;
+    }
+
+    .mini-receiver {
+      display: grid;
+      gap: 2px;
+      background: #1E293B;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    .mini-px {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: #334155;
+      transition: background 0.12s ease;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 10px 10px 20px; }
+      .stats-strip { grid-template-columns: 1fr; }
+      .row-bits-preview { display: none; }
+      .px-cell { border-radius: 5px; }
+    }
+
+    /* PRINT PREVIEW & PRINTABLE WORKSHEETS */
+    .print-preview-wrap {
+      padding: 16px;
+      background: #E2E8F0;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+
+    .print-a4-page {
+      width: 100%;
+      max-width: 680px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      padding: 20px 22px;
+      color: #0F172A;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .print-a4-page.two-up {
+      gap: 14px;
+      padding: 14px 18px;
+    }
+
+    .print-cut-line {
+      border-top: 1.5px dashed #94A3B8;
+      margin: 2px 0;
+      position: relative;
+      text-align: center;
+    }
+
+    .print-cut-line span {
+      position: relative;
+      top: -9px;
+      background: #FFFFFF;
+      padding: 0 8px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #64748B;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .sheet-card {
+      border: 1.8px solid #0F172A;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #FFFFFF;
+    }
+
+    .two-up .sheet-card {
+      padding: 10px 12px;
+      gap: 7px;
+    }
+
+    .sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1.5px solid #CBD5E1;
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0F172A;
+      margin: 0;
+    }
+
+    .two-up .sheet-title { font-size: 0.9rem; }
+
+    .sheet-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .sheet-meta-fields {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .sheet-line {
+      display: inline-block;
+      border-bottom: 1.3px solid #475569;
+      min-width: 110px;
+      height: 13px;
+    }
+
+    .sheet-instructions {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: #1E293B;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .two-up .sheet-instructions {
+      font-size: 0.69rem;
+      padding: 6px 8px;
+    }
+
+    .sheet-board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin: 2px 0;
+    }
+
+    .sheet-header-row {
+      display: grid;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-num-col-hdr {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #334155;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .sheet-dir-banner {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.58rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sheet-dir-line {
+      flex: 1;
+      height: 2px;
+      background: #FDE047;
+      position: relative;
+      min-width: 12px;
+    }
+
+    .sheet-dir-line::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: -3px;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 6px solid #FDE047;
+    }
+
+    .sheet-row {
+      display: grid;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-clue-box {
+      border: 1.6px solid #0F172A;
+      border-radius: 7px;
+      height: 100%;
+      min-height: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+      background: #F8FAFC;
+    }
+
+    .sheet-clue-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.05;
+    }
+
+    .sheet-clue-num.blank {
+      border-bottom: 1.5px solid #475569;
+      min-width: 34px;
+      height: 16px;
+      display: inline-block;
+    }
+
+    .sheet-clue-sub {
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+
+    .sheet-cells {
+      display: grid;
+      gap: 3px;
+    }
+
+    .sheet-cell {
+      border: 1.6px solid #0F172A;
+      border-radius: 4px;
+      background: #FFFFFF;
+      aspect-ratio: 1 / 1;
+    }
+
+    .sheet-bin-write {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748B;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      text-align: center;
+      border: 1px dashed #94A3B8;
+      border-radius: 6px;
+      padding: 5px 6px;
+    }
+
+    .sheet-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px dashed #CBD5E1;
+      padding-top: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #1E293B;
+    }
+
+    .sheet-teacher-key {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #475569;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .print-type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .print-type-btn {
+      text-align: left;
+      border: 1.8px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .print-type-btn:hover { border-color: var(--primary); }
+    .print-type-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .print-type-btn strong {
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .print-type-btn span {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .print-select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+      font-family: inherit;
+    }
+
+    .print-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-body);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .print-check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .print-type-grid { grid-template-columns: 1fr; }
+      .print-a4-page { padding: 12px; }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #confettiCanvas,
+      .topbar,
+      #rightCard,
+      #leftCardHead,
+      #canvasStage {
+        display: none !important;
+      }
+      .app {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .workspace {
+        display: block !important;
+      }
+      #leftCard {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+      }
+      #printPreviewStage {
+        display: block !important;
+        padding: 0 !important;
+        background: transparent !important;
+        overflow: visible !important;
+      }
+      .print-a4-page {
+        max-width: none !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="5" height="5" rx="1" fill="#FDE047"/>
+            <rect x="9.5" y="3" width="5" height="5" rx="1" fill="#FFFFFF"/>
+            <rect x="16" y="3" width="5" height="5" rx="1" fill="#38BDF8"/>
+            <rect x="3" y="9.5" width="5" height="5" rx="1" fill="#FFFFFF"/>
+            <rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#34D399"/>
+            <rect x="16" y="9.5" width="5" height="5" rx="1" fill="#FFFFFF"/>
+            <rect x="3" y="16" width="5" height="5" rx="1" fill="#FB7185"/>
+            <rect x="9.5" y="16" width="5" height="5" rx="1" fill="#FFFFFF"/>
+            <rect x="16" y="16" width="5" height="5" rx="1" fill="#FDE047"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Taller de Pixel Art: Binario Misterioso</h1>
+          <p>Convierte los números verticales a binario y descubre qué dibujo se esconde</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Modos del taller">
+        <button type="button" class="mode-btn active" data-mode="decode">Adivina el Dibujo</button>
+        <button type="button" class="mode-btn" data-mode="draw">Dibuja y Crea Reto</button>
+        <button type="button" class="mode-btn" data-mode="transmit">Simula Envío</button>
+        <button type="button" class="mode-btn" data-mode="print">Imprimir</button>
+      </nav>
+
+      <div class="top-controls">
+        <div class="seg-group" id="sizeGroup" aria-label="Tamaño de cuadrícula">
+          <button type="button" class="seg-btn active" data-size="5">5×5 (0–31)</button>
+          <button type="button" class="seg-btn" data-size="8">8×8 (0–255)</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="autoCheckToggleBtn" title="Si está en OFF, compruebas al final para no dar pistas mientras pintas">
+          <span>Auto: OFF</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="liveSumToggleBtn" title="Mostrar u ocultar cuánto llevas sumado en cada fila">
+          <span>Suma: OFF</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="showBitsToggle" title="Mostrar u ocultar 0 y 1 dentro de las casillas">
+          <span style="font-family:monospace;">01</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="soundBtn" title="Activar o silenciar sonido" aria-label="Sonido">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="fsBtn" title="Pantalla completa" aria-label="Pantalla completa">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: VERTICAL DECIMAL CLUES + PIXEL GRID / PRINT PREVIEW -->
+      <section class="card" id="leftCard">
+        <div class="card-head" id="leftCardHead">
+          <div class="card-title" id="leftCardTitle">Cuadrícula misteriosa</div>
+          <span class="pill-tag" id="leftStatusBadge">5 × 5 · Números del 0 al 31</span>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <div class="toolbar-row">
+            <div class="palette" id="paletteWrap"></div>
+            <div class="tool-actions" id="canvasToolActions">
+              <button type="button" class="btn-sm" id="invertBtn">Invertir</button>
+              <button type="button" class="btn-sm" id="clearBtn">Limpiar</button>
+            </div>
+          </div>
+
+          <div class="pixel-board-wrap">
+            <div class="pixel-rows-shell" id="pixelGridShell"></div>
+          </div>
+
+          <div class="stamps-bar" id="stampsBar">
+            <span class="stamps-label">Plantillas para editar:</span>
+            <button type="button" class="btn-sm" data-stamp="heart">Corazón</button>
+            <button type="button" class="btn-sm" data-stamp="smile">Cara feliz</button>
+            <button type="button" class="btn-sm" data-stamp="tree">Árbol</button>
+            <button type="button" class="btn-sm" data-stamp="house">Casa</button>
+            <button type="button" class="btn-sm" data-stamp="rocket">Cohete</button>
+          </div>
+        </div>
+
+        <div class="print-preview-wrap" id="printPreviewStage" style="display:none;"></div>
+      </section>
+
+      <!-- RIGHT: MYSTERY CHALLENGE CONTROLS / LIVE ENCODING / TRANSMIT / PRINT CONFIG -->
+      <section class="card" id="rightCard">
+        <div class="card-head">
+          <div class="card-title" id="rightCardTitle">Reto secreto #1</div>
+          <span class="pill-tag" id="rightBadge">Sin pistas</span>
+        </div>
+        <div class="side-body" id="sidePanel"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const PALETTE = [
+        { code: '0', name: 'Apagado (0)', short: 'B', color: '#FFFFFF', text: '#94A3B8' },
+        { code: '1', name: 'Encendido (1)', short: 'N', color: '#0F2942', text: '#FFFFFF' }
+      ];
+
+      // Mystery puzzles: secretName is NEVER shown before solving!
+      const PUZZLES_5 = [
+        { secretName: 'Corazón',           nums: [10, 31, 31, 14, 4] },
+        { secretName: 'Cara sonriente',    nums: [10, 0, 17, 14, 0] },
+        { secretName: 'Casa',              nums: [4, 14, 31, 27, 27] },
+        { secretName: 'Árbol',             nums: [4, 14, 31, 4, 4] },
+        { secretName: 'Trofeo',            nums: [31, 31, 14, 4, 14] },
+        { secretName: 'Reloj de arena',    nums: [31, 14, 4, 14, 31] },
+        { secretName: 'Corona',            nums: [17, 21, 31, 31, 0] },
+        { secretName: 'Cohete',            nums: [4, 14, 14, 31, 21] }
+      ];
+
+      const PUZZLES_8 = [
+        { secretName: 'Cara sonriente',    nums: [60, 66, 165, 129, 165, 153, 66, 60] },
+        { secretName: 'Corazón',           nums: [102, 255, 255, 255, 126, 60, 24, 0] },
+        { secretName: 'Fantasma',          nums: [60, 126, 219, 255, 255, 255, 255, 170] },
+        { secretName: 'Cohete espacial',   nums: [24, 60, 60, 126, 126, 255, 90, 129] },
+        { secretName: 'Copa de campeón',   nums: [255, 255, 126, 60, 24, 24, 60, 126] },
+        { secretName: 'Nota musical',      nums: [12, 14, 15, 9, 8, 56, 120, 48] }
+      ];
+
+      const STAMPS = {
+        5: {
+          heart:  [10, 31, 31, 14, 4],
+          smile:  [10, 0, 17, 14, 0],
+          tree:   [4, 14, 31, 4, 4],
+          house:  [4, 14, 31, 27, 27],
+          rocket: [4, 14, 14, 31, 21]
+        },
+        8: {
+          heart:  [102, 255, 255, 255, 126, 60, 24, 0],
+          smile:  [60, 66, 165, 129, 165, 153, 66, 60],
+          tree:   [24, 60, 126, 255, 24, 24, 24, 24],
+          house:  [24, 60, 126, 255, 195, 219, 219, 255],
+          rocket: [24, 60, 60, 126, 126, 255, 90, 129]
+        }
+      };
+
+      const state = {
+        mode: 'decode', // 'decode' | 'draw' | 'transmit' | 'print'
+        size: 5,
+        activeColorIdx: 1,
+        autoCheck: false,     // OFF by default so kids calculate mentally first!
+        showLiveSum: false,   // OFF by default so they don't brute-force!
+        showBitsInCells: true,
+        soundOn: true,
+        grid: [],
+        puzzleIdx: 0,
+        targetNums: [...PUZZLES_5[0].nums],
+        secretLabel: PUZZLES_5[0].secretName,
+        isCustomPuzzle: false,
+        solvedSet: new Set(),
+        puzzleChecked: false,
+        puzzleSolved: false,
+        errorRows: new Set(),
+        hintRow: -1,
+        // Transmit
+        txRunning: false,
+        txStep: 0,
+        txTimer: null,
+        // Print studio
+        printType: 'challenge', // 'challenge' | 'create'
+        printPuzzleChoice: '0', // '0'..'N-1' | 'current' | 'custom'
+        printCustomNums: '',
+        printIncludeBinCol: true,
+        printTwoUp: false,
+        printTeacherKey: false
+      };
+
+      let audioCtx = null;
+      function beep(freq = 540, dur = 0.05) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        } catch (e) {}
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#2563EB', '#059669', '#F59E0B', '#E11D48', '#0F2942'];
+        const pieces = Array.from({ length: 70 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 100,
+          w: 8 + Math.random() * 6,
+          h: 6 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 6,
+          vy: 3 + Math.random() * 4.5,
+          rot: Math.random() * 6.28,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        let frame = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frame++;
+          if (frame < 130) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        tick();
+      }
+
+      function createEmptyGrid(n) {
+        return Array.from({ length: n }, () => Array(n).fill(0));
+      }
+
+      function numsToGrid(nums, n) {
+        return nums.slice(0, n).map((num) => {
+          const clamped = Math.max(0, Math.min((1 << n) - 1, Number(num) || 0));
+          const row = [];
+          for (let c = 0; c < n; c++) {
+            row.push((clamped >> (n - 1 - c)) & 1);
+          }
+          return row;
+        });
+      }
+
+      function rowToDecimal(row) {
+        const n = row.length;
+        return row.reduce((acc, bit, idx) => acc + (bit ? (1 << (n - 1 - idx)) : 0), 0);
+      }
+
+      function encodeRowRle(row) {
+        const runs = [];
+        let cur = row[0];
+        let count = 1;
+        for (let i = 1; i < row.length; i++) {
+          if (row[i] === cur) {
+            count++;
+          } else {
+            runs.push({ count, short: PALETTE[cur].short, color: PALETTE[cur].color, text: cur === 1 ? '#FFFFFF' : '#0F2942' });
+            cur = row[i];
+            count = 1;
+          }
+        }
+        runs.push({ count, short: PALETTE[cur].short, color: PALETTE[cur].color, text: cur === 1 ? '#FFFFFF' : '#0F2942' });
+        return runs;
+      }
+
+      function selectPuzzle(idx, customNums = null, customLabel = '') {
+        const list = state.size === 5 ? PUZZLES_5 : PUZZLES_8;
+        if (customNums) {
+          state.puzzleIdx = -1;
+          state.isCustomPuzzle = true;
+          state.targetNums = customNums.slice(0, state.size);
+          state.secretLabel = customLabel || 'Creación de clase';
+        } else {
+          state.puzzleIdx = idx % list.length;
+          state.isCustomPuzzle = false;
+          state.targetNums = [...list[state.puzzleIdx].nums];
+          state.secretLabel = list[state.puzzleIdx].secretName;
+        }
+        state.grid = createEmptyGrid(state.size);
+        state.puzzleChecked = false;
+        state.puzzleSolved = false;
+        state.errorRows.clear();
+        state.hintRow = -1;
+        renderAll();
+      }
+
+      function renderPalette() {
+        const wrap = document.getElementById('paletteWrap');
+        wrap.innerHTML = PALETTE.map((sw, idx) => `
+          <button type="button" class="swatch-btn ${state.activeColorIdx === idx ? 'active' : ''}" data-sw="${idx}">
+            <span class="swatch-dot" style="background:${sw.color};"></span>
+            <span>${sw.name}</span>
+            <span class="swatch-code">${sw.code}</span>
+          </button>
+        `).join('');
+        wrap.querySelectorAll('[data-sw]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.activeColorIdx = Number(b.dataset.sw);
+            beep(620, 0.04);
+            renderPalette();
+          });
+        });
+      }
+
+      function renderGrid() {
+        const n = state.size;
+        const shell = document.getElementById('pixelGridShell');
+        const cellSize = n === 5 ? (window.innerWidth < 520 ? 44 : 56) : (window.innerWidth < 520 ? 30 : 42);
+        const clueWidth = n === 5 ? 64 : 68;
+        shell.style.setProperty('--cell-size', `${cellSize}px`);
+        shell.style.setProperty('--clue-width', `${clueWidth}px`);
+        shell.style.setProperty('--cols', String(n));
+
+        const headerHtml = `
+          <div class="weights-row">
+            <span class="weights-spacer-left">${state.mode === 'decode' ? 'Números' : 'Valor fila'}</span>
+            <div class="direction-bar" aria-label="Lectura binaria de izquierda a derecha">
+              <span class="direction-label">De izquierda a derecha</span>
+              <span class="direction-arrow-track" aria-hidden="true"></span>
+            </div>
+            <span class="row-bits-preview" style="background:#F1F5F9; color:var(--muted); border-color:transparent;">Binario</span>
+          </div>
+        `;
+
+        const rowsHtml = state.grid.map((row, r) => {
+          const currentDec = rowToDecimal(row);
+          const targetDec = state.targetNums[r] ?? 0;
+          const isMatch = currentDec === targetDec;
+          const revealRowStatus = state.mode === 'decode' && (state.autoCheck || state.puzzleChecked || state.puzzleSolved);
+          const isMatched = revealRowStatus && isMatch;
+          const isWrong = state.mode === 'decode' && state.errorRows.has(r);
+
+          const clueClass = state.mode === 'decode'
+            ? (isMatched ? 'matched' : (isWrong ? 'wrong' : 'target'))
+            : '';
+
+          const mainNum = state.mode === 'decode' ? targetDec : currentDec;
+          let subText = `Fila ${r + 1}`;
+          if (state.mode === 'decode') {
+            if (isMatched) subText = '¡Correcta!';
+            else if (isWrong) subText = 'Revisa';
+            else if (state.showLiveSum) subText = `Llevas ${currentDec}`;
+          }
+
+          return `
+            <div class="pixel-row-line">
+              <div class="row-clue-pill ${clueClass}">
+                <span class="row-clue-main">${mainNum}</span>
+                <span class="row-clue-sub">${subText}</span>
+              </div>
+              <div class="pixel-cells">
+                ${row.map((val, c) => {
+                  const sw = PALETTE[val];
+                  const isScan = state.mode === 'transmit' && state.txRunning && (r * n + c) === state.txStep - 1;
+                  const isHint = state.mode === 'decode' && state.hintRow === r;
+                  return `<button
+                    type="button"
+                    class="px-cell ${isScan ? 'scan-active' : ''} ${isHint ? 'hint-row' : ''}"
+                    data-r="${r}"
+                    data-c="${c}"
+                    style="background:${sw.color}; color:${sw.text};"
+                    aria-label="Fila ${r + 1} columna ${c + 1}, ${val ? 'encendido' : 'apagado'}"
+                  >${state.showBitsInCells ? sw.code : ''}</button>`;
+                }).join('')}
+              </div>
+              <span class="row-bits-preview">${row.join('')}</span>
+            </div>
+          `;
+        }).join('');
+
+        shell.innerHTML = headerHtml + rowsHtml;
+
+        // Pointer paint + drag support
+        let painting = false;
+        let paintValue = state.activeColorIdx;
+
+        const applyCell = (el) => {
+          if (!el || !el.classList.contains('px-cell')) return;
+          if (state.mode === 'transmit' && state.txRunning) return;
+          const r = Number(el.dataset.r);
+          const c = Number(el.dataset.c);
+          if (state.grid[r][c] !== paintValue) {
+            state.grid[r][c] = paintValue;
+            state.errorRows.delete(r);
+            state.puzzleChecked = false;
+            state.puzzleSolved = false;
+            state.hintRow = -1;
+
+            if (state.mode === 'decode' && state.autoCheck) {
+              const allOk = state.grid.every((row, idx) => rowToDecimal(row) === state.targetNums[idx]);
+              if (allOk) {
+                state.puzzleSolved = true;
+                if (!state.isCustomPuzzle) state.solvedSet.add(`${state.size}-${state.puzzleIdx}`);
+                beep(880, 0.14);
+                launchConfetti();
+              } else if (rowToDecimal(state.grid[r]) === state.targetNums[r]) {
+                beep(760, 0.08);
+              } else {
+                beep(paintValue === 0 ? 320 : 520 + r * 20, 0.03);
+              }
+            } else {
+              beep(paintValue === 0 ? 320 : 520 + r * 20, 0.03);
+            }
+
+            renderGrid();
+            renderSidePanel();
+          }
+        };
+
+        shell.onpointerdown = (e) => {
+          const cell = e.target.closest('.px-cell');
+          if (!cell) return;
+          e.preventDefault();
+          const r = Number(cell.dataset.r);
+          const c = Number(cell.dataset.c);
+          paintValue = (state.grid[r][c] === state.activeColorIdx) ? 0 : state.activeColorIdx;
+          painting = true;
+          applyCell(cell);
+        };
+
+        window.onpointermove = (e) => {
+          if (!painting) return;
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const cell = el && el.closest ? el.closest('.px-cell') : null;
+          if (cell) applyCell(cell);
+        };
+
+        window.onpointerup = () => { painting = false; };
+      }
+
+      function renderMiniArt(grid) {
+        const n = grid.length;
+        return `
+          <div class="mini-art-preview" style="grid-template-columns: repeat(${n}, 1fr);">
+            ${grid.flatMap((row) => row.map((v) => `
+              <div class="mini-art-dot" style="background:${v ? '#0F2942' : '#F1F5F9'};"></div>
+            `)).join('')}
+          </div>
+        `;
+      }
+
+      function getPrintSpec() {
+        const n = state.size;
+        const maxDec = (1 << n) - 1;
+        const list = n === 5 ? PUZZLES_5 : PUZZLES_8;
+        if (state.printPuzzleChoice === 'custom') {
+          const parsed = (state.printCustomNums || '').split(/[\s,;]+/).filter(Boolean)
+            .map((v) => Math.max(0, Math.min(maxDec, parseInt(v, 10) || 0)));
+          const nums = Array.from({ length: n }, (_, i) => parsed[i] ?? 0);
+          return { titleTag: 'Reto personalizado', secretName: 'Reto personalizado', nums };
+        }
+        if (state.printPuzzleChoice === 'current') {
+          const nums = state.grid.map((row) => rowToDecimal(row));
+          return { titleTag: 'Reto propio del aula', secretName: 'Dibujo creado en clase', nums };
+        }
+        const idx = Math.max(0, Math.min(list.length - 1, parseInt(state.printPuzzleChoice, 10) || 0));
+        return {
+          titleTag: `Reto secreto #${idx + 1}`,
+          secretName: list[idx].secretName,
+          nums: [...list[idx].nums]
+        };
+      }
+
+      function buildPrintableCardHtml(spec) {
+        const n = state.size;
+        const maxDec = (1 << n) - 1;
+        const isCreate = state.printType === 'create';
+        const twoUp = state.printTwoUp;
+        const showBinCol = state.printIncludeBinCol;
+
+        const clueW = twoUp ? 60 : 68;
+        const cellPx = twoUp ? (n === 5 ? 32 : 22) : (n === 5 ? 40 : 28);
+        const binW = twoUp ? (n === 5 ? 92 : 124) : (n === 5 ? 104 : 142);
+
+        const colTemplate = showBinCol
+          ? `${clueW}px ${n * cellPx + (n - 1) * 3}px ${binW}px`
+          : `${clueW}px ${n * cellPx + (n - 1) * 3}px`;
+
+        const sheetHeading = isCreate
+          ? 'Crea tu propio dibujo y codifica en binario'
+          : `Descifra el dibujo secreto · ${spec.titleTag}`;
+
+        const sheetInstructions = isCreate
+          ? `<strong>Instrucciones:</strong> 1) Inventa una figura pintando cuadrados (negro = <code>1</code>, blanco = <code>0</code>). 2) Lee cada fila <strong>de izquierda a derecha</strong> y escribe su número decimal a la izquierda. 3) Pasa los números verticales a un compañero para que adivine tu dibujo.`
+          : `<strong>Instrucciones:</strong> Convierte cada <strong>número vertical</strong> de la izquierda a binario <strong>de izquierda a derecha</strong> (<code>1</code> = pintar cuadro, <code>0</code> = dejar en blanco) y descubre qué figura secreta aparece.`;
+
+        const blankBitsMask = Array.from({ length: n }, () => '_').join(' ');
+
+        return `
+          <article class="sheet-card">
+            <div class="sheet-top">
+              <div>
+                <h2 class="sheet-title">${sheetHeading}</h2>
+                <div class="sheet-sub">Taller de Pixel Art Binario · Cuadrícula ${n}×${n} (números del 0 al ${maxDec})</div>
+              </div>
+              <div class="sheet-meta-fields">
+                <span>Nombre: <span class="sheet-line"></span></span>
+                <span>Fecha: <span class="sheet-line" style="min-width:74px;"></span></span>
+              </div>
+            </div>
+
+            <div class="sheet-instructions">${sheetInstructions}</div>
+
+            <div class="sheet-board">
+              <div class="sheet-header-row" style="grid-template-columns:${colTemplate};">
+                <div class="sheet-num-col-hdr">${isCreate ? 'Núm. (0–' + maxDec + ')' : 'Números'}</div>
+                <div class="sheet-dir-banner">
+                  <span>DE IZQUIERDA A DERECHA</span>
+                  <span class="sheet-dir-line" aria-hidden="true"></span>
+                </div>
+                ${showBinCol ? `<div class="sheet-num-col-hdr">Binario (${n} bits)</div>` : ''}
+              </div>
+
+              ${spec.nums.map((num, rIdx) => `
+                <div class="sheet-row" style="grid-template-columns:${colTemplate};">
+                  <div class="sheet-clue-box" style="min-height:${cellPx}px;">
+                    ${isCreate
+                      ? `<span class="sheet-clue-num blank" aria-hidden="true"></span><span class="sheet-clue-sub">Fila ${rIdx + 1}</span>`
+                      : `<span class="sheet-clue-num">${num}</span><span class="sheet-clue-sub">Fila ${rIdx + 1}</span>`
+                    }
+                  </div>
+                  <div class="sheet-cells" style="grid-template-columns: repeat(${n}, ${cellPx}px);">
+                    ${Array.from({ length: n }, () => `<div class="sheet-cell" style="width:${cellPx}px; height:${cellPx}px;"></div>`).join('')}
+                  </div>
+                  ${showBinCol ? `<div class="sheet-bin-write" style="padding:${twoUp ? '2px 4px' : '5px 6px'}; font-size:${twoUp ? '0.62rem' : '0.72rem'};">${blankBitsMask}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="sheet-footer">
+              <span>${isCreate
+                ? 'Título secreto (solo lo sabes tú): __________________________'
+                : '¿Qué dibujo secreto has descubierto?: ________________________'
+              }</span>
+              ${(!isCreate && state.printTeacherKey) ? `
+                <span class="sheet-teacher-key">Clave docente: ${spec.secretName}</span>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderPrintPreview() {
+        const host = document.getElementById('printPreviewStage');
+        if (!host) return;
+        const spec = getPrintSpec();
+        const cardHtml = buildPrintableCardHtml(spec);
+        host.innerHTML = `
+          <div class="print-a4-page ${state.printTwoUp ? 'two-up' : ''}">
+            ${cardHtml}
+            ${state.printTwoUp ? `
+              <div class="print-cut-line"><span>✂ Línea de corte · 2 fichas por folio A4</span></div>
+              ${cardHtml}
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderSidePanel() {
+        const panel = document.getElementById('sidePanel');
+        const n = state.size;
+        const maxDec = (1 << n) - 1;
+        const totalPixels = n * n;
+        const allRuns = state.grid.map((row) => encodeRowRle(row));
+        const totalRleTokens = allRuns.reduce((acc, rowRuns) => acc + rowRuns.length, 0);
+        const rlePct = Math.max(0, Math.round((1 - totalRleTokens / totalPixels) * 100));
+
+        document.getElementById('leftStatusBadge').textContent = `${n} × ${n} · Números del 0 al ${maxDec}`;
+
+        if (state.mode === 'decode') {
+          const list = n === 5 ? PUZZLES_5 : PUZZLES_8;
+          const solvedRows = state.grid.filter((row, r) => rowToDecimal(row) === state.targetNums[r]).length;
+          const displayTitle = state.isCustomPuzzle ? 'Reto personalizado' : `Reto secreto #${state.puzzleIdx + 1}`;
+
+          document.getElementById('leftCardTitle').textContent = 'Descubre qué dibujo se esconde';
+          document.getElementById('rightCardTitle').textContent = state.puzzleSolved ? `¡Descubierto: ${state.secretLabel}!` : displayTitle;
+          document.getElementById('rightBadge').textContent = state.puzzleSolved
+            ? 'Completado'
+            : (state.autoCheck ? `${solvedRows} / ${n} filas` : 'Adivina el dibujo');
+          document.getElementById('stampsBar').style.display = 'none';
+          document.getElementById('canvasToolActions').style.display = 'flex';
+
+          panel.innerHTML = `
+            ${state.puzzleSolved ? `
+              <div class="mystery-reveal-card">
+                ${renderMiniArt(state.grid)}
+                <div>
+                  <strong style="display:block; font-size:1.08rem; color:#065F46;">¡Misterio resuelto! Era: ${state.secretLabel}</strong>
+                  <span style="display:block; font-size:0.84rem; color:#047857; margin-top:4px;">Habéis convertido correctamente los ${n} números verticales a código binario.</span>
+                </div>
+              </div>
+            ` : `
+              <div class="challenge-box">
+                <h3>Tu misión</h3>
+                <p>No sabes qué figura hay escondida. Convierte cada <strong>número vertical</strong> de la izquierda a binario (de izquierda a derecha) para revelar el dibujo secreto y pulsa <strong>Comprobar dibujo</strong>.</p>
+              </div>
+            `}
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+                <span style="font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em;">Retos secretos (${n}×${n})</span>
+                <button type="button" class="btn-sm" id="randomPuzzleBtn">Sorpresa aleatoria</button>
+              </div>
+              <div class="puzzle-pills">
+                ${list.map((_, i) => {
+                  const isDone = state.solvedSet.has(`${n}-${i}`);
+                  return `<button type="button" class="puzzle-pill ${state.puzzleIdx === i ? 'active' : ''} ${isDone ? 'done' : ''}" data-puz="${i}">Reto ${i + 1}${isDone ? ' ✓' : ''}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="custom-num-box">
+              <strong style="font-size:0.82rem; color:var(--ink);">O introduce tus propios números en vertical (0 a ${maxDec}):</strong>
+              <div class="custom-num-row">
+                <input id="customNumsInput" type="text" placeholder="Ej: 10, 12, 7..." value="${state.targetNums.join(', ')}" aria-label="Números en vertical separados por comas" />
+                <button type="button" class="btn-sm primary" id="applyCustomNumsBtn">Cargar</button>
+              </div>
+            </div>
+
+            ${(!state.puzzleSolved && state.puzzleChecked && state.errorRows.size > 0) ? `
+              <div class="feedback err">
+                Todavía no coincide del todo: revisa las filas marcadas en rojo (${Array.from(state.errorRows).map((r) => `Fila ${r + 1}`).join(', ')}).
+              </div>
+            ` : (!state.puzzleSolved ? `
+              <div class="explain-card">
+                <strong>Sin pistas activas:</strong> cada casilla apagada vale <code>0</code> y cada encendida vale <code>1</code>. Si el grupo necesita ayuda, activa <em>Suma</em> o <em>Auto</em> arriba.
+              </div>
+            ` : '')}
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn-sm mint" id="checkDecodeBtn" style="flex:1; justify-content:center; padding:11px;">Comprobar dibujo</button>
+              <button type="button" class="btn-sm" id="hintRowBtn" style="padding:11px 12px;" title="Resuelve la primera fila pendiente">Pista (1 fila)</button>
+              <button type="button" class="btn-sm primary" id="nextDecodeBtn" style="padding:11px 14px;">Siguiente reto</button>
+            </div>
+          `;
+
+          panel.querySelectorAll('[data-puz]').forEach((b) => {
+            b.addEventListener('click', () => {
+              beep(600, 0.05);
+              selectPuzzle(Number(b.dataset.puz));
+            });
+          });
+
+          document.getElementById('randomPuzzleBtn').addEventListener('click', () => {
+            let pick = Math.floor(Math.random() * list.length);
+            if (list.length > 1 && pick === state.puzzleIdx) pick = (pick + 1) % list.length;
+            beep(660, 0.06);
+            selectPuzzle(pick);
+          });
+
+          document.getElementById('applyCustomNumsBtn').addEventListener('click', () => {
+            const raw = document.getElementById('customNumsInput').value;
+            const parsed = raw.split(/[\s,;]+/).filter(Boolean).map((v) => Math.max(0, Math.min(maxDec, parseInt(v, 10) || 0)));
+            while (parsed.length < n) parsed.push(0);
+            beep(660, 0.06);
+            selectPuzzle(-1, parsed.slice(0, n), 'Dibujo personalizado');
+          });
+
+          document.getElementById('checkDecodeBtn').addEventListener('click', () => {
+            const errs = new Set();
+            state.grid.forEach((row, r) => {
+              if (rowToDecimal(row) !== state.targetNums[r]) errs.add(r);
+            });
+            state.errorRows = errs;
+            state.puzzleChecked = true;
+            state.puzzleSolved = errs.size === 0;
+            if (state.puzzleSolved) {
+              if (!state.isCustomPuzzle) state.solvedSet.add(`${n}-${state.puzzleIdx}`);
+              beep(880, 0.14);
+              launchConfetti();
+            } else {
+              beep(220, 0.12);
+            }
+            renderGrid();
+            renderSidePanel();
+          });
+
+          document.getElementById('hintRowBtn').addEventListener('click', () => {
+            const targetRowIdx = state.grid.findIndex((row, r) => rowToDecimal(row) !== state.targetNums[r]);
+            if (targetRowIdx === -1) return;
+            const num = state.targetNums[targetRowIdx];
+            for (let c = 0; c < n; c++) {
+              state.grid[targetRowIdx][c] = (num >> (n - 1 - c)) & 1;
+            }
+            state.hintRow = targetRowIdx;
+            state.errorRows.delete(targetRowIdx);
+            beep(720, 0.08);
+            const allOk = state.grid.every((row, idx) => rowToDecimal(row) === state.targetNums[idx]);
+            if (allOk) {
+              state.puzzleSolved = true;
+              state.puzzleChecked = true;
+              if (!state.isCustomPuzzle) state.solvedSet.add(`${n}-${state.puzzleIdx}`);
+              launchConfetti();
+            }
+            renderGrid();
+            renderSidePanel();
+          });
+
+          document.getElementById('nextDecodeBtn').addEventListener('click', () => {
+            const next = state.puzzleIdx < 0 ? 0 : (state.puzzleIdx + 1) % list.length;
+            beep(600, 0.05);
+            selectPuzzle(next);
+          });
+        } else if (state.mode === 'draw') {
+          const rowDecimals = state.grid.map((row) => rowToDecimal(row));
+          document.getElementById('leftCardTitle').textContent = 'Dibuja y obtén tus números';
+          document.getElementById('rightCardTitle').textContent = 'Código generado';
+          document.getElementById('rightBadge').textContent = `${totalPixels} bits`;
+          document.getElementById('stampsBar').style.display = 'flex';
+          document.getElementById('canvasToolActions').style.display = 'flex';
+
+          panel.innerHTML = `
+            <div class="stats-strip">
+              <div class="stat-box">
+                <span>Números verticales</span>
+                <strong>${n} filas</strong>
+              </div>
+              <div class="stat-box">
+                <span>Bloques RLE</span>
+                <strong>${totalRleTokens} grupos</strong>
+              </div>
+              <div class="stat-box mint">
+                <span>Ahorro RLE</span>
+                <strong>${rlePct}%</strong>
+              </div>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-panel-head">
+                <span>Lista vertical decimal → binario</span>
+                <button type="button" class="btn-sm" id="copyNumsBtn" style="padding:3px 9px; font-size:0.71rem;">Copiar números</button>
+              </div>
+              <div class="code-lines">
+                ${state.grid.map((row, idx) => `
+                  <div class="code-line">
+                    <span><strong style="color:#FDE047;">F${idx + 1}: ${rowDecimals[idx]}</strong></span>
+                    <span style="letter-spacing:0.12em; color:#E2E8F0;">${row.join('')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="code-panel" style="background:#132338;">
+              <div class="code-panel-head" style="color:#6EE7B7;">
+                <span>Compresión RLE (repeticiones por fila)</span>
+                <span>${totalRleTokens} bloques</span>
+              </div>
+              <div class="code-lines" style="max-height:170px;">
+                ${allRuns.map((runs, idx) => `
+                  <div class="code-line rle-row">
+                    <span style="color:#94A3B8; min-width:26px;">F${idx + 1}:</span>
+                    <span>${runs.map((r) => `<span class="rle-chip" style="background:${r.color}; color:${r.text}; border:1px solid rgba(255,255,255,0.25);">${r.count}${r.short}</span>`).join('')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn-sm amber" id="launchAsChallengeBtn" style="flex:1; justify-content:center; padding:11px;">
+                Ocultar dibujo y lanzar como reto a un compañero
+              </button>
+            </div>
+          `;
+
+          document.getElementById('copyNumsBtn').addEventListener('click', (e) => {
+            const txt = rowDecimals.join(', ');
+            const btn = e.currentTarget;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).catch(() => {});
+            }
+            btn.textContent = '¡Copiado!';
+            setTimeout(() => { btn.textContent = 'Copiar números'; }, 1400);
+          });
+
+          document.getElementById('launchAsChallengeBtn').addEventListener('click', () => {
+            const decimals = state.grid.map((r) => rowToDecimal(r));
+            beep(720, 0.08);
+            state.mode = 'decode';
+            document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'decode'));
+            selectPuzzle(-1, decimals, 'Dibujo secreto creado en clase');
+          });
+        } else if (state.mode === 'transmit') {
+          // TRANSMIT MODE
+          document.getElementById('leftCardTitle').textContent = 'Imagen enviada píxel a píxel';
+          document.getElementById('rightCardTitle').textContent = 'Simulación de envío';
+          document.getElementById('rightBadge').textContent = `${state.txStep} / ${totalPixels}`;
+          document.getElementById('stampsBar').style.display = 'flex';
+          document.getElementById('canvasToolActions').style.display = 'none';
+
+          const txPct = Math.round((state.txStep / totalPixels) * 100);
+          panel.innerHTML = `
+            <div class="challenge-box">
+              <h3>Simulador de envío por internet</h3>
+              <p>Pulsa <strong>Enviar imagen</strong> para ver cómo la pantalla receptora reconstruye el dibujo bit a bit siguiendo cada fila de izquierda a derecha.</p>
+            </div>
+
+            <div class="transmit-grid-wrap">
+              <div class="mini-receiver" style="grid-template-columns: repeat(${n}, 1fr);">
+                ${state.grid.flatMap((row, r) => row.map((v, c) => {
+                  const idx = r * n + c;
+                  const received = idx < state.txStep;
+                  const bg = received ? PALETTE[v].color : '#1E293B';
+                  return `<div class="mini-px" style="background:${bg}; border:${received ? '1px solid rgba(255,255,255,0.22)' : '1px solid #334155'};"></div>`;
+                })).join('')}
+              </div>
+
+              <div style="flex:1; min-width:190px; display:flex; flex-direction:column; gap:10px;">
+                <div style="font-size:0.85rem; font-weight:700;">Progreso: <strong>${txPct}%</strong> (${state.txStep}/${totalPixels} bits)</div>
+                <div class="meter-bar" style="background:#334155;">
+                  <div class="meter-fill" style="width:${txPct}%;"></div>
+                </div>
+                <div style="font-size:0.78rem; color:#CBD5E1; line-height:1.45;">
+                  Sin comprimir envía <strong>${totalPixels} bits</strong>.<br/>
+                  Con compresión RLE usaría <strong>${totalRleTokens} grupos</strong> (${rlePct}% menos tráfico).
+                </div>
+              </div>
+            </div>
+
+            <div class="explain-card">
+              <strong>Conexión con Taller de Cajas:</strong> cada fila completa de la cuadrícula representa un número binario leído <strong>de izquierda a derecha</strong>.
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn-sm mint" id="startTxBtn" style="flex:1; justify-content:center; padding:10px;">
+                ${state.txRunning ? 'Enviando...' : (state.txStep === totalPixels ? 'Reenviar imagen' : 'Enviar imagen')}
+              </button>
+              <button type="button" class="btn-sm" id="resetTxBtn" style="padding:10px 14px;">Reiniciar pantalla</button>
+            </div>
+          `;
+
+          document.getElementById('startTxBtn').addEventListener('click', startTransmit);
+          document.getElementById('resetTxBtn').addEventListener('click', () => {
+            stopTransmit();
+            state.txStep = 0;
+            renderAll();
+          });
+        } else if (state.mode === 'print') {
+          const list = n === 5 ? PUZZLES_5 : PUZZLES_8;
+          document.getElementById('canvasStage').style.display = 'none';
+          document.getElementById('printPreviewStage').style.display = 'flex';
+          document.getElementById('leftCardTitle').textContent = 'Vista previa para imprimir (A4)';
+          document.getElementById('rightCardTitle').textContent = 'Imprimir plantillas de aula';
+          document.getElementById('rightBadge').textContent = state.printType === 'create' ? 'Creación libre' : 'Reto secreto';
+
+          if (!state.printCustomNums) {
+            state.printCustomNums = list[0].nums.join(', ');
+          }
+
+          panel.innerHTML = `
+            <div class="challenge-box">
+              <h3>Generador de fichas imprimibles</h3>
+              <p>Prepara plantillas en papel para repartir en clase o guardar en PDF. Elige si quieres darles un <strong>reto secreto concreto</strong> o la ficha para que <strong>creen su propio dibujo y lo codifiquen en binario</strong>.</p>
+            </div>
+
+            <div>
+              <span style="display:block; font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:7px;">1. Tipo de plantilla</span>
+              <div class="print-type-grid">
+                <button type="button" class="print-type-btn ${state.printType === 'challenge' ? 'active' : ''}" id="printTypeChallengeBtn">
+                  <strong>Reto concreto</strong>
+                  <span>Con números verticales para que el alumnado descifre el dibujo secreto.</span>
+                </button>
+                <button type="button" class="print-type-btn ${state.printType === 'create' ? 'active' : ''}" id="printTypeCreateBtn">
+                  <strong>Crea tu propio dibujo</strong>
+                  <span>Plantilla vacía para inventar una figura y codificarla en binario.</span>
+                </button>
+              </div>
+            </div>
+
+            ${state.printType === 'challenge' ? `
+              <div>
+                <label for="printChallengeSelect" style="display:block; font-size:0.75rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">2. Elige qué reto imprimir (${n}×${n})</label>
+                <select id="printChallengeSelect" class="print-select">
+                  ${list.map((p, idx) => `<option value="${idx}" ${state.printPuzzleChoice === String(idx) ? 'selected' : ''}>Reto #${idx + 1} (Solución profe: ${p.secretName})</option>`).join('')}
+                  <option value="current" ${state.printPuzzleChoice === 'current' ? 'selected' : ''}>Dibujo actual de la cuadrícula</option>
+                  <option value="custom" ${state.printPuzzleChoice === 'custom' ? 'selected' : ''}>Números personalizados en vertical...</option>
+                </select>
+                ${state.printPuzzleChoice === 'custom' ? `
+                  <div class="custom-num-row" style="margin-top:8px;">
+                    <input id="printCustomNumsInput" type="text" placeholder="Ej: 10, 31, 31, 14, 4" value="${state.printCustomNums}" style="flex:1; border:1.5px solid var(--border); border-radius:9px; padding:7px 10px; font-family:'JetBrains Mono', monospace; font-size:0.84rem; font-weight:700;" />
+                    <button type="button" class="btn-sm primary" id="applyPrintCustomBtn">Aplicar</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="explain-card">
+                <strong>Modo «Crea tu propio dibujo y codifica en binario»:</strong> la hoja se imprime con la cuadrícula en blanco y casillas vacías a la izquierda para que cada alumno invente su figura y escriba sus números verticales.
+              </div>
+            `}
+
+            <div class="custom-num-box" style="gap:9px;">
+              <strong style="font-size:0.8rem; color:var(--ink);">Opciones de impresión</strong>
+              <label class="print-check-row">
+                <input type="checkbox" id="printBinColChk" ${state.printIncludeBinCol ? 'checked' : ''} />
+                <span>Incluir columna auxiliar de unos y ceros (bits)</span>
+              </label>
+              <label class="print-check-row">
+                <input type="checkbox" id="printTwoUpChk" ${state.printTwoUp ? 'checked' : ''} />
+                <span>Ahorrar papel: 2 fichas recortables por folio A4</span>
+              </label>
+              ${state.printType === 'challenge' ? `
+                <label class="print-check-row">
+                  <input type="checkbox" id="printTeacherKeyChk" ${state.printTeacherKey ? 'checked' : ''} />
+                  <span>Mostrar clave docente en el pie (por defecto oculta)</span>
+                </label>
+              ` : ''}
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+              <button type="button" class="btn-sm mint" id="doPrintBtn" style="flex:1; justify-content:center; padding:12px;">
+                Imprimir plantilla / Guardar PDF
+              </button>
+            </div>
+          `;
+
+          renderPrintPreview();
+
+          document.getElementById('printTypeChallengeBtn').addEventListener('click', () => {
+            beep(600, 0.05);
+            state.printType = 'challenge';
+            renderSidePanel();
+          });
+
+          document.getElementById('printTypeCreateBtn').addEventListener('click', () => {
+            beep(600, 0.05);
+            state.printType = 'create';
+            renderSidePanel();
+          });
+
+          const sel = document.getElementById('printChallengeSelect');
+          if (sel) {
+            sel.addEventListener('change', (e) => {
+              state.printPuzzleChoice = e.target.value;
+              renderSidePanel();
+            });
+          }
+
+          const customBtn = document.getElementById('applyPrintCustomBtn');
+          if (customBtn) {
+            customBtn.addEventListener('click', () => {
+              state.printCustomNums = document.getElementById('printCustomNumsInput').value;
+              beep(640, 0.05);
+              renderPrintPreview();
+            });
+          }
+
+          document.getElementById('printBinColChk').addEventListener('change', (e) => {
+            state.printIncludeBinCol = e.target.checked;
+            renderPrintPreview();
+          });
+
+          document.getElementById('printTwoUpChk').addEventListener('change', (e) => {
+            state.printTwoUp = e.target.checked;
+            renderPrintPreview();
+          });
+
+          const keyChk = document.getElementById('printTeacherKeyChk');
+          if (keyChk) {
+            keyChk.addEventListener('change', (e) => {
+              state.printTeacherKey = e.target.checked;
+              renderPrintPreview();
+            });
+          }
+
+          document.getElementById('doPrintBtn').addEventListener('click', () => {
+            renderPrintPreview();
+            window.print();
+          });
+        }
+        if (state.mode !== 'print') {
+          document.getElementById('canvasStage').style.display = 'flex';
+          document.getElementById('printPreviewStage').style.display = 'none';
+        }
+      }
+
+      window.addEventListener('beforeprint', () => {
+        renderPrintPreview();
+      });
+
+      function stopTransmit() {
+        state.txRunning = false;
+        if (state.txTimer) {
+          clearInterval(state.txTimer);
+          state.txTimer = null;
+        }
+      }
+
+      function startTransmit() {
+        stopTransmit();
+        const total = state.size * state.size;
+        if (state.txStep >= total) state.txStep = 0;
+        state.txRunning = true;
+        renderSidePanel();
+        state.txTimer = setInterval(() => {
+          state.txStep++;
+          beep(440 + (state.txStep % 8) * 35, 0.025);
+          if (state.txStep >= total) {
+            stopTransmit();
+            beep(880, 0.12);
+          }
+          renderGrid();
+          renderSidePanel();
+        }, state.size === 5 ? 95 : 55);
+      }
+
+      function renderAll() {
+        renderPalette();
+        renderGrid();
+        renderSidePanel();
+      }
+
+      // Controls wiring
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopTransmit();
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          if (state.mode === 'decode') {
+            selectPuzzle(0);
+          } else if (state.mode === 'draw') {
+            if (state.grid.every((r) => r.every((v) => v === 0))) {
+              state.grid = numsToGrid(STAMPS[state.size].heart, state.size);
+            }
+            renderAll();
+          } else if (state.mode === 'print') {
+            renderSidePanel();
+          } else {
+            if (state.grid.every((r) => r.every((v) => v === 0))) {
+              state.grid = numsToGrid(STAMPS[state.size].heart, state.size);
+            }
+            state.txStep = 0;
+            renderAll();
+          }
+        });
+      });
+
+      document.querySelectorAll('#sizeGroup .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopTransmit();
+          state.size = Number(btn.dataset.size);
+          document.querySelectorAll('#sizeGroup .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          if (state.mode === 'decode') {
+            selectPuzzle(0);
+          } else if (state.mode === 'print') {
+            const list = state.size === 5 ? PUZZLES_5 : PUZZLES_8;
+            if (state.printPuzzleChoice !== 'current' && state.printPuzzleChoice !== 'custom') {
+              const idx = Math.min(list.length - 1, parseInt(state.printPuzzleChoice, 10) || 0);
+              state.printPuzzleChoice = String(idx);
+            }
+            state.printCustomNums = list[0].nums.join(', ');
+            renderSidePanel();
+          } else {
+            state.grid = numsToGrid(STAMPS[state.size].heart, state.size);
+            renderAll();
+          }
+        });
+      });
+
+      document.getElementById('autoCheckToggleBtn').addEventListener('click', (e) => {
+        state.autoCheck = !state.autoCheck;
+        e.currentTarget.classList.toggle('active', state.autoCheck);
+        e.currentTarget.querySelector('span').textContent = state.autoCheck ? 'Auto: ON' : 'Auto: OFF';
+        renderGrid();
+        renderSidePanel();
+      });
+
+      document.getElementById('liveSumToggleBtn').addEventListener('click', (e) => {
+        state.showLiveSum = !state.showLiveSum;
+        e.currentTarget.classList.toggle('active', state.showLiveSum);
+        e.currentTarget.querySelector('span').textContent = state.showLiveSum ? 'Suma: ON' : 'Suma: OFF';
+        renderGrid();
+        renderSidePanel();
+      });
+
+      document.getElementById('showBitsToggle').addEventListener('click', () => {
+        state.showBitsInCells = !state.showBitsInCells;
+        renderGrid();
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', (e) => {
+        state.soundOn = !state.soundOn;
+        e.currentTarget.style.opacity = state.soundOn ? '1' : '0.45';
+      });
+
+      document.getElementById('fsBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        state.grid = createEmptyGrid(state.size);
+        state.errorRows.clear();
+        state.puzzleChecked = false;
+        state.puzzleSolved = false;
+        state.hintRow = -1;
+        renderAll();
+      });
+
+      document.getElementById('invertBtn').addEventListener('click', () => {
+        state.grid = state.grid.map((row) => row.map((v) => 1 - v));
+        renderAll();
+      });
+
+      document.querySelectorAll('[data-stamp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopTransmit();
+          state.txStep = 0;
+          const nums = STAMPS[state.size][btn.dataset.stamp];
+          state.grid = numsToGrid(nums, state.size);
+          renderAll();
+        });
+      });
+
+      window.addEventListener('resize', renderGrid);
+
+      // Init in Mystery Binary mode (5x5 Reto #1)
+      selectPuzzle(0);
+    })();
+  </script>
+</body>
+</html>

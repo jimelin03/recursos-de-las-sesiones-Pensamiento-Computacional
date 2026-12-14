@@ -484,6 +484,26 @@
       animation: gentleFloat 4.2s ease-in-out infinite;
     }
 
+    .pc-3d-stage {
+      width: 100%;
+      max-width: 236px;
+      height: 182px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .pc-3d-hint {
+      margin-top: 2px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #64748B;
+      text-transform: uppercase;
+    }
+
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-5px); }
@@ -1832,7 +1852,8 @@
 
         <!-- TEACHER COMPUTER MASCOT CARD -->
         <aside class="teacher-pc-card" aria-label="Mascota ordenador docente">
-          <svg class="pc-float" width="146" height="128" viewBox="0 0 200 176" fill="none">
+          <div class="pc-3d-stage" id="pc3dStage">
+            <svg id="pcFallbackSvg" class="pc-float" width="146" height="128" viewBox="0 0 200 176" fill="none">
             <!-- Soft accents -->
             <path d="M26 30 L29 22 L32 30 L40 33 L32 36 L29 44 L26 36 L18 33 Z" fill="#D97706" />
             <circle cx="176" cy="36" r="4.5" fill="#059669" />
@@ -1868,6 +1889,8 @@
             <line x1="18" y1="68" x2="8" y2="42" stroke="#D97706" stroke-width="3.2" stroke-linecap="round" />
             <circle cx="8" cy="40" r="3.6" fill="#F59E0B" />
           </svg>
+          </div>
+          <span class="pc-3d-hint">Modelo 3D PLA · Arrastra o pulsa</span>
           <div class="pc-bubble">
             Pulsa <strong>Vista previa</strong> para ver la ficha didáctica o <strong>Abrir recurso</strong> para llevarlo a la pizarra.
           </div>
@@ -2239,6 +2262,8 @@
   </nav>
 
   <script src="./assets/qrcode.min.js"></script>
+  <script src="./assets/three.min.js"></script>
+  <script src="./assets/pc-mascot-3d.js"></script>
   <script>
     (function () {
       const APP_VER = '20261214-5';

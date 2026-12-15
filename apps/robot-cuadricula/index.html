@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Programa al Muñeco! · 100 Retos 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-sky: #EAF2FF;
+      --bg-cream: #FFFDF8;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --border: #CBD5E1;
+      --ink: #0F172A;
+      --ink-body: #334155;
+      --muted: #64748B;
+      --primary: #2563EB;
+      --primary-dark: #1E40AF;
+      --primary-soft: #EFF6FF;
+      --navy: #0F2942;
+      --mint: #059669;
+      --mint-dark: #065F46;
+      --mint-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-dark: #92400E;
+      --amber-soft: #FFFBEB;
+      --coral: #E11D48;
+      --coral-dark: #9F1239;
+      --coral-soft: #FFF1F2;
+      --violet: #7C3AED;
+      --violet-dark: #5B21B6;
+      --violet-soft: #F5F3FF;
+      --clay-shadow: 0 10px 24px rgba(15, 41, 66, 0.1), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 16%, rgba(16, 185, 129, 0.16), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(251, 191, 36, 0.16), transparent 40%),
+        linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-cream) 100%);
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* TOP BAR - CLAYMORPHIC */
+    .topbar {
+      background: var(--surface);
+      border: 2px solid #D8E2F0;
+      border-bottom: 5px solid #C2D0E3;
+      border-radius: var(--radius);
+      padding: 11px 16px;
+      box-shadow: var(--clay-shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #2563EB 0%, #0F2942 100%);
+      border-bottom: 4px solid #091829;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: #EBF1FA;
+      border: 1.5px solid #CFDCEB;
+      padding: 4px;
+      border-radius: 15px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.75); color: var(--ink); }
+    .mode-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #071422, 0 5px 12px rgba(15, 41, 66, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #EBF1FA;
+      border: 1.5px solid #CFDCEB;
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 2px 0 #CBD5E1, 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .icon-btn {
+      border: 2px solid #CFDCEB;
+      border-bottom: 4px solid #B5C6DC;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .icon-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+    .icon-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    /* WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid #D8E2F0;
+      border-bottom: 6px solid #C2D0E3;
+      border-radius: var(--radius);
+      box-shadow: var(--clay-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1.5px solid #E2E8F0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .pill-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1.5px solid #BFDBFE;
+      white-space: nowrap;
+    }
+
+    .pill-tag.mint {
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+      border-color: #A7F3D0;
+    }
+
+    .pill-tag.amber {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border-color: #FDE68A;
+    }
+
+    /* LEFT: 3D ISOMETRIC STAGE */
+    .stage-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(191, 219, 254, 0.45) 0%, rgba(248, 250, 252, 0.9) 62%, #F1F5F9 100%);
+    }
+
+    .editor-palette {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.05);
+    }
+
+    .paint-btn {
+      border: 2px solid #CBD5E1;
+      border-bottom: 4px solid #94A3B8;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .paint-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .paint-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .paint-btn.active {
+      border-color: var(--primary);
+      border-bottom-color: var(--primary-dark);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .board3d-container {
+      width: 100%;
+      height: 455px;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.8) 0%, rgba(219, 234, 254, 0.35) 68%, rgba(226, 232, 240, 0.3) 100%);
+      border: 1.5px solid #D8E2F0;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .board3d-toolbar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      z-index: 4;
+    }
+
+    .board3d-mini-btn {
+      border: 1.5px solid #CBD5E1;
+      border-bottom: 3px solid #94A3B8;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.69rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .board3d-mini-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .board3d-mini-btn.active { background: var(--navy); border-color: var(--navy); border-bottom-color: #071422; color: #FFFFFF; }
+
+    .board3d-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid #CBD5E1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* CSS 3D fallback if WebGL is unavailable */
+    .fallback-25d {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+    }
+
+    .fallback-grid {
+      display: grid;
+      gap: 5px;
+      padding: 12px;
+      background: #E2E8F0;
+      border: 3px solid #94A3B8;
+      border-bottom: 10px solid #1E3A5F;
+      border-radius: 16px;
+      transform: rotateX(24deg) rotateZ(-6deg);
+      box-shadow: 0 22px 32px rgba(15, 41, 66, 0.22);
+    }
+
+    .fb-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-bottom: 4px solid #94A3B8;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .board-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-body);
+      background: rgba(255, 255, 255, 0.84);
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #D8E2F0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(15, 23, 42, 0.2);
+    }
+
+    /* RIGHT SIDE: 100-LEVEL PICKER + CLAY DIRECTION CARDS */
+    .side-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .mission-box {
+      background: linear-gradient(145deg, #EFF6FF 0%, #F8FAFC 100%);
+      border: 2px solid #BFDBFE;
+      border-bottom: 4px solid #93C5FD;
+      border-radius: 15px;
+      padding: 10px 13px;
+    }
+
+    .mission-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mission-box h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .mission-box p {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: var(--ink-body);
+    }
+
+    /* 100-LEVEL CHAPTER TABS & GRID */
+    .chapters-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .chapter-btn {
+      border: 1.5px solid #CBD5E1;
+      border-bottom: 3px solid #94A3B8;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      border-radius: 10px;
+      padding: 5px 4px;
+      font-family: inherit;
+      font-size: 0.69rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .chapter-btn:hover { border-color: var(--primary); }
+    .chapter-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      border-bottom-color: #071422;
+      color: #FFFFFF;
+    }
+
+    .level-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 5px;
+      max-height: 106px;
+      overflow-y: auto;
+      padding: 6px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+    }
+
+    .lvl-pill {
+      border: 1.5px solid #CBD5E1;
+      border-bottom: 3px solid #94A3B8;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      border-radius: 9px;
+      padding: 4px 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      text-align: center;
+    }
+
+    .lvl-pill:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+    .lvl-pill:active { transform: translateY(1px); border-bottom-width: 1.5px; }
+    .lvl-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      border-bottom-color: var(--primary-dark);
+      color: #FFFFFF;
+    }
+    .lvl-pill.done {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      border-bottom-color: var(--mint-dark);
+      color: var(--mint-dark);
+    }
+    .lvl-pill.done.active {
+      background: var(--mint);
+      color: #FFFFFF;
+    }
+
+    /* CLAYMORPHIC DIRECTION DECK CARDS */
+    .deck-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .dir-card-btn {
+      border: 2px solid;
+      border-bottom-width: 6px;
+      border-radius: 16px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      box-shadow: 0 6px 12px rgba(15, 23, 42, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, border-bottom-width 0.1s ease;
+    }
+
+    .dir-card-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 9px 16px rgba(15, 23, 42, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.9); }
+    .dir-card-btn:active { transform: translateY(3px) scale(0.97); border-bottom-width: 2px; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08); }
+    .dir-card-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .dir-card-btn.fwd   { border-color: #2563EB; border-bottom-color: #1E40AF; background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%); color: #1E3A8A; }
+    .dir-card-btn.left  { border-color: #F59E0B; border-bottom-color: #B45309; background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%); color: #78350F; }
+    .dir-card-btn.right { border-color: #10B981; border-bottom-color: #047857; background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%); color: #064E3B; }
+    .dir-card-btn.back  { border-color: #8B5CF6; border-bottom-color: #5B21B6; background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%); color: #4C1D95; }
+
+    .dir-card-btn span.lbl { font-size: 0.8rem; font-weight: 800; line-height: 1.1; }
+    .dir-card-btn span.sub { font-size: 0.66rem; font-weight: 700; opacity: 0.82; }
+
+    /* SEQUENCE TRAY */
+    .program-tray {
+      background: linear-gradient(160deg, #0F172A 0%, #1E293B 100%);
+      border: 2px solid #334155;
+      border-bottom: 5px solid #090E1A;
+      border-radius: 16px;
+      padding: 11px 12px;
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 118px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .tray-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tray-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      min-height: 50px;
+    }
+
+    .tray-empty {
+      font-size: 0.78rem;
+      color: #94A3B8;
+      font-weight: 600;
+      padding: 6px 2px;
+    }
+
+    .prog-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px 6px 7px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 4px solid rgba(0, 0, 0, 0.38);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      user-select: none;
+    }
+
+    .prog-chip:hover { transform: translateY(-2px); }
+    .prog-chip:active { transform: translateY(1px); }
+    .prog-chip.fwd   { background: #2563EB; color: #FFFFFF; }
+    .prog-chip.left  { background: #D97706; color: #FFFFFF; }
+    .prog-chip.right { background: #059669; color: #FFFFFF; }
+    .prog-chip.back  { background: #7C3AED; color: #FFFFFF; }
+
+    .prog-chip .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      background: rgba(15, 23, 42, 0.42);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .prog-chip .del-x { font-size: 0.72rem; opacity: 0.8; margin-left: 2px; }
+
+    .prog-chip.running-now {
+      outline: 3px solid #FDE047;
+      transform: scale(1.1);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.72);
+      z-index: 2;
+    }
+
+    .prog-chip.bug-here {
+      outline: 3px solid #FB7185;
+      background: #BE123C !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 18px rgba(251, 113, 133, 0.75);
+      animation: chipShake 0.35s ease;
+    }
+
+    .prog-chip.drop-replace-target {
+      outline: 3px dashed #FDE047;
+      transform: scale(1.12);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.78);
+    }
+
+    .prog-chip.replace-selected {
+      outline: 3px solid #38BDF8;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+    }
+
+    @keyframes chipShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .tray-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* CLAYMORPHIC ACTION BUTTONS */
+    .btn-sm {
+      border: 2px solid #CBD5E1;
+      border-bottom: 4px solid #94A3B8;
+      background: #FFFFFF;
+      color: var(--ink-body);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+      transition: all 0.12s ease;
+    }
+
+    .btn-sm:hover { transform: translateY(-1px); border-color: var(--primary); color: var(--primary); }
+    .btn-sm:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-sm.primary { background: var(--navy); border-color: var(--navy); border-bottom-color: #071422; color: #FFFFFF; box-shadow: none; }
+    .btn-sm.primary:hover { background: #1E3A5F; color: #FFFFFF; }
+    .btn-sm.mint { background: #10B981; border-color: #059669; border-bottom-color: #065F46; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35); }
+    .btn-sm.mint:hover { background: #059669; color: #FFFFFF; }
+    .btn-sm.amber { background: #F59E0B; border-color: #D97706; border-bottom-color: #92400E; color: #FFFFFF; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35); }
+
+    .btn-sm.dark-ghost {
+      background: #1E293B;
+      border: 1.5px solid #475569;
+      border-bottom: 3px solid #090E1A;
+      color: #E2E8F0;
+      padding: 5px 9px;
+      font-size: 0.71rem;
+      box-shadow: none;
+    }
+    .btn-sm.dark-ghost:hover { border-color: #94A3B8; color: #FFFFFF; }
+
+    .feedback-box {
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      line-height: 1.4;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-body);
+    }
+
+    .feedback-box.ok { background: var(--mint-soft); border-color: var(--mint); color: #065F46; }
+    .feedback-box.err { background: var(--coral-soft); border-color: var(--coral); color: #9F1239; }
+    .feedback-box.info { background: var(--amber-soft); border-color: #FBBF24; color: #92400E; }
+
+    .run-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    /* PRINT PREVIEW (STRICTLY FLAT 2D INK-SAVING) */
+    .print-preview-wrap {
+      padding: 16px;
+      background: #E2E8F0;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+
+    .print-a4-page {
+      width: 100%;
+      max-width: 680px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 18px 20px;
+      color: #0F172A;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet-card {
+      border: 1.8px solid #0F172A;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #FFFFFF;
+    }
+
+    .sheet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1.5px solid #CBD5E1;
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sheet-title { margin: 0; font-size: 1rem; font-weight: 800; color: #0F172A; }
+    .sheet-sub { font-size: 0.74rem; font-weight: 700; color: #475569; margin-top: 2px; }
+    .sheet-line { display: inline-block; border-bottom: 1.3px solid #475569; min-width: 96px; height: 13px; }
+
+    .print-grid { display: grid; gap: 3px; margin: 4px auto; }
+
+    .print-cell {
+      border: 1.6px solid #0F172A;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+
+    .print-cell.wall { background: #F1F5F9; }
+    .print-cell.spike { background: #FFFFFF; border-style: dashed; }
+
+    .print-slots {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .print-slot {
+      border: 1.4px dashed #64748B;
+      border-radius: 7px;
+      height: 42px;
+      padding: 3px 5px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #64748B;
+      background: #FFFFFF;
+    }
+
+    .cut-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .cut-card-box {
+      border: 1.8px dashed #0F172A;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @page { size: A4 portrait; margin: 10mm; }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
+      html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      #confettiCanvas, .topbar, #rightCard, #leftCardHead, #stageBody, .app-updated-stamp { display: none !important; }
+      .app { max-width: none !important; margin: 0 !important; padding: 0 !important; display: block !important; }
+      .workspace { display: block !important; }
+      #leftCard { border: none !important; background: #FFFFFF !important; border-radius: 0 !important; }
+      #printPreviewStage { display: block !important; padding: 0 !important; background: #FFFFFF !important; }
+      .print-a4-page { max-width: none !important; border: none !important; padding: 0 !important; }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 10px 10px 20px; }
+      .board3d-container { height: 330px; }
+      .board3d-hint { display: none; }
+      .deck-grid { grid-template-columns: repeat(2, 1fr); }
+      .chapters-bar { grid-template-columns: repeat(2, 1fr); }
+      .print-slots { grid-template-columns: repeat(4, 1fr); }
+      .cut-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="16" rx="4" stroke="#93C5FD" stroke-width="1.8"/>
+            <path d="M12 16V8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M8.5 11.5L12 8L15.5 11.5" stroke="#FDE047" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>¡Programa al Muñeco! 3D</h1>
+          <p>100 retos con tarjetas de direcciones, conos 3D, zonas de pinchos y tablero interactivo</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="Modos del juego">
+        <button type="button" class="mode-btn active" data-mode="play">100 Retos</button>
+        <button type="button" class="mode-btn" data-mode="create">Crea tu Circuito</button>
+        <button type="button" class="mode-btn" data-mode="print">Imprimir</button>
+      </nav>
+
+      <div class="top-controls">
+        <div class="seg-group" id="controlStyleGroup" title="Modo de tarjetas de dirección">
+          <button type="button" class="seg-btn active" data-ctrl="robot">Robot (Frente / Girar)</button>
+          <button type="button" class="seg-btn" data-ctrl="compass">Brújula (4 flechas)</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="speedToggleBtn" title="Velocidad del muñeco">1×</button>
+
+        <button type="button" class="icon-btn" id="soundBtn" title="Activar o silenciar sonido" aria-label="Sonido">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT: 3D ISOMETRIC PLATFORM OR PRINT SHEET -->
+      <section class="card" id="leftCard">
+        <div class="card-head" id="leftCardHead">
+          <div class="card-title" id="leftCardTitle">Tablero 3D interactivo</div>
+          <span class="pill-tag" id="leftBadge">Reto 1 de 100 · 5×5</span>
+        </div>
+
+        <div class="stage-body" id="stageBody">
+          <div class="editor-palette" id="editorPalette" style="display:none;"></div>
+
+          <div class="board3d-container" id="board3dHost">
+            <div class="board3d-hint" id="board3dHint">Arrastra tablero para inclinar</div>
+            <div class="board3d-toolbar" id="board3dToolbar">
+              <button type="button" class="board3d-mini-btn" id="camViewBtn" title="Alternar entre vista 3D y vista desde arriba">Vista arriba</button>
+              <button type="button" class="board3d-mini-btn" id="camResetBtn" title="Centrar tablero">Centrar</button>
+            </div>
+            <div class="fallback-25d" id="fallback25dWrap">
+              <div class="fallback-grid" id="fallbackGrid"></div>
+            </div>
+          </div>
+
+          <div class="board-legend" id="boardLegend"></div>
+        </div>
+
+        <div class="print-preview-wrap" id="printPreviewStage" style="display:none;"></div>
+      </section>
+
+      <!-- RIGHT: 100 LEVELS + CLAYMORPHIC DIRECTION DECK -->
+      <section class="card" id="rightCard">
+        <div class="card-head">
+          <div class="card-title" id="rightCardTitle">Tarjetas de direcciones</div>
+          <span class="pill-tag mint" id="rightBadge">0 tarjetas</span>
+        </div>
+        <div class="side-body" id="sidePanel"></div>
+      </section>
+    </main>
+    <footer class="app-updated-stamp" style="text-align:center; font-size:0.74rem; font-weight:700; color:#64748B; padding:2px 0;">Última actualización: 15/12/2026</footer>
+  </div>
+
+  <script src="./three.min.js"></script>
+  <script src="./levels.js"></script>
+  <script src="./scene3d.js"></script>
+  <script>
+    (function () {
+      const CHALLENGES = window.ROBOT_LEVELS || [];
+      const DIRS = [
+        { dr: -1, dc: 0, angle: 0,   label: 'Arriba' },
+        { dr: 0,  dc: 1, angle: 90,  label: 'Derecha' },
+        { dr: 1,  dc: 0, angle: 180, label: 'Abajo' },
+        { dr: 0,  dc: -1, angle: 270, label: 'Izquierda' }
+      ];
+
+      const CHAPTERS = [
+        { id: 0, label: 'Inicio (1–20)',     min: 1,  max: 20 },
+        { id: 1, label: 'Pinchos (21–45)',   min: 21, max: 45 },
+        { id: 2, label: 'Laberintos (46–75)',min: 46, max: 75 },
+        { id: 3, label: 'Maestro (76–100)',  min: 76, max: 100 }
+      ];
+
+      const CARD_META = {
+        FWD:   { cls: 'fwd',   label: 'Frente',    sub: '1 paso',    short: 'Frente' },
+        LEFT:  { cls: 'left',  label: 'Gira Izq.', sub: '90° izq.',  short: 'Izq. 90°' },
+        RIGHT: { cls: 'right', label: 'Gira Der.', sub: '90° der.',  short: 'Der. 90°' },
+        BACK:  { cls: 'back',  label: 'Atrás',     sub: '1 paso',    short: 'Atrás' },
+        N:     { cls: 'fwd',   label: 'Arriba',    sub: '1 casilla', short: 'Arriba' },
+        E:     { cls: 'right', label: 'Derecha',   sub: '1 casilla', short: 'Derecha' },
+        S:     { cls: 'back',  label: 'Abajo',     sub: '1 casilla', short: 'Abajo' },
+        W:     { cls: 'left',  label: 'Izquierda', sub: '1 casilla', short: 'Izquierda' }
+      };
+
+      function cardSvg(type, size = 20) {
+        const s = size;
+        if (type === 'FWD' || type === 'N') {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>`;
+        }
+        if (type === 'BACK' || type === 'S') {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>`;
+        }
+        if (type === 'LEFT') {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>`;
+        }
+        if (type === 'RIGHT') {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>`;
+        }
+        if (type === 'W') {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>`;
+        }
+        if (type === 'E') {
+          return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>`;
+        }
+        return '';
+      }
+
+      function loadSavedSolved() {
+        try {
+          const raw = localStorage.getItem('robot_3d_solved_v1');
+          return new Set(raw ? JSON.parse(raw) : []);
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      const state = {
+        mode: 'play',
+        controlStyle: 'robot',
+        soundOn: true,
+        challengeIdx: 0,
+        activeChapter: 0,
+        isCustomBoard: false,
+        solvedIds: loadSavedSolved(),
+        size: 5,
+        start: { r: 4, c: 0, dir: 1 },
+        goal: { r: 4, c: 4 },
+        walls: new Set(),
+        spikes: new Set(),
+        buttons: new Set(),
+        gates: new Set(),
+        stars: new Set(),
+        buttonPressed: false,
+        fastSpeed: false,
+        cameraMode: 'iso',
+        replaceTargetIdx: null,
+        program: [],
+        actor: { r: 4, c: 0, dir: 1, visualAngle: 90 },
+        collectedStars: new Set(),
+        visited: new Set(),
+        crashCell: null,
+        running: false,
+        runTimer: null,
+        expandedSteps: [],
+        stepCursor: 0,
+        activeCardIdx: -1,
+        bugCardIdx: -1,
+        statusType: 'idle',
+        statusMsg: '',
+        paintTool: 'wall',
+        printOption: 'current'
+      };
+
+      let audioCtx = null;
+      function beep(freq = 520, dur = 0.06, type = 'sine') {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        } catch (e) {}
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#2563EB', '#10B981', '#F59E0B', '#E11D48', '#0F2942'];
+        const pieces = Array.from({ length: 70 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 80,
+          w: 7 + Math.random() * 6,
+          h: 7 + Math.random() * 6,
+          vy: 2.6 + Math.random() * 3.8,
+          vx: (Math.random() - 0.5) * 3.2,
+          rot: Math.random() * Math.PI,
+          vr: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        let frame = 0;
+        (function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frame++;
+          if (frame < 115) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        })();
+      }
+
+      function keyOf(r, c) { return `${r},${c}`; }
+
+      let board3d = null;
+      function handleCreatorTileClick(r, c) {
+        if (state.mode !== 'create') return;
+        const k = keyOf(r, c);
+        const clearProps = () => {
+          state.walls.delete(k);
+          state.spikes.delete(k);
+          state.buttons.delete(k);
+          state.gates.delete(k);
+          state.stars.delete(k);
+        };
+        const isEndpoint = (r === state.start.r && c === state.start.c) || (r === state.goal.r && c === state.goal.c);
+
+        if (state.paintTool === 'start') {
+          if (r === state.start.r && c === state.start.c) {
+            state.start.dir = (state.start.dir + 1) % 4;
+          } else {
+            clearProps();
+            state.start.r = r;
+            state.start.c = c;
+          }
+        } else if (state.paintTool === 'goal') {
+          if (r !== state.start.r || c !== state.start.c) {
+            clearProps();
+            state.goal = { r, c };
+          }
+        } else if (state.paintTool === 'erase') {
+          clearProps();
+        } else if (!isEndpoint) {
+          const mapSet = { wall: state.walls, spike: state.spikes, button: state.buttons, gate: state.gates, star: state.stars }[state.paintTool];
+          if (mapSet) {
+            const had = mapSet.has(k);
+            clearProps();
+            if (!had) mapSet.add(k);
+          }
+        }
+        beep(600, 0.045);
+        resetSimulation(true, true);
+      }
+
+      if (window.createRobotBoard3D) {
+        board3d = window.createRobotBoard3D(document.getElementById('board3dHost'), {
+          isEditable: () => state.mode === 'create',
+          onTileClick: handleCreatorTileClick
+        });
+      }
+
+      function renderFallback25D() {
+        const wrap = document.getElementById('fallback25dWrap');
+        const fg = document.getElementById('fallbackGrid');
+        if (board3d) {
+          wrap.style.display = 'none';
+          return;
+        }
+        document.getElementById('board3dHint').style.display = 'none';
+        wrap.style.display = 'flex';
+        const n = state.size;
+        fg.style.gridTemplateColumns = `repeat(${n}, 44px)`;
+        let html = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const k = keyOf(r, c);
+            let txt = '';
+            let bg = '#FFFFFF';
+            if (r === state.actor.r && c === state.actor.c) { txt = 'BOT'; bg = '#DBEAFE'; }
+            else if (r === state.goal.r && c === state.goal.c) { txt = 'META'; bg = '#D1FAE5'; }
+            else if (state.walls.has(k)) { txt = 'CONO'; bg = '#FFEDD5'; }
+            else if (state.spikes.has(k)) { txt = '▲▲'; bg = '#FFE4E6'; }
+            else if (state.stars.has(k) && !state.collectedStars.has(k)) { txt = '★'; bg = '#FEF3C7'; }
+            html += `<div class="fb-tile" data-fbr="${r}" data-fbc="${c}" style="background:${bg};">${txt}</div>`;
+          }
+        }
+        fg.innerHTML = html;
+        fg.onclick = (e) => {
+          const tile = e.target.closest('.fb-tile');
+          if (tile) handleCreatorTileClick(Number(tile.dataset.fbr), Number(tile.dataset.fbc));
+        };
+      }
+
+      function syncBoardView(effects = {}) {
+        if (board3d) {
+          board3d.syncState(state, effects);
+        } else {
+          renderFallback25D();
+        }
+        renderBoardChrome();
+      }
+
+      function loadChallenge(idx) {
+        stopRun();
+        state.challengeIdx = Math.max(0, Math.min(CHALLENGES.length - 1, idx));
+        state.isCustomBoard = false;
+        const ch = CHALLENGES[state.challengeIdx];
+        const chapIdx = CHAPTERS.findIndex((c) => ch.id >= c.min && ch.id <= c.max);
+        if (chapIdx !== -1) state.activeChapter = chapIdx;
+
+        state.size = ch.size;
+        state.start = { ...ch.start };
+        state.goal = { ...ch.goal };
+        state.walls = new Set((ch.walls || []).map(([r, c]) => keyOf(r, c)));
+        state.spikes = new Set((ch.spikes || []).map(([r, c]) => keyOf(r, c)));
+        state.buttons = new Set((ch.buttons || []).map(([r, c]) => keyOf(r, c)));
+        state.gates = new Set((ch.gates || []).map(([r, c]) => keyOf(r, c)));
+        state.stars = new Set((ch.stars || []).map(([r, c]) => keyOf(r, c)));
+        if (ch.presetRobot || ch.presetCompass) {
+          const src = state.controlStyle === 'robot' ? ch.presetRobot : ch.presetCompass;
+          state.program = src.map((t) => ({ type: t, repeat: 1 }));
+        } else {
+          state.program = [];
+        }
+        resetSimulation(true, true);
+      }
+
+      function resetSimulation(clearStatus = false, instant = true) {
+        stopRun();
+        state.actor = {
+          r: state.start.r,
+          c: state.start.c,
+          dir: state.start.dir,
+          visualAngle: DIRS[state.start.dir].angle
+        };
+        state.collectedStars = new Set();
+        state.visited = new Set([keyOf(state.start.r, state.start.c)]);
+        state.buttonPressed = state.buttons.has(keyOf(state.start.r, state.start.c));
+        state.crashCell = null;
+        state.expandedSteps = [];
+        state.stepCursor = 0;
+        state.activeCardIdx = -1;
+        state.bugCardIdx = -1;
+        state.replaceTargetIdx = null;
+        if (clearStatus) {
+          state.statusType = 'idle';
+          state.statusMsg = '';
+        }
+        syncBoardView({ instant });
+        renderSidePanel();
+      }
+
+      function stopRun() {
+        state.running = false;
+        if (state.runTimer) {
+          clearInterval(state.runTimer);
+          state.runTimer = null;
+        }
+      }
+
+      function buildExpandedSteps() {
+        const steps = [];
+        state.program.forEach((card, idx) => {
+          const reps = card.repeat || 1;
+          for (let k = 0; k < reps; k++) {
+            steps.push({ type: card.type, cardIdx: idx });
+          }
+        });
+        return steps;
+      }
+
+      function applyOneStep(step) {
+        const t = step.type;
+        if (t === 'LEFT') {
+          state.actor.dir = (state.actor.dir + 3) % 4;
+          state.actor.visualAngle -= 90;
+          beep(440, 0.05);
+          return { ok: true };
+        }
+        if (t === 'RIGHT') {
+          state.actor.dir = (state.actor.dir + 1) % 4;
+          state.actor.visualAngle += 90;
+          beep(520, 0.05);
+          return { ok: true };
+        }
+
+        let dr = 0;
+        let dc = 0;
+        if (t === 'FWD') {
+          dr = DIRS[state.actor.dir].dr;
+          dc = DIRS[state.actor.dir].dc;
+        } else if (t === 'BACK') {
+          dr = -DIRS[state.actor.dir].dr;
+          dc = -DIRS[state.actor.dir].dc;
+        } else {
+          const mapIdx = { N: 0, E: 1, S: 2, W: 3 }[t];
+          state.actor.dir = mapIdx;
+          const targetA = DIRS[mapIdx].angle;
+          let diff = ((targetA - state.actor.visualAngle) % 360 + 540) % 360 - 180;
+          state.actor.visualAngle += diff;
+          dr = DIRS[mapIdx].dr;
+          dc = DIRS[mapIdx].dc;
+        }
+
+        const nr = state.actor.r + dr;
+        const nc = state.actor.c + dc;
+        if (nr < 0 || nr >= state.size || nc < 0 || nc >= state.size) {
+          beep(190, 0.14, 'sawtooth');
+          return { ok: false, reason: `En la tarjeta #${step.cardIdx + 1} el muñeco se sale de la cuadrícula.` };
+        }
+        const nk = keyOf(nr, nc);
+        if (state.walls.has(nk)) {
+          state.crashCell = nk;
+          beep(190, 0.14, 'sawtooth');
+          return { ok: false, reason: `En la tarjeta #${step.cardIdx + 1} el muñeco choca contra un cono de obra.` };
+        }
+        if (state.gates.has(nk) && !state.buttonPressed) {
+          state.crashCell = nk;
+          beep(180, 0.16, 'sawtooth');
+          return { ok: false, reason: `En la tarjeta #${step.cardIdx + 1} la barrera amarilla está cerrada. Pisa antes el botón azul para abrirla.` };
+        }
+
+        // Move onto tile
+        state.actor.r = nr;
+        state.actor.c = nc;
+        state.visited.add(nk);
+
+        // Step on spike trap!
+        if (state.spikes.has(nk)) {
+          state.crashCell = nk;
+          beep(160, 0.18, 'sawtooth');
+          return { ok: false, reason: `¡Ay! En la tarjeta #${step.cardIdx + 1} el muñeco pisó una zona trampa con pinchos.` };
+        }
+
+        if (state.buttons.has(nk) && !state.buttonPressed) {
+          state.buttonPressed = true;
+          beep(940, 0.12);
+        } else if (state.stars.has(nk)) {
+          state.collectedStars.add(nk);
+          beep(780, 0.09);
+        } else {
+          beep(580, 0.045);
+        }
+        return { ok: true };
+      }
+
+      function finishRunEvaluation() {
+        stopRun();
+        state.activeCardIdx = -1;
+        const atGoal = state.actor.r === state.goal.r && state.actor.c === state.goal.c;
+        const allStars = state.collectedStars.size === state.stars.size;
+
+        if (atGoal && allStars) {
+          state.statusType = 'ok';
+          const count = state.program.length;
+          if (!state.isCustomBoard) {
+            state.solvedIds.add(CHALLENGES[state.challengeIdx].id);
+            try {
+              localStorage.setItem('robot_3d_solved_v1', JSON.stringify(Array.from(state.solvedIds)));
+            } catch (e) {}
+          }
+          state.statusMsg = `¡Objetivo conseguido en ${count} ${count === 1 ? 'tarjeta' : 'tarjetas'}! El muñeco llegó a la bandera.`;
+          beep(880, 0.16);
+          launchConfetti();
+          syncBoardView({ win: true });
+        } else if (atGoal && !allStars) {
+          state.statusType = 'err';
+          state.statusMsg = 'Llegaste a la meta, pero faltan estrellas doradas por recoger en el camino.';
+          beep(260, 0.12);
+          syncBoardView({ bug: true });
+        } else {
+          state.statusType = 'err';
+          state.statusMsg = 'Las tarjetas terminaron antes de llegar a la bandera verde. Añade o ajusta algún paso.';
+          beep(240, 0.12);
+          syncBoardView({ bug: true });
+        }
+        renderSidePanel();
+      }
+
+      function startExecution() {
+        if (!state.program.length) {
+          state.statusType = 'info';
+          state.statusMsg = 'Añade primero tarjetas de dirección (Frente, Izquierda, Derecha...) en la bandeja.';
+          renderSidePanel();
+          return;
+        }
+        resetSimulation(true, true);
+        state.expandedSteps = buildExpandedSteps();
+        state.stepCursor = 0;
+        state.running = true;
+        renderSidePanel();
+
+        state.runTimer = setInterval(() => {
+          if (state.stepCursor >= state.expandedSteps.length) {
+            finishRunEvaluation();
+            return;
+          }
+          const step = state.expandedSteps[state.stepCursor];
+          state.activeCardIdx = step.cardIdx;
+          const res = applyOneStep(step);
+          state.stepCursor++;
+
+          if (!res.ok) {
+            stopRun();
+            state.bugCardIdx = step.cardIdx;
+            state.statusType = 'err';
+            state.statusMsg = res.reason + ' Cambia esa tarjeta y vuelve a probar.';
+            syncBoardView({ bug: true });
+            renderSidePanel();
+            return;
+          }
+
+          syncBoardView();
+          renderSidePanel();
+
+          const reachedGoalNow =
+            state.actor.r === state.goal.r &&
+            state.actor.c === state.goal.c &&
+            state.collectedStars.size === state.stars.size &&
+            state.stepCursor === state.expandedSteps.length;
+
+          if (reachedGoalNow) {
+            setTimeout(finishRunEvaluation, state.fastSpeed ? 140 : 260);
+          }
+        }, state.fastSpeed ? 190 : 390);
+      }
+
+      function stepOnce() {
+        if (state.running) return;
+        if (!state.program.length) {
+          state.statusType = 'info';
+          state.statusMsg = 'Coloca al menos una tarjeta antes de avanzar paso a paso.';
+          renderSidePanel();
+          return;
+        }
+        if (state.bugCardIdx !== -1 || state.statusType === 'ok' || state.statusType === 'err') {
+          resetSimulation(true, true);
+        }
+        if (!state.expandedSteps.length) {
+          state.expandedSteps = buildExpandedSteps();
+          state.stepCursor = 0;
+        }
+        if (state.stepCursor >= state.expandedSteps.length) {
+          finishRunEvaluation();
+          return;
+        }
+        const step = state.expandedSteps[state.stepCursor];
+        state.activeCardIdx = step.cardIdx;
+        const res = applyOneStep(step);
+        state.stepCursor++;
+        if (!res.ok) {
+          state.bugCardIdx = step.cardIdx;
+          state.statusType = 'err';
+          state.statusMsg = res.reason;
+          syncBoardView({ bug: true });
+          renderSidePanel();
+          return;
+        }
+        if (state.stepCursor >= state.expandedSteps.length) {
+          syncBoardView();
+          finishRunEvaluation();
+          return;
+        }
+        syncBoardView();
+        renderSidePanel();
+      }
+
+      function renderBoardChrome() {
+        const pal = document.getElementById('editorPalette');
+        const legend = document.getElementById('boardLegend');
+
+        if (state.mode === 'create') {
+          pal.style.display = 'flex';
+          const tools = [
+            { id: 'wall', label: 'Cono 3D' },
+            { id: 'spike', label: 'Pinchos (Trampa)' },
+            { id: 'button', label: 'Botón Azul' },
+            { id: 'gate', label: 'Barrera' },
+            { id: 'star', label: 'Estrella 3D' },
+            { id: 'start', label: 'Muñeco (girar)' },
+            { id: 'goal', label: 'Bandera Meta' },
+            { id: 'erase', label: 'Borrar' }
+          ];
+          pal.innerHTML = tools.map((t) => `
+            <button type="button" class="paint-btn ${state.paintTool === t.id ? 'active' : ''}" data-tool="${t.id}">${t.label}</button>
+          `).join('');
+          pal.querySelectorAll('[data-tool]').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.paintTool = b.dataset.tool;
+              renderBoardChrome();
+            });
+          });
+        } else {
+          pal.style.display = 'none';
+        }
+
+        legend.innerHTML = `
+          <span class="legend-item"><span class="legend-dot" style="background:#3B82F6;"></span>Salida (${state.controlStyle === 'robot' ? 'mira: ' + DIRS[state.start.dir].label : 'inicio'})</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span>Bandera Meta</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#F97316;"></span>Cono (bloquea)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#E11D48;"></span>Pinchos (trampa)</span>
+          ${state.buttons.size ? `<span class="legend-item"><span class="legend-dot" style="background:${state.buttonPressed ? '#10B981' : '#0284C7'};"></span>Botón (${state.buttonPressed ? 'pulsado' : 'abre barrera'})</span>` : ''}
+          ${state.gates.size ? `<span class="legend-item"><span class="legend-dot" style="background:#FACC15;"></span>Barrera (${state.buttonPressed ? 'abierta' : 'cerrada'})</span>` : ''}
+          ${state.stars.size ? `<span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span>Estrellas (${state.collectedStars.size}/${state.stars.size})</span>` : ''}
+        `;
+      }
+
+      function renderPrintPreview() {
+        const host = document.getElementById('printPreviewStage');
+        const n = state.size;
+        const cellPx = n <= 5 ? 44 : (n === 6 ? 38 : (n === 7 ? 33 : 29));
+        if (state.printOption === 'cards') {
+          const cards = state.controlStyle === 'compass'
+            ? [
+                { t: 'N', title: 'ARRIBA', desc: 'Mueve 1 casilla arriba' },
+                { t: 'W', title: 'IZQUIERDA', desc: 'Mueve 1 casilla izq.' },
+                { t: 'E', title: 'DERECHA', desc: 'Mueve 1 casilla der.' },
+                { t: 'S', title: 'ABAJO', desc: 'Mueve 1 casilla abajo' }
+              ]
+            : [
+                { t: 'FWD', title: 'FRENTE', desc: 'Avanza 1 casilla' },
+                { t: 'LEFT', title: 'IZQUIERDA', desc: 'Gira 90° a tu izq.' },
+                { t: 'RIGHT', title: 'DERECHA', desc: 'Gira 90° a tu der.' },
+                { t: 'BACK', title: 'ATRÁS', desc: 'Retrocede 1 casilla' }
+              ];
+          host.innerHTML = `
+            <div class="print-a4-page">
+              <article class="sheet-card">
+                <div class="sheet-top">
+                  <div>
+                    <h2 class="sheet-title">Tarjetas recortables de direcciones</h2>
+                    <div class="sheet-sub">Recorta por las líneas discontinuas para programar el circuito en mesa o suelo</div>
+                  </div>
+                </div>
+                <div class="cut-cards-grid">
+                  ${[0, 1, 2].flatMap(() => cards).map((c) => `
+                    <div class="cut-card-box">
+                      ${cardSvg(c.t, 28)}
+                      <span>${c.title}</span>
+                      <span style="font-size:0.62rem; color:#64748B;">${c.desc}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </article>
+            </div>
+          `;
+          return;
+        }
+
+        const chLabel = state.isCustomBoard ? 'Circuito personalizado' : `Reto #${CHALLENGES[state.challengeIdx].id}`;
+        const cellSz = n <= 5 ? 46 : (n === 6 ? 40 : (n === 7 ? 35 : 32));
+        const icoSz = Math.round(cellSz * 0.62);
+        const startSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${DIRS[state.start.dir].angle}deg);"><circle cx="12" cy="14" r="7"/><path d="M12 2v5"/><path d="M9 5l3-3 3 3"/></svg>`;
+        const goalSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"/><path d="M6 4l12 4.2L6 12.5V4z"/></svg>`;
+        const coneSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"><path d="M12 3l6 15H6L12 3z"/><line x1="8.2" y1="12" x2="15.8" y2="12"/><line x1="4" y1="19" x2="20" y2="19"/></svg>`;
+        const spikeSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"><polygon points="4,19 7.5,8 11,19"/><polygon points="9,19 12,5 15,19"/><polygon points="13,19 16.5,8 20,19"/></svg>`;
+        const starSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        const btnSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="#0F172A"/></svg>`;
+        const gateSvg = `<svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2"><rect x="3" y="6" width="3" height="13"/><rect x="18" y="6" width="3" height="13"/><rect x="5" y="9" width="14" height="4"/><line x1="9" y1="9" x2="11" y2="13"/><line x1="14" y1="9" x2="16" y2="13"/></svg>`;
+
+        host.innerHTML = `
+          <div class="print-a4-page">
+            <article class="sheet-card">
+              <div class="sheet-top">
+                <div>
+                  <h2 class="sheet-title">¡Programa al Muñeco! · ${chLabel} (${n}×${n})</h2>
+                  <div class="sheet-sub">Robot = salida · Bandera = meta · Cono = muro · Picos = pinchos · Botón = abre barrera · Estrella = recoger</div>
+                </div>
+                <div style="font-size:0.74rem; font-weight:700;">Nombre: <span class="sheet-line"></span></div>
+              </div>
+
+              <div class="print-grid" style="grid-template-columns: 20px repeat(${n}, ${cellSz}px); align-items:center;">
+                <div></div>
+                ${Array.from({ length: n }, (_, c) => `<div style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:0.65rem; font-weight:800;">${String.fromCharCode(65 + c)}</div>`).join('')}
+                ${Array.from({ length: n }, (_, r) => {
+                  const rowHtml = Array.from({ length: n }, (_, c) => {
+                    const k = keyOf(r, c);
+                    const isStart = r === state.start.r && c === state.start.c;
+                    const isGoal = r === state.goal.r && c === state.goal.c;
+                    const isWall = state.walls.has(k);
+                    const isSpike = state.spikes.has(k);
+                    const isButton = state.buttons.has(k);
+                    const isGate = state.gates.has(k);
+                    const isStar = state.stars.has(k);
+                    let inner = '';
+                    let cls = 'print-cell';
+                    if (isStart) inner = startSvg;
+                    else if (isGoal) inner = goalSvg;
+                    else if (isWall) { inner = coneSvg; cls += ' wall'; }
+                    else if (isSpike) { inner = spikeSvg; cls += ' spike'; }
+                    else if (isButton) inner = btnSvg;
+                    else if (isGate) { inner = gateSvg; cls += ' wall'; }
+                    else if (isStar) inner = starSvg;
+                    return `<div class="${cls}" style="width:${cellSz}px; height:${cellSz}px;">${inner}</div>`;
+                  }).join('');
+                  return `<div style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:0.65rem; font-weight:800;">${r + 1}</div>${rowHtml}`;
+                }).join('')}
+              </div>
+
+              <div style="font-size:0.75rem; font-weight:800; color:#334155;">Secuencia de tarjetas (dibuja o escribe las flechas en orden):</div>
+              <div class="print-slots">
+                ${Array.from({ length: 18 }, (_, i) => `<div class="print-slot">Paso ${i + 1}</div>`).join('')}
+              </div>
+            </article>
+          </div>
+        `;
+      }
+
+      function renderSidePanel() {
+        const panel = document.getElementById('sidePanel');
+        const ch = CHALLENGES[state.challengeIdx];
+
+        document.getElementById('leftBadge').textContent = state.isCustomBoard
+          ? `Circuito propio · ${state.size}×${state.size}`
+          : `Reto ${ch.id} de ${CHALLENGES.length} · ${state.size}×${state.size}`;
+        document.getElementById('rightBadge').textContent = `${state.program.length} ${state.program.length === 1 ? 'tarjeta' : 'tarjetas'} · ✓ ${state.solvedIds.size}/100`;
+
+        if (state.mode === 'print') {
+          document.getElementById('stageBody').style.display = 'none';
+          document.getElementById('printPreviewStage').style.display = 'flex';
+          document.getElementById('leftCardTitle').textContent = 'Vista previa para imprimir (A4 plano)';
+          document.getElementById('rightCardTitle').textContent = 'Imprimir ficha o tarjetas (sin sombras)';
+
+          panel.innerHTML = `
+            <div class="mission-box">
+              <div class="mission-head"><h3>Plantillas limpias para papel</h3></div>
+              <p>Se imprimen en <strong>2D plano y fondo blanco</strong> para ahorrar tinta y recortar fácil: ficha con el mapa actual (incluyendo conos y pinchos) o juego de tarjetas de direcciones.</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="btn-sm ${state.printOption === 'current' ? 'primary' : ''}" id="printBoardOpt" style="justify-content:center; padding:12px;">Ficha del mapa actual</button>
+              <button type="button" class="btn-sm ${state.printOption === 'cards' ? 'primary' : ''}" id="printCardsOpt" style="justify-content:center; padding:12px;">Tarjetas recortables</button>
+            </div>
+
+            <div style="margin-top:auto;">
+              <button type="button" class="btn-sm mint" id="doPrintBtn" style="width:100%; justify-content:center; padding:12px;">Imprimir plantilla / Guardar PDF</button>
+            </div>
+          `;
+          renderPrintPreview();
+          document.getElementById('printBoardOpt').addEventListener('click', () => { state.printOption = 'current'; renderSidePanel(); });
+          document.getElementById('printCardsOpt').addEventListener('click', () => { state.printOption = 'cards'; renderSidePanel(); });
+          document.getElementById('doPrintBtn').addEventListener('click', () => { renderPrintPreview(); window.print(); });
+          return;
+        }
+
+        document.getElementById('stageBody').style.display = 'flex';
+        document.getElementById('printPreviewStage').style.display = 'none';
+
+        const deckKeys = state.controlStyle === 'robot'
+          ? ['FWD', 'LEFT', 'RIGHT', 'BACK']
+          : ['N', 'S', 'W', 'E'];
+
+        const activeChapObj = CHAPTERS[state.activeChapter] || CHAPTERS[0];
+        const chapLevels = CHALLENGES.filter((c) => c.id >= activeChapObj.min && c.id <= activeChapObj.max);
+
+        const missionHtml = state.mode === 'create'
+          ? `
+            <div class="mission-box">
+              <div class="mission-head"><h3>Diseña tu circuito 3D</h3></div>
+              <p>Pulsa las casillas del tablero 3D para colocar conos, pinchos trampa, estrellas, la salida del muñeco y la meta. Después pulsa <strong>Lanzar como reto</strong>.</p>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+              <div class="seg-group" id="creatorSizeGroup">
+                ${[5, 6, 7, 8].map((s) => `<button type="button" class="seg-btn ${state.size === s ? 'active' : ''}" data-csize="${s}">${s}×${s}</button>`).join('')}
+              </div>
+              <button type="button" class="btn-sm" id="clearBoardObstaclesBtn">Vaciar mapa</button>
+              <button type="button" class="btn-sm amber" id="launchCustomChallengeBtn" style="flex:1; justify-content:center;">Lanzar como reto</button>
+            </div>
+          `
+          : `
+            <div class="mission-box">
+              <div class="mission-head">
+                <h3>${state.isCustomBoard ? 'Circuito personalizado' : `Reto #${ch.id}: ${ch.title}`}</h3>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn-sm" id="prevLvlBtn" style="padding:4px 9px; font-size:0.72rem;">◀</button>
+                  <button type="button" class="btn-sm" id="nextLvlTopBtn" style="padding:4px 9px; font-size:0.72rem;">▶</button>
+                </div>
+              </div>
+              <p>${state.isCustomBoard ? 'Lleva al muñeco hasta la bandera verde esquivando conos y pinchos.' : ch.desc}</p>
+            </div>
+
+            <div class="chapters-bar" role="tablist" aria-label="Bloques de 100 niveles">
+              ${CHAPTERS.map((chap, idx) => `
+                <button type="button" class="chapter-btn ${state.activeChapter === idx ? 'active' : ''}" data-chap="${idx}">${chap.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="level-pills" id="levelPillsGrid">
+              ${chapLevels.map((item) => {
+                const idx = item.id - 1;
+                const isDone = state.solvedIds.has(item.id);
+                const isAct = !state.isCustomBoard && state.challengeIdx === idx;
+                return `<button type="button" class="lvl-pill ${isAct ? 'active' : ''} ${isDone ? 'done' : ''}" data-lvl="${idx}" title="${item.title}">${item.id}${isDone ? '✓' : ''}</button>`;
+              }).join('')}
+            </div>
+          `;
+
+        panel.innerHTML = `
+          ${missionHtml}
+
+          <div>
+            <div class="deck-label">
+              <span>Tarjetas táctiles para añadir pasos</span>
+              <span>${state.controlStyle === 'robot' ? 'Orientación del robot' : 'Flechas brújula'}</span>
+            </div>
+            <div class="deck-grid">
+              ${deckKeys.map((k) => {
+                const m = CARD_META[k];
+                return `
+                  <button type="button" class="dir-card-btn ${m.cls}" draggable="${!state.running}" data-add-card="${k}" ${state.running ? 'disabled' : ''} title="Pulsa para añadir al final o arrastra sobre una tarjeta para sustituirla">
+                    ${cardSvg(k, 22)}
+                    <span class="lbl">${m.label}</span>
+                    <span class="sub">${m.sub}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="program-tray">
+            <div class="tray-head">
+              <span>${state.replaceTargetIdx !== null
+                ? `Sustituyendo paso #${state.replaceTargetIdx + 1}: pulsa o arrastra arriba la nueva tarjeta`
+                : 'Arrastra una tarjeta encima para sustituir · Pulsa para ×2/×3/×4'
+              }</span>
+              <span>${state.program.length}</span>
+            </div>
+            <div class="tray-cards" id="trayCards">
+              ${state.program.length === 0
+                ? `<div class="tray-empty">Aún no hay tarjetas. Pulsa «Frente», «Gira Izq.» o «Gira Der.» arriba para empezar.</div>`
+                : state.program.map((card, idx) => {
+                    const m = CARD_META[card.type];
+                    const cls = [
+                      'prog-chip',
+                      m.cls,
+                      state.activeCardIdx === idx ? 'running-now' : '',
+                      state.bugCardIdx === idx ? 'bug-here' : '',
+                      state.replaceTargetIdx === idx ? 'replace-selected' : ''
+                    ].filter(Boolean).join(' ');
+                    return `
+                      <button type="button" class="${cls}" draggable="true" data-prog-idx="${idx}" title="Arrastra aquí otra tarjeta para sustituirla · Pulsa para ×2/×3/×4 · ✕ para borrar">
+                        <span class="step-num">${idx + 1}</span>
+                        ${cardSvg(card.type, 14)}
+                        <span>${m.short}${card.repeat > 1 ? ` ×${card.repeat}` : ''}</span>
+                        <span class="del-x" data-del-idx="${idx}">✕</span>
+                      </button>
+                    `;
+                  }).join('')
+              }
+            </div>
+            <div class="tray-actions">
+              <button type="button" class="btn-sm dark-ghost" id="repeatLastBtn" ${state.running || !state.program.length ? 'disabled' : ''}>Repetir última (×2/×3)</button>
+              <button type="button" class="btn-sm dark-ghost" id="undoCardBtn" ${state.running || !state.program.length ? 'disabled' : ''}>Quitar última</button>
+              <button type="button" class="btn-sm dark-ghost" id="clearProgramBtn" ${state.running || !state.program.length ? 'disabled' : ''}>Vaciar</button>
+            </div>
+          </div>
+
+          ${state.statusMsg ? `<div class="feedback-box ${state.statusType}">${state.statusMsg}</div>` : ''}
+
+          <div class="run-controls">
+            <button type="button" class="btn-sm mint" id="runProgBtn" style="flex:1; justify-content:center; padding:11px;" ${state.running ? 'disabled' : ''}>
+              ${state.running ? 'Moviendo muñeco...' : 'Ejecutar secuencia'}
+            </button>
+            <button type="button" class="btn-sm" id="stepProgBtn" style="padding:11px 13px;" ${state.running ? 'disabled' : ''}>Paso a paso</button>
+            <button type="button" class="btn-sm" id="resetSimBtn" style="padding:11px 13px;">Inicio</button>
+            ${(state.statusType === 'ok' && !state.isCustomBoard && state.challengeIdx < CHALLENGES.length - 1) ? `
+              <button type="button" class="btn-sm primary" id="nextLevelBtn" style="padding:11px 14px;">Siguiente reto</button>
+            ` : ''}
+          </div>
+        `;
+
+        // Wire chapters & 100 levels
+        panel.querySelectorAll('[data-chap]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.activeChapter = Number(b.dataset.chap);
+            renderSidePanel();
+          });
+        });
+
+        panel.querySelectorAll('[data-lvl]').forEach((b) => {
+          b.addEventListener('click', () => {
+            beep(620, 0.05);
+            loadChallenge(Number(b.dataset.lvl));
+          });
+        });
+
+        const prevBtn = document.getElementById('prevLvlBtn');
+        if (prevBtn) prevBtn.addEventListener('click', () => loadChallenge((state.challengeIdx - 1 + CHALLENGES.length) % CHALLENGES.length));
+        const nextTop = document.getElementById('nextLvlTopBtn');
+        if (nextTop) nextTop.addEventListener('click', () => loadChallenge((state.challengeIdx + 1) % CHALLENGES.length));
+
+        panel.querySelectorAll('[data-csize]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const ns = Number(b.dataset.csize);
+            state.size = ns;
+            state.walls.clear();
+            state.spikes.clear();
+            state.buttons.clear();
+            state.gates.clear();
+            state.stars.clear();
+            state.start = { r: ns - 1, c: 0, dir: 1 };
+            state.goal = { r: 0, c: ns - 1 };
+            state.program = [];
+            resetSimulation(true, true);
+          });
+        });
+
+        const clrObs = document.getElementById('clearBoardObstaclesBtn');
+        if (clrObs) {
+          clrObs.addEventListener('click', () => {
+            state.walls.clear();
+            state.spikes.clear();
+            state.buttons.clear();
+            state.gates.clear();
+            state.stars.clear();
+            resetSimulation(true, true);
+          });
+        }
+
+        const launchBtn = document.getElementById('launchCustomChallengeBtn');
+        if (launchBtn) {
+          launchBtn.addEventListener('click', () => {
+            state.mode = 'play';
+            state.isCustomBoard = true;
+            state.program = [];
+            document.querySelectorAll('.mode-btn').forEach((m) => m.classList.toggle('active', m.dataset.mode === 'play'));
+            beep(720, 0.08);
+            resetSimulation(true, true);
+          });
+        }
+
+        // Deck cards: click to append (or replace if replaceTargetIdx active) + drag onto chip to substitute!
+        let dragPayload = null;
+        panel.querySelectorAll('[data-add-card]').forEach((b) => {
+          b.addEventListener('dragstart', (e) => {
+            if (state.running) return;
+            dragPayload = { kind: 'deck', type: b.dataset.addCard };
+            try { e.dataTransfer.setData('text/plain', b.dataset.addCard); } catch (err) {}
+          });
+          b.addEventListener('dragend', () => {
+            dragPayload = null;
+            panel.querySelectorAll('.drop-replace-target').forEach((el) => el.classList.remove('drop-replace-target'));
+          });
+          b.addEventListener('click', () => {
+            if (state.running) return;
+            if (state.replaceTargetIdx !== null && state.program[state.replaceTargetIdx]) {
+              const target = state.replaceTargetIdx;
+              state.program[target].type = b.dataset.addCard;
+              state.replaceTargetIdx = null;
+              beep(720, 0.06);
+              resetSimulation(true, true);
+              return;
+            }
+            if (state.statusType !== 'idle') resetSimulation(true, true);
+            state.program.push({ type: b.dataset.addCard, repeat: 1 });
+            beep(640, 0.045);
+            renderSidePanel();
+          });
+        });
+
+        // Sequence chips: click bug chip to target substitution (mobile/touch), or repeat x2/x3/x4; drop deck card to substitute OR drop chip to reorder!
+        panel.querySelectorAll('[data-prog-idx]').forEach((chip) => {
+          chip.addEventListener('click', (e) => {
+            if (state.running) return;
+            const idx = Number(chip.dataset.progIdx);
+            if (e.target.dataset.delIdx !== undefined) {
+              state.program.splice(idx, 1);
+              resetSimulation(true, true);
+              return;
+            }
+            if (state.bugCardIdx === idx) {
+              // Tapping the red bug card selects it for 1-tap replacement (touch-friendly fallback!)
+              state.replaceTargetIdx = state.replaceTargetIdx === idx ? null : idx;
+              renderSidePanel();
+              return;
+            }
+            const cur = state.program[idx];
+            if (cur.repeat < 4) cur.repeat++;
+            else state.program.splice(idx, 1);
+            resetSimulation(true, true);
+          });
+
+          chip.addEventListener('dragstart', (e) => {
+            dragPayload = { kind: 'tray', idx: Number(chip.dataset.progIdx) };
+            try { e.dataTransfer.setData('text/plain', String(dragPayload.idx)); } catch (err) {}
+          });
+          chip.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            chip.classList.add('drop-replace-target');
+          });
+          chip.addEventListener('dragleave', () => {
+            chip.classList.remove('drop-replace-target');
+          });
+          chip.addEventListener('drop', (e) => {
+            e.preventDefault();
+            chip.classList.remove('drop-replace-target');
+            if (state.running) return;
+            const dstIdx = Number(chip.dataset.progIdx);
+            if (dragPayload?.kind === 'deck') {
+              // Substitute that specific card in place!
+              state.program[dstIdx].type = dragPayload.type;
+              dragPayload = null;
+              beep(740, 0.06);
+              resetSimulation(true, true);
+              return;
+            }
+            if (dragPayload?.kind === 'tray' && dragPayload.idx !== dstIdx) {
+              const [moved] = state.program.splice(dragPayload.idx, 1);
+              state.program.splice(dstIdx, 0, moved);
+              dragPayload = null;
+              beep(660, 0.04);
+              resetSimulation(true, true);
+            }
+          });
+        });
+
+        document.getElementById('repeatLastBtn').addEventListener('click', () => {
+          if (!state.program.length || state.running) return;
+          const last = state.program[state.program.length - 1];
+          last.repeat = last.repeat >= 4 ? 1 : last.repeat + 1;
+          beep(680, 0.05);
+          resetSimulation(true, true);
+        });
+
+        document.getElementById('undoCardBtn').addEventListener('click', () => {
+          if (!state.program.length || state.running) return;
+          state.program.pop();
+          beep(420, 0.04);
+          resetSimulation(true, true);
+        });
+
+        document.getElementById('clearProgramBtn').addEventListener('click', () => {
+          if (state.running) return;
+          state.program = [];
+          resetSimulation(true, true);
+        });
+
+        document.getElementById('runProgBtn').addEventListener('click', startExecution);
+        document.getElementById('stepProgBtn').addEventListener('click', stepOnce);
+        document.getElementById('resetSimBtn').addEventListener('click', () => resetSimulation(true, true));
+
+        const nextBtn = document.getElementById('nextLevelBtn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => loadChallenge((state.challengeIdx + 1) % CHALLENGES.length));
+        }
+      }
+
+      document.querySelectorAll('.mode-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          stopRun();
+          state.mode = b.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((m) => m.classList.toggle('active', m === b));
+          if (state.mode === 'create') {
+            state.isCustomBoard = true;
+            document.getElementById('leftCardTitle').textContent = 'Diseña tu circuito 3D (con conos y pinchos)';
+            document.getElementById('rightCardTitle').textContent = 'Creador de circuitos';
+          } else if (state.mode === 'play') {
+            document.getElementById('leftCardTitle').textContent = 'Tablero 3D interactivo';
+            document.getElementById('rightCardTitle').textContent = 'Tarjetas de direcciones';
+            if (state.isCustomBoard && !state.walls.size && !state.spikes.size && !state.stars.size) loadChallenge(0);
+          }
+          syncBoardView({ instant: true });
+          renderSidePanel();
+        });
+      });
+
+      document.querySelectorAll('#controlStyleGroup .seg-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          stopRun();
+          state.controlStyle = b.dataset.ctrl;
+          document.querySelectorAll('#controlStyleGroup .seg-btn').forEach((s) => s.classList.toggle('active', s === b));
+          if (!state.isCustomBoard && (CHALLENGES[state.challengeIdx].presetRobot || CHALLENGES[state.challengeIdx].presetCompass)) {
+            loadChallenge(state.challengeIdx);
+          } else {
+            state.program = [];
+            resetSimulation(true, true);
+          }
+        });
+      });
+
+      document.getElementById('speedToggleBtn').addEventListener('click', (e) => {
+        state.fastSpeed = !state.fastSpeed;
+        e.currentTarget.textContent = state.fastSpeed ? '2×' : '1×';
+        e.currentTarget.style.background = state.fastSpeed ? '#FFFBEB' : '#FFFFFF';
+        e.currentTarget.style.borderColor = state.fastSpeed ? '#F59E0B' : '#CFDCEB';
+      });
+
+      document.getElementById('camViewBtn').addEventListener('click', (e) => {
+        state.cameraMode = state.cameraMode === 'iso' ? 'top' : 'iso';
+        e.currentTarget.classList.toggle('active', state.cameraMode === 'top');
+        e.currentTarget.textContent = state.cameraMode === 'top' ? 'Vista 3D' : 'Vista arriba';
+        board3d?.setCameraMode?.(state.cameraMode);
+      });
+
+      document.getElementById('camResetBtn').addEventListener('click', () => {
+        board3d?.resetView?.();
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', (e) => {
+        state.soundOn = !state.soundOn;
+        e.currentTarget.style.opacity = state.soundOn ? '1' : '0.45';
+      });
+
+      loadChallenge(0);
+    })();
+  </script>
+</body>
+</html>

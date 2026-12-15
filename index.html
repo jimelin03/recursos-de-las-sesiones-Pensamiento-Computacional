@@ -101,16 +101,17 @@
     .navbar-inner {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 10px 20px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
     }
 
     body.stage-open .navbar-inner {
       max-width: 100%;
-      padding: 8px 16px;
+      padding: 8px 14px;
+      gap: 8px;
     }
 
     .brand {
@@ -182,22 +183,22 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border-radius: 9px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       transition: all 0.16s ease;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     body.stage-open .nav-pill {
-      padding: 5px 8px;
-      font-size: 0.73rem;
+      padding: 5px 7px;
+      font-size: 0.71rem;
     }
 
     body.stage-open .util-btn {
@@ -224,18 +225,18 @@
     .search-trigger {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 6px 10px 6px 11px;
+      padding: 6px 9px;
       color: var(--muted);
-      font-size: 0.79rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       box-shadow: var(--shadow-xs);
       transition: border-color 0.15s, box-shadow 0.15s, color 0.15s;
-      min-width: 215px;
+      min-width: 170px;
       justify-content: space-between;
     }
 
@@ -899,6 +900,23 @@
         linear-gradient(150deg, #EFF6FF 0%, #DBEAFE 50%, #F0FDF4 100%);
     }
 
+    .cover-robot {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(16, 185, 129, 0.18), transparent 46%),
+        linear-gradient(150deg, #EFF6FF 0%, #E0F2FE 50%, #ECFDF5 100%);
+    }
+
+    .card-updated-line {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .cover-top {
       display: flex;
       align-items: center;
@@ -1374,7 +1392,7 @@
 
     .preview-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px;
     }
 
@@ -1755,11 +1773,11 @@
         </button>
         <button type="button" class="nav-pill" data-nav="cajas">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-          <span>1. Binario / Ternario</span>
+          <span>1. Binario</span>
         </button>
         <button type="button" class="nav-pill" data-nav="camino">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-          <span>2. Camino y CO₂</span>
+          <span>2. Camino CO₂</span>
         </button>
         <button type="button" class="nav-pill" data-nav="ordenacion">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
@@ -1772,6 +1790,10 @@
         <button type="button" class="nav-pill" data-nav="pixel">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor"/></svg>
           <span>5. Pixel Art</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="robot">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M12 15V9"/><path d="M9 12l3-3 3 3"/></svg>
+          <span>6. Robot 3D</span>
         </button>
       </nav>
 
@@ -1813,6 +1835,7 @@
       <button type="button" class="nav-pill" data-nav="ordenacion">3. Simulador de Ordenación de Bloques</button>
       <button type="button" class="nav-pill" data-nav="impresora">4. Taller 3D: Partes de la Impresora 3D</button>
       <button type="button" class="nav-pill" data-nav="pixel">5. Taller de Pixel Art: Binario Misterioso</button>
+      <button type="button" class="nav-pill" data-nav="robot">6. ¡Programa al Muñeco! 3D</button>
     </div>
   </header>
 
@@ -1830,17 +1853,17 @@
           </span>
           <h2 class="hero-title">Recursos de <em>Pensamiento Computacional</em> listos para el aula</h2>
           <p class="hero-desc">
-            Herramientas visuales interactivas y propuestas didácticas abiertas para proyectar en clase o explorar con el alumnado: sistemas numéricos <strong>Binario y Ternario</strong>, <strong>Pixel Art Binario</strong> con retos misteriosos e impresión en PDF, proyecto de <strong>CO₂ y movilidad activa</strong>, laboratorio de <strong>algoritmos de ordenación</strong> y <strong>taller de impresión 3D</strong>.
+            Herramientas visuales interactivas y propuestas didácticas abiertas para proyectar en clase o explorar con el alumnado: sistemas numéricos <strong>Binario y Ternario</strong>, <strong>Pixel Art Binario</strong>, programación 3D con <strong>¡Programa al Muñeco!</strong>, proyecto de <strong>CO₂ y movilidad activa</strong>, laboratorio de <strong>algoritmos de ordenación</strong> y <strong>taller de impresión 3D</strong>.
           </p>
 
           <div class="hero-inline-search">
             <label class="inline-search-box" for="liveSearchInput">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="liveSearchInput" type="search" placeholder="Filtra por tema (ej. Pixel Art, Bucket Sort, CO₂, Binario, Impresora 3D)..." autocomplete="off" />
+              <input id="liveSearchInput" type="search" placeholder="Filtra por tema (ej. Robot 3D, Pixel Art, Bucket Sort, CO₂, Binario)..." autocomplete="off" />
             </label>
 
             <div class="hero-metrics">
-              <span class="hero-metric"><strong>5</strong> herramientas interactivas</span>
+              <span class="hero-metric"><strong>6</strong> herramientas interactivas</span>
               <span class="hero-metric"><strong>100 %</strong> abierto y sin registros</span>
               <button type="button" class="hero-metric-btn" id="heroCcBtn" title="Consultar condiciones de licencia abierta Creative Commons">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M10.5 9.8a2.5 2.5 0 1 0 0 4.4"/><path d="M15.8 9.8a2.5 2.5 0 1 0 0 4.4"/></svg>
@@ -1938,7 +1961,7 @@
                 <span id="sidebarToggleLabel">Ocultar filtros</span>
               </button>
 
-              <span class="result-meta" id="resultMeta">Mostrando <strong>5</strong> de 5 recursos</span>
+              <span class="result-meta" id="resultMeta">Mostrando <strong>6</strong> de 6 recursos</span>
               <div class="active-chips-row" id="activeChipsRow"></div>
             </div>
 
@@ -2266,7 +2289,7 @@
   <script src="./assets/pc-mascot-3d.js"></script>
   <script>
     (function () {
-      const APP_VER = '20261214-5';
+      const APP_VER = '20261215-6';
       // Ensure folder URL always resolves relative ./apps/... cleanly even without trailing slash
       if (
         location.protocol.startsWith('http') &&
@@ -2293,6 +2316,7 @@
           type: 'Juego manipulativo',
           format: 'App Web Interactiva',
           duration: '30–45 min',
+          updatedAt: '12 dic 2026',
           summary:
             'Laboratorio visual de cajas 3D sobre un banco de taller para comprender el valor posicional y los acarreos en Base 2 (Binario) y Base 3 (Ternario) de forma manipulativa.',
           chips: ['Base 2 y Base 3', '4 a 12 columnas', 'Auto / Paso a paso', 'Teclado táctil'],
@@ -2337,6 +2361,7 @@
           type: 'Proyecto anual 3D',
           format: 'App 3D + Mapa + PDF',
           duration: 'Proyecto anual',
+          updatedAt: '12 dic 2026',
           summary:
             'Proyecto cooperativo de movilidad sostenible (Madrid Km 0 a Santiago, 680 km) con cálculo real de CO₂ evitado, escena 3D, mapa interactivo, diario escolar y Monstruito 3D.',
           chips: ['CO₂ y Proporcionalidad', 'Escena 3D + Mapa', 'Área Docente (12345)', 'Diploma PDF'],
@@ -2384,6 +2409,7 @@
           type: 'Simulador visual',
           format: 'Laboratorio + Carrera',
           duration: '45–60 min',
+          updatedAt: '12 dic 2026',
           summary:
             'Visualizador paso a paso y carrera en paralelo para comparar Inserción, Selección, Burbuja, Quick Sort y Bucket Sort (con cubetas visuales en vivo), además de Shell, Merge y Heap.',
           chips: ['Inserción', 'Selección', 'Burbuja', 'Quick Sort', 'Bucket Sort'],
@@ -2426,6 +2452,7 @@
           type: 'Taller interactivo',
           format: 'Diagrama + Simulador + Quiz',
           duration: '35–50 min',
+          updatedAt: '13 dic 2026',
           summary:
             'Actividad interactiva para pizarra digital con las 10 partes clave de una impresora 3D: ficha técnica, etiquetado arrastrando pines, quiz rápido, simulador de impresión en 4 pasos y reto de averías.',
           chips: ['10 partes clave', '5 modos de juego', 'Simulador de impresión', 'Reto de averías'],
@@ -2484,6 +2511,7 @@
           type: 'Taller interactivo',
           format: 'Retos 5×5 / 8×8 + Fichas PDF',
           duration: '30–45 min',
+          updatedAt: '14 dic 2026',
           summary:
             'Convierte una columna vertical de números decimales a código binario (de izquierda a derecha) para descubrir qué dibujo secreto se esconde. Incluye modo creador entre compañeros y generador de plantillas imprimibles.',
           chips: ['5×5 y 8×8', 'Sin spoilers', 'Modo Dibuja Reto', 'Plantillas para imprimir'],
@@ -2541,6 +2569,62 @@
               <text x="203" y="88" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="7.2" font-weight="800" fill="#059669">PDF A4</text>
             </svg>
           `
+        },
+        {
+          id: 'robot',
+          title: '¡Programa al Muñeco! 3D',
+          shortTitle: '6. Robot 3D',
+          url: './apps/robot-cuadricula/index.html',
+          coverClass: 'cover-robot',
+          area: 'Algoritmia',
+          areaBadgeClass: 'badge-indigo',
+          stages: ['Primaria', 'ESO'],
+          type: 'Juego manipulativo',
+          format: 'Tablero 3D + 100 Retos + PDF',
+          duration: '35–50 min',
+          updatedAt: '15 dic 2026',
+          summary:
+            'Tablero flotante 3D interactivo con 100 retos progresivos: programa al muñeco con tarjetas de direcciones (Frente, Izquierda, Derecha) esquivando conos y pinchos, abriendo barreras con botones y sustituyendo fallos arrastrando tarjetas.',
+          chips: ['100 niveles 3D', 'Botones y barreras', 'Zonas de pinchos', 'Tarjetas imprimibles'],
+          keywords: 'programacion robot muñeco cuadricula direcciones frente izquierda derecha brujula bucles depuracion bug botones barreras pinchos 3d primaria eso imprimir',
+          objectives: [
+            'Construir secuencias algorítmicas paso a paso mediante tarjetas táctiles de orientación relativa (Frente, Gira Izq., Gira Der.) o brújula directa.',
+            'Depurar fallos (debugging) sustituyendo la tarjeta equivocada al chocar con conos, pisar trampas de pinchos o encontrar barreras cerradas.',
+            'Comprender eventos sencillos causa-efecto (pisar un botón azul para levantar una barrera) y optimizar recorridos largos usando repeticiones (×2/×3/×4).'
+          ],
+          classroomSteps: [
+            'Empieza en el Bloque «Inicio (1–20)» usando «Paso a paso» en la pizarra para anticipar hacia dónde mira y gira el muñeco en cada casilla.',
+            'Trabaja el Reto #5 («Caza el fallo») arrastrando la tarjeta correcta directamente encima de la tarjeta equivocada, y el Reto #6 con botón y barrera.',
+            'Usa «Crea tu Circuito» o imprime fichas planas y tarjetas recortables en «Imprimir» para practicar primero sobre la mesa.'
+          ],
+          artwork: `
+            <svg width="232" height="118" viewBox="0 0 240 122" fill="none" aria-hidden="true">
+              <!-- Isometric 3D board base -->
+              <polygon points="36,78 120,42 204,78 120,114" fill="#CBD5E1" stroke="#0F2942" stroke-width="2.2" stroke-linejoin="round" />
+              <polygon points="36,78 120,114 120,120 36,84" fill="#1E3A5F" />
+              <polygon points="204,78 120,114 120,120 204,84" fill="#0F2942" />
+              <!-- Raised grid tiles -->
+              <polygon points="56,77 86,64 114,77 86,90" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.3" />
+              <polygon points="94,61 122,49 150,61 122,73" fill="#FFE4E6" stroke="#FB7185" stroke-width="1.3" />
+              <polygon points="128,77 156,64 184,77 156,90" fill="#D1FAE5" stroke="#10B981" stroke-width="1.3" />
+              <!-- Robot body on left tile -->
+              <rect x="68" y="45" width="26" height="22" rx="7" fill="#0F2942" stroke="#FFFFFF" stroke-width="1.8" />
+              <rect x="72" y="50" width="18" height="10" rx="4" fill="#38BDF8" />
+              <circle cx="77" cy="55" r="2" fill="#0F172A" />
+              <circle cx="85" cy="55" r="2" fill="#0F172A" />
+              <line x1="81" y1="45" x2="81" y2="37" stroke="#64748B" stroke-width="2" />
+              <circle cx="81" cy="35" r="3.5" fill="#FACC15" />
+              <!-- 3D Traffic cone -->
+              <polygon points="122,42 114,62 130,62" fill="#EA580C" stroke="#FFFFFF" stroke-width="1.4" />
+              <line x1="117" y1="53" x2="127" y2="53" stroke="#FFFFFF" stroke-width="2.2" />
+              <!-- Goal flag -->
+              <line x1="158" y1="76" x2="158" y2="44" stroke="#065F46" stroke-width="2.4" stroke-linecap="round" />
+              <polygon points="158,44 178,51 158,58" fill="#10B981" stroke="#065F46" stroke-width="1.4" />
+              <!-- Direction card chips top right -->
+              <rect x="174" y="14" width="52" height="20" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" />
+              <text x="200" y="27" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="800" fill="#1E40AF">100 RETOS</text>
+            </svg>
+          `
         }
       ];
 
@@ -2571,7 +2655,7 @@
          STATE & DOM REFERENCES
          ===================================================================== */
       const state = {
-        section: 'home', // 'home' | 'cajas' | 'camino' | 'ordenacion' | 'impresora' | 'pixel'
+        section: 'home', // 'home' | 'cajas' | 'camino' | 'ordenacion' | 'impresora' | 'pixel' | 'robot'
         query: '',
         area: 'all',
         stage: 'all',
@@ -2760,6 +2844,11 @@
               <div class="card-highlights">
                 ${res.chips.map((c) => `<span class="mini-chip">${c}</span>`).join('')}
               </div>
+
+              <div class="card-updated-line">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Actualizado: ${res.updatedAt}</span>
+              </div>
             </div>
 
             <div class="card-actions">
@@ -2900,6 +2989,10 @@
               <span>Etapas recomendadas</span>
               <strong>${res.stages.join(' · ')}</strong>
             </div>
+            <div class="preview-meta-box">
+              <span>Última actualización</span>
+              <strong>${res.updatedAt}</strong>
+            </div>
           </div>
 
           <div class="preview-section">
@@ -2969,7 +3062,7 @@
         const res = RESOURCES.find((r) => r.id === qrState.targetId);
         if (!res) {
           return {
-            title: 'Catálogo completo (los 5 recursos)',
+            title: 'Catálogo completo (los 6 recursos)',
             hint: isLocal
               ? 'Vista previa local · El QR apunta al enlace público de GitHub Pages para el aula'
               : 'Ideal para proyectar el menú principal de todas las sesiones',

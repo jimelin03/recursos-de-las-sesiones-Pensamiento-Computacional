@@ -1771,29 +1771,9 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
           <span>Catálogo</span>
         </button>
-        <button type="button" class="nav-pill" data-nav="cajas">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-          <span>1. Binario</span>
-        </button>
-        <button type="button" class="nav-pill" data-nav="camino">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-          <span>2. Camino CO₂</span>
-        </button>
-        <button type="button" class="nav-pill" data-nav="ordenacion">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg>
-          <span>3. Ordenación</span>
-        </button>
-        <button type="button" class="nav-pill" data-nav="impresora">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14"/><path d="M3 19h18"/><path d="M5 9h14"/><path d="M10 9v3l2 2 2-2V9"/><rect x="9" y="15" width="6" height="4" rx="0.5"/></svg>
-          <span>4. Impresora 3D</span>
-        </button>
-        <button type="button" class="nav-pill" data-nav="pixel">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor"/></svg>
-          <span>5. Pixel Art</span>
-        </button>
-        <button type="button" class="nav-pill" data-nav="robot">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M12 15V9"/><path d="M9 12l3-3 3 3"/></svg>
-          <span>6. Robot 3D</span>
+        <button type="button" class="nav-pill" id="openMejorasNavBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M10 9h4"/></svg>
+          <span>Mejoras</span>
         </button>
       </nav>
 
@@ -1830,12 +1810,9 @@
     <!-- Mobile Hamburger Drawer -->
     <div class="mobile-drawer" id="mobileDrawer">
       <button type="button" class="nav-pill active" data-nav="home">Catálogo de recursos</button>
-      <button type="button" class="nav-pill" data-nav="cajas">1. Taller de Cajas: Binario y Ternario</button>
-      <button type="button" class="nav-pill" data-nav="camino">2. Camino Sostenible, CO₂ y Actividad Física</button>
-      <button type="button" class="nav-pill" data-nav="ordenacion">3. Simulador de Ordenación de Bloques</button>
-      <button type="button" class="nav-pill" data-nav="impresora">4. Taller 3D: Partes de la Impresora 3D</button>
-      <button type="button" class="nav-pill" data-nav="pixel">5. Taller de Pixel Art: Binario Misterioso</button>
-      <button type="button" class="nav-pill" data-nav="robot">6. ¡Programa al Muñeco! 3D</button>
+      <button type="button" class="nav-pill" id="openMejorasMobileBtn">Mejoras e ideas (enviar sugerencia)</button>
+      <button type="button" class="nav-pill" id="openGuideMobileBtn">Guía rápida docente</button>
+      <button type="button" class="nav-pill" id="openLicenseMobileBtn">Licencia abierta CC BY-NC-SA 4.0</button>
     </div>
   </header>
 
@@ -2217,10 +2194,54 @@
   </div>
 
   <!-- =======================================================================
+       MEJORAS E IDEAS MODAL (TALLY.SO PRIVADO CON TEXTO Y FOTOS)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="mejorasModal" role="dialog" aria-modal="true" aria-labelledby="mejorasModalTitle">
+    <div class="modal-sheet" style="max-width: 700px;">
+      <div class="modal-header">
+        <div>
+          <span class="soft-badge badge-indigo" style="display:inline-block; margin-bottom:6px;">Buzón privado de mejoras</span>
+          <h3 id="mejorasModalTitle" style="margin:0; font-size:1.2rem; font-weight:800; color:var(--primary);">Propón juegos, actividades o mejoras</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="mejorasModal" aria-label="Cerrar buzón de mejoras">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 16px 22px;">
+        <p style="margin:0 0 12px; font-size:0.84rem; color:var(--ink-body); line-height:1.5;">
+          Cuéntanos qué nuevo juego o actividad te gustaría ver en el portal o qué mejorarías. Las respuestas son <strong>100 % privadas</strong> (solo llegan al administrador) y puedes adjuntar imágenes o capturas sin iniciar sesión.
+        </p>
+        <div style="border:1px solid var(--border); border-radius:16px; overflow:hidden; background:#FFFFFF; min-height:460px;">
+          <iframe
+            id="mejorasTallyFrame"
+            data-src="https://tally.so/embed/9NdLJX?alignLeft=1&hideTitle=1&transparentBackground=1"
+            title="Formulario privado de mejoras e ideas"
+            style="width:100%; height:480px; border:none; display:block;"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a class="util-btn" href="https://tally.so/r/9NdLJX" target="_blank" rel="noopener noreferrer">
+          <span>Abrir formulario en pestaña nueva</span>
+        </a>
+        <button type="button" class="util-btn primary" data-close-modal="mejorasModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
        FLOATING ACTION BUTTON (FAB) + SPEED-DIAL FOR TEACHER USABILITY
        ======================================================================= -->
   <div class="fab-container" id="fabContainer">
     <div class="fab-menu" id="fabMenu" role="menu" aria-label="Acciones rápidas docentes">
+      <button type="button" class="fab-action" id="fabMejorasBtn" role="menuitem">
+        <span>Proponer mejora o juego</span>
+        <span class="fab-action-icon" style="background:var(--indigo-soft); color:var(--indigo);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+      </button>
+
       <button type="button" class="fab-action" id="fabQrBtn" role="menuitem">
         <span>QR para el aula</span>
         <span class="fab-action-icon" style="background:var(--indigo-soft); color:var(--indigo);">
@@ -3282,6 +3303,17 @@
         const open = fabContainer.classList.toggle('open');
         fabMainBtn.setAttribute('aria-expanded', String(open));
       });
+      function openMejorasModal() {
+        mobileDrawer.classList.remove('open');
+        closeFab();
+        const frame = document.getElementById('mejorasTallyFrame');
+        if (frame && !frame.getAttribute('src')) {
+          frame.setAttribute('src', frame.dataset.src);
+        }
+        openModal('mejorasModal');
+      }
+
+      document.getElementById('fabMejorasBtn').addEventListener('click', openMejorasModal);
       document.getElementById('fabQrBtn').addEventListener('click', () => {
         openQrModal(state.section !== 'home' ? state.section : 'all');
       });
@@ -3305,7 +3337,7 @@
           e.preventDefault();
           openCommandPalette();
         } else if (e.key === 'Escape') {
-          ['previewModal', 'cmdModal', 'guideModal', 'qrModal', 'licenseModal'].forEach(closeModal);
+          ['previewModal', 'cmdModal', 'guideModal', 'qrModal', 'licenseModal', 'mejorasModal'].forEach(closeModal);
           closeFab();
         }
       });
@@ -3313,6 +3345,10 @@
       /* =====================================================================
          EVENT WIRING
          ===================================================================== */
+      document.getElementById('openMejorasNavBtn').addEventListener('click', openMejorasModal);
+      document.getElementById('openMejorasMobileBtn').addEventListener('click', openMejorasModal);
+      document.getElementById('openGuideMobileBtn').addEventListener('click', () => { mobileDrawer.classList.remove('open'); openModal('guideModal'); });
+      document.getElementById('openLicenseMobileBtn').addEventListener('click', () => { mobileDrawer.classList.remove('open'); openModal('licenseModal'); });
       document.querySelectorAll('[data-nav]').forEach((btn) => {
         btn.addEventListener('click', () => openSection(btn.dataset.nav));
       });

@@ -1907,6 +1907,10 @@
             <div class="hero-metrics">
               <span class="hero-metric"><strong>6</strong> herramientas interactivas</span>
               <span class="hero-metric"><strong>100 %</strong> abierto y sin registros</span>
+              <span class="hero-metric hidden" id="heroVisitsPill" title="Contador anónimo de visitas sin cookies (GoatCounter)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span><strong id="heroVisitsCount">0</strong> visitas</span>
+              </span>
               <button type="button" class="hero-metric-btn" id="heroCcBtn" title="Consultar condiciones de licencia abierta Creative Commons">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M10.5 9.8a2.5 2.5 0 1 0 0 4.4"/><path d="M15.8 9.8a2.5 2.5 0 1 0 0 4.4"/></svg>
                 <span>CC BY-NC-SA 4.0</span>
@@ -2024,8 +2028,12 @@
     </div>
 
     <footer class="portal-footer">
-      <span><strong>Pensamiento Computacional</strong> · Repositorio abierto al mundo · Privacidad local (sin servidores ni registros)</span>
+      <span><strong>Pensamiento Computacional</strong> · Repositorio abierto al mundo · Privacidad local (sin cookies ni registros)</span>
       <div class="footer-actions">
+        <span class="cc-footer-pill hidden" id="footerVisitsPill" style="cursor:default;" title="Contador anónimo de visitas sin cookies (GoatCounter)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span><strong id="footerVisitsCount">0</strong> visitas</span>
+        </span>
         <button type="button" class="cc-footer-pill" id="footerAuthorBtn" title="Conocer más sobre el autor y el proyecto">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span>Sobre el autor</span>
@@ -3127,6 +3135,12 @@
           }
           document.title = `${res.title} · Pensamiento Computacional`;
           if (pushHash) history.replaceState(null, '', `${location.pathname}#${res.id}`);
+          if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+            window.goatcounter.count({
+              path: `/recurso/${res.id}`,
+              title: res.title,
+            });
+          }
         }
       }
 
@@ -3578,13 +3592,42 @@
         openSection(resolveRequestedSection(), false);
       });
 
+      async function initVisitCounter() {
+        try {
+          const resp = await fetch('https://jimelin03.goatcounter.com/counter/TOTAL.json', {
+            cache: 'no-store',
+          });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (!data || typeof data.count !== 'string') return;
+          const countText = data.count.trim();
+          if (!countText) return;
+          const heroPill = document.getElementById('heroVisitsPill');
+          const heroCount = document.getElementById('heroVisitsCount');
+          const footerPill = document.getElementById('footerVisitsPill');
+          const footerCount = document.getElementById('footerVisitsCount');
+          if (heroPill && heroCount) {
+            heroCount.textContent = countText;
+            heroPill.classList.remove('hidden');
+          }
+          if (footerPill && footerCount) {
+            footerCount.textContent = countText;
+            footerPill.classList.remove('hidden');
+          }
+        } catch {
+          // Graceful fallback if public counter setting is disabled or blocked
+        }
+      }
+
       // Init
       renderCatalog();
+      initVisitCounter();
       const initialKey = resolveRequestedSection();
       if (initialKey !== 'home') {
         openSection(initialKey, false);
       }
     })();
   </script>
+  <script data-goatcounter="https://jimelin03.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

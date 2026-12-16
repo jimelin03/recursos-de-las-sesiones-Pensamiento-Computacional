@@ -1909,7 +1909,7 @@
               <span class="hero-metric"><strong>100 %</strong> abierto y sin registros</span>
               <span class="hero-metric hidden" id="heroVisitsPill" title="Contador anónimo de visitas sin cookies (GoatCounter)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span><strong id="heroVisitsCount">0</strong> visitas</span>
+                <span><strong id="heroVisitsCount">0</strong> <span id="heroVisitsUnit">visitas</span></span>
               </span>
               <button type="button" class="hero-metric-btn" id="heroCcBtn" title="Consultar condiciones de licencia abierta Creative Commons">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M10.5 9.8a2.5 2.5 0 1 0 0 4.4"/><path d="M15.8 9.8a2.5 2.5 0 1 0 0 4.4"/></svg>
@@ -2032,7 +2032,7 @@
       <div class="footer-actions">
         <span class="cc-footer-pill hidden" id="footerVisitsPill" style="cursor:default;" title="Contador anónimo de visitas sin cookies (GoatCounter)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span><strong id="footerVisitsCount">0</strong> visitas</span>
+          <span><strong id="footerVisitsCount">0</strong> <span id="footerVisitsUnit">visitas</span></span>
         </span>
         <button type="button" class="cc-footer-pill" id="footerAuthorBtn" title="Conocer más sobre el autor y el proyecto">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -3602,16 +3602,21 @@
           if (!data || typeof data.count !== 'string') return;
           const countText = data.count.trim();
           if (!countText) return;
+          const unitText = countText === '1' ? 'visita' : 'visitas';
           const heroPill = document.getElementById('heroVisitsPill');
           const heroCount = document.getElementById('heroVisitsCount');
+          const heroUnit = document.getElementById('heroVisitsUnit');
           const footerPill = document.getElementById('footerVisitsPill');
           const footerCount = document.getElementById('footerVisitsCount');
+          const footerUnit = document.getElementById('footerVisitsUnit');
           if (heroPill && heroCount) {
             heroCount.textContent = countText;
+            if (heroUnit) heroUnit.textContent = unitText;
             heroPill.classList.remove('hidden');
           }
           if (footerPill && footerCount) {
             footerCount.textContent = countText;
+            if (footerUnit) footerUnit.textContent = unitText;
             footerPill.classList.remove('hidden');
           }
         } catch {
